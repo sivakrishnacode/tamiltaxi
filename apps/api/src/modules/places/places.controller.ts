@@ -6,6 +6,7 @@ import { Public } from '../../core/auth/public.decorator.js';
 import { LIMITS, RateLimit } from '../../core/rate-limit/rate-limit.decorator.js';
 import type { Place } from '../../generated/prisma/client.js';
 import type { PlaceSuggestion, ResolvedPlace } from '../maps/google-maps.client.js';
+import type { PopularPlace } from '../geo/geo.service.js';
 import { type OutstationDestination, PlacesService } from './places.service.js';
 
 /** A valid `lat` / `lng` query pair, else undefined (a bad one is ignored rather than failing the search). */
@@ -59,6 +60,17 @@ export class PlacesController {
   outstationDestinations(@Query('lat') lat?: string, @Query('lng') lng?: string): Promise<{ destinations: OutstationDestination[] }> {
     const at = originOf(lat, lng);
     return at ? this.places.outstationDestinations(at).then((destinations) => ({ destinations })) : Promise.resolve({ destinations: [] });
+  }
+
+  /**
+   * Home's place list for a rider with no trips yet (12 Nov 2026): their city's pickup points near `lat` / `lng`,
+   * nearest first, with the city's name. No Google cost. Without a valid point: none.
+   */
+  @Public()
+  @Get('popular')
+  popular(@Query('lat') lat?: string, @Query('lng') lng?: string): Promise<{ city: string | null; places: PopularPlace[] }> {
+    const at = originOf(lat, lng);
+    return at ? this.places.popular(at) : Promise.resolve({ city: null, places: [] });
   }
 
   @RateLimit(LIMITS.placeDetails)

@@ -1,7 +1,19 @@
-import { cellToBoundary, cellToParent, getResolution, gridDisk, isValidCell, latLngToCell } from 'h3-js';
+import { cellToBoundary, cellToLatLng, cellToParent, getResolution, gridDisk, isValidCell, latLngToCell } from 'h3-js';
 
 /** Recommended resolution: 8 ≈ 0.74 km² per hexagon (~460 m edge). */
 export const DEFAULT_H3_RESOLUTION = 8;
+
+/** The middle of [cells] (the mean of their centres): where a zone's place is, e.g. a pickup point on a list. */
+export function cellsCentre(cells: readonly string[]): { lat: number; lng: number } {
+  let lat = 0;
+  let lng = 0;
+  for (const c of cells) {
+    const [a, b] = cellToLatLng(c);
+    lat += a;
+    lng += b;
+  }
+  return { lat: lat / cells.length, lng: lng / cells.length };
+}
 
 /** Cells covering a circle (used to bootstrap a new city's service area). */
 export function cellsForCircle(params: { lat: number; lng: number; radiusKm: number; resolution: number }): string[] {

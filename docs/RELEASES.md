@@ -269,6 +269,9 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 Staging runs `b897034` (API and admin). Waiting:
 
+- **Popular places (API):** public `GET /v1/places/popular?lat&lng` returns the city's pickup points near a point,
+  nearest first, for the rider app's Home. With it, Coimbatore's starting pickup points (25: the airport, railway
+  stations, bus stands, malls, big hospitals and landmarks) to add with `seed:zones coimbatore`.
 - **Picture sizes in the admin (admin):** Engage › In-app shows the size to make beside Splash screen (1080 × 2400 px)
   and Home banners (1200 × 600 px). "New picture" says "Make it …", marks where the app's × sits on a banner preview,
   and checks the chosen file: "the right size", or a warning when another shape will be cut or a small picture may

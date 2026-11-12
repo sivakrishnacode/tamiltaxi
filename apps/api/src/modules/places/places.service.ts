@@ -7,7 +7,7 @@ import { RideMode, TripStatus } from '../../generated/prisma/enums.js';
 import { parseLastLocation, riderLastPinKey } from '../drivers/last-location.js';
 import { estimateRoute, haversineMeters } from '../fares/fare-engine.js';
 import type { PlaceSuggestion, ResolvedPlace } from '../maps/google-maps.client.js';
-import { GeoService } from '../geo/geo.service.js';
+import { GeoService, type PopularPlace } from '../geo/geo.service.js';
 import { AUTOCOMPLETE_MIN_CHARS, MapsService } from '../maps/maps.service.js';
 
 /** A popular outstation drop near a pickup ([PlacesService.outstationDestinations]). */
@@ -29,6 +29,11 @@ export class PlacesService {
     private readonly geo: GeoService,
     private readonly redis: RedisService,
   ) {}
+
+  /** Up to 6 of the city's pickup points near [at], for riders with no trips yet ([GeoService.popularPlaces]). */
+  popular(at: { lat: number; lng: number }): Promise<{ city: string | null; places: PopularPlace[] }> {
+    return this.geo.popularPlaces(at, 6);
+  }
 
   /** Seeded places matching [query] (also the offline fallback). */
   search(query: string): Promise<Place[]> {

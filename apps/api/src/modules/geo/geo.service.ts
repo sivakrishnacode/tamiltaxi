@@ -7,7 +7,7 @@ import { haversineMeters } from '../fares/fare-engine.js';
 import { DEFAULT_PRICING, effectivePricing, type ModePricing } from '../fares/pricing.js';
 import { SettingsService } from '../settings/settings.service.js';
 import { DemandService } from './demand.service.js';
-import { cellAt, cellsBounds, type LatLngBounds, zoneHolds } from './h3.util.js';
+import { cellAt, cellsBounds, cellsCentre, type LatLngBounds, zoneHolds } from './h3.util.js';
 import { isZoneLive } from './zone-schedule.js';
 
 interface CityIndex {
@@ -32,6 +32,19 @@ export interface PointInfo {
   /** Vehicles that a vehicle-only SURGE zone covers here, with their own multiplier. */
   readonly vehicleMultipliers: Partial<Record<VehicleKind, number>>;
 }
+
+/** A pickup point offered as a destination to a rider who has no trips of their own yet (Home's place list). */
+export interface PopularPlace {
+  readonly id: string;
+  readonly name: string;
+  /** The city's name: the second line of the place's row. */
+  readonly address: string;
+  readonly lat: number;
+  readonly lng: number;
+}
+
+/** Popular places closer than this to the rider are left out: they are already there. */
+const POPULAR_MIN_METERS = 500;
 
 /** The fare multiplier for [vehicleKind] at a located point. */
 export function multiplierFor(info: Pick<PointInfo, 'multiplier' | 'vehicleMultipliers'>, vehicleKind: VehicleKind): number {
@@ -147,6 +160,27 @@ export class GeoService {
       this.bounds.byCity.set(key, value);
     }
     return value;
+  }
+
+  /**
+   * Places for a rider with no recent trips yet: the live pickup points (stations, bus stands, the airport, malls…)
+   * of the active city [near] is in, else of the city whose centre is closest, nearest first and at least
+   * [POPULAR_MIN_METERS] away. Each sits at the middle of its hexes. Admins' zones, so no city or place is built in.
+   */
+  async popularPlaces(near: { lat: number; lng: number }, limit: number): Promise<{ city: string | null; places: PopularPlace[] }> {
+    const cities = await this.cities();
+    const found = cities.find((c) => c.service.has(cellAt(near.lat, near.lng, c.city.h3Resolution))) ?? closest(cities, near);
+    if (!found) return { city: null, places: [] };
+    const now = new Date();
+    const places = found.city.zones
+      .filter((z) => z.kind === ZoneKind.PICKUP_POINT && z.cells.length > 0 && isZoneLive(z, now))
+      .map((z) => ({ id: z.id, name: z.name, address: found.city.name, ...cellsCentre(z.cells) }))
+      .map((p) => ({ p, m: haversineMeters(near, p) }))
+      .filter(({ m }) => m >= POPULAR_MIN_METERS)
+      .sort((a, b) => a.m - b.m)
+      .slice(0, limit)
+      .map(({ p }) => p);
+    return { city: found.city.name, places };
   }
 
   /** City-specific fare rates for a vehicle, if configured. */
