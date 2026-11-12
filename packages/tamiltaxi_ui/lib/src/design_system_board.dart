@@ -255,6 +255,7 @@ class _DesignSystemBoardState extends State<DesignSystemBoard> {
       _SwatchGroup('Map', [
         _Swatch('map-land', TtColors.mapLand, 'Land'),
         _Swatch('map-road', TtColors.mapRoad, 'Roads'),
+        _Swatch('map-highway', TtColors.mapHighway, 'Highways'),
         _Swatch('map-water', TtColors.mapWater, 'Water'),
         _Swatch('map-park', TtColors.mapPark, 'Parks'),
       ]),
@@ -1177,6 +1178,7 @@ class _DesignSystemBoardState extends State<DesignSystemBoard> {
       const _SwatchGroup(null, [
         _Swatch('Land', TtColors.mapLand, null),
         _Swatch('Roads', TtColors.mapRoad, null),
+        _Swatch('Highways', TtColors.mapHighway, null),
         _Swatch('Water', TtColors.mapWater, null),
         _Swatch('Parks', TtColors.mapPark, null),
       ]),

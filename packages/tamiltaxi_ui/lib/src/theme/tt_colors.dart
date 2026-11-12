@@ -48,11 +48,12 @@ abstract final class TtColors {
   static const skyTint = Color(0xFFEDF4FD);
   static const sky100 = Color(0xFFD3E4F8);
 
-  // Map style
-  static const mapLand = Color(0xFFEEF0F3);
+  // Map style ("Tamil Taxi warm", tt_map_style.dart)
+  static const mapLand = Color(0xFFF6F3EE);
   static const mapRoad = Color(0xFFFFFFFF);
-  static const mapWater = Color(0xFFD5E5F1);
-  static const mapPark = Color(0xFFDDEBD8);
+  static const mapHighway = Color(0xFFFFD9C7);
+  static const mapWater = Color(0xFFCFE3EF);
+  static const mapPark = Color(0xFFDCEBD2);
 
   /// Butterfly (women riders, women drivers): its own pink so it reads apart from coral. 600 on white is 5.9:1.
   static const butterfly600 = Color(0xFFC2185B);
