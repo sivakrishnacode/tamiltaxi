@@ -126,7 +126,7 @@ class MapPolygon {
 /// light-grey tiles and the required attribution (tests, no key).
 ///
 /// Draws pickup (green dot) and drop (red pin), or Ola-style name chips in their place, vehicles (navy top-down icons),
-/// a light slate 3px route (a soft darker glow glides along it on route previews, like Ola's), a pulse ring and hex polygons (no circles: areas are H3 hexes). If tiles fail (offline) the plain #F1F5F9
+/// a dark 4px route (a soft white shimmer glides along it on route previews), a pulse ring and hex polygons (no circles: areas are H3 hexes). If tiles fail (offline) the plain #F1F5F9
 /// background shows; nothing throws.
 class TtMap extends StatelessWidget {
   const TtMap({
@@ -288,11 +288,12 @@ class _PlaceChip extends StatelessWidget {
   final bool tappable;
   final TextStyle style;
 
-  static const double height = 34;
-  static const double _padLeft = 6;
-  static const double _padRight = 12;
-  static const double _mark = 22;
-  static const double _maxText = 150;
+  static const double height = 28;
+  static const double _padLeft = 5;
+  static const double _padRight = 9;
+  static const double _mark = 18;
+  static const double _maxText = 130;
+  static const double _chevron = 14;
 
   /// Where the place is: the middle of the mark.
   static const Offset markCentre = Offset(_padLeft + _mark / 2, height / 2);
@@ -301,7 +302,7 @@ class _PlaceChip extends StatelessWidget {
   /// be, so [sizeFor] measures exactly what [build] draws, on the map and in the marker bitmap alike.
   static TextStyle styleOf(BuildContext context) => DefaultTextStyle.of(context)
       .style
-      .merge(context.type.bodySmallMedium.copyWith(color: TtColors.navy900, height: 1.2));
+      .merge(context.type.bodySmallMedium.copyWith(fontSize: 13, color: TtColors.navy900, height: 1.2));
 
   /// The chip's size for [text], laid out as [build] lays it out. Measured every time, not kept: a size measured
   /// before the font has loaded is too narrow and would cut the name short for good.
@@ -314,7 +315,7 @@ class _PlaceChip extends StatelessWidget {
       textScaler: TextScaler.noScaling,
     )..layout(maxWidth: _maxText);
     // 2 px spare so rounding never ellipsises the name.
-    final w = _padLeft + _mark + 6 + tp.width + 2 + (tappable ? 2 + 18 : 0) + _padRight;
+    final w = _padLeft + _mark + 5 + tp.width + 2 + (tappable ? 2 + _chevron : 0) + _padRight;
     tp.dispose();
     return Size(w.ceilToDouble(), height);
   }
@@ -342,7 +343,7 @@ class _PlaceChip extends StatelessWidget {
                     ? const Icon(Symbols.location_on_rounded, fill: 1, size: _mark, color: TtColors.drop)
                     : const PickupHalo(),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 5),
               Flexible(
                 child: Text(
                   text,
@@ -354,7 +355,7 @@ class _PlaceChip extends StatelessWidget {
               ),
               if (tappable) ...[
                 const SizedBox(width: 2),
-                const Icon(Symbols.chevron_right_rounded, size: 18, color: TtColors.navy700),
+                const Icon(Symbols.chevron_right_rounded, size: _chevron, color: TtColors.navy700),
               ],
             ],
           ),
@@ -365,8 +366,8 @@ class _PlaceChip extends StatelessWidget {
 /// One piece of the gliding stretch and how opaque it is (the stretch fades from tail to head).
 typedef _RunPiece = ({List<LatLng> points, double alpha});
 
-/// Route previews ([TtMap.animateRoute]), like Ola's: a soft darker glow (a fifth of the route, fading in from its
-/// tail) glides slowly along the light route from pickup to drop, a short rest, again (4 s). Hands the engines the
+/// Route previews ([TtMap.animateRoute]): a soft white shimmer (a fifth of the route, fading in from its
+/// tail) glides slowly along the dark route from pickup to drop, a short rest, again (4 s). Hands the engines the
 /// glow's pieces to draw ([_RunPiece]). Off in tests and screenshots (no tiles) and when the phone asks for fewer
 /// animations.
 class _RouteRunner extends StatefulWidget {
@@ -470,7 +471,7 @@ class _RouteRunnerState extends State<_RouteRunner> with SingleTickerProviderSta
   Widget build(BuildContext context) {
     if (!_run.isAnimating) return widget.builder(const []);
     // The glow's head runs from the pickup to past the drop (gently eased) in 85 % of the loop, then a short rest. The
-    // glow is five pieces, faint at the tail and solid at the head.
+    // glow is five pieces, faint at the tail and brightest at the head ([TtColors.routeRunAlpha]).
     const length = 0.2, pieces = 5;
     final t = _run.value;
     final head = t < 0.85 ? Curves.easeInOutSine.transform(t / 0.85) * (1 + length) : 1 + length;
@@ -711,14 +712,14 @@ class _FlutterTtMapState extends State<_FlutterTtMap> {
           if (m.route.length >= 2)
             PolylineLayer(
               polylines: [
-                Polyline(points: m.route, color: TtColors.route, strokeWidth: 3, strokeCap: StrokeCap.round, strokeJoin: StrokeJoin.round),
+                Polyline(points: m.route, color: TtColors.route, strokeWidth: 4, strokeCap: StrokeCap.round, strokeJoin: StrokeJoin.round),
                 // Flat ends, so the pieces meet without darker overlaps.
                 for (final piece in widget.run)
                   if (piece.points.length >= 2)
                     Polyline(
                       points: piece.points,
-                      color: TtColors.routeRun.withValues(alpha: piece.alpha),
-                      strokeWidth: 3,
+                      color: TtColors.routeRun.withValues(alpha: TtColors.routeRunAlpha * piece.alpha),
+                      strokeWidth: 4,
                       strokeCap: StrokeCap.butt,
                       strokeJoin: StrokeJoin.round,
                     ),

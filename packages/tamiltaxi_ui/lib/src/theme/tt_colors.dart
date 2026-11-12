@@ -30,9 +30,11 @@ abstract final class TtColors {
   /// Drop markers (map and list pins); the pickup is [success] green.
   static const drop = Color(0xFFDC2626);
 
-  /// Map route, like Ola's: a light slate line, and the darker slate that fills it on route previews.
-  static const route = navy300;
-  static const routeRun = Color(0xFF475569);
+  /// Map route, dark like Uber's and Rapido's so it reads over the map's roads, and the soft white shimmer that glides
+  /// along it on route previews (drawn at up to [routeRunAlpha]).
+  static const route = navy900;
+  static const routeRun = Color(0xFFFFFFFF);
+  static const routeRunAlpha = 0.45;
 
   // Status tints (10% fill used by banners and pills)
   static const successTint = Color(0xFFDCFCE7);

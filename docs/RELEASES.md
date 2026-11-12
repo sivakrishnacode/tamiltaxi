@@ -44,6 +44,9 @@ pre-releases on GitHub.
 - Home banners: with two or more, each banner is a little narrower (90% of the width) and shorter, and the start of the
   next one shows at the edge, so riders can see there is more to swipe. A single banner stays full width. The × that
   closes a banner is smaller and lighter.
+- Choose a ride: the map no longer slides up when the ride list is dragged up or down; the route stays framed above
+  the list. The route is a dark, slightly thicker line that is easy to see on the map, and the pickup and drop name
+  chips are smaller.
 
 ### 0.1.2 (code 3) · 4 Nov 2026
 
@@ -109,6 +112,8 @@ Release: `passenger-v0.1.0+1` at `42008b6`
 
 - Home map: zoomed in, a busy area's small hexagons replace the big one instead of sitting on top of it, so
   the demand map is a clean honeycomb (the two outlines no longer cross).
+- Trip maps (to the pickup, the ride, deliveries, the Meter's route): the route is a dark, slightly thicker line,
+  easier to see on the map.
 
 ### 0.1.3 (code 5) · 10 Nov 2026
 
