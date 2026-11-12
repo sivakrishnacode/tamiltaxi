@@ -270,7 +270,11 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Staging runs `b897034` (API and admin). Waiting:
+Nothing yet: staging runs `5ec22ea` (API and admin).
+
+### 12 Nov 2026 (second) · API and admin at `5ec22ea`
+
+Release: `staging-2026-11-12.2` at `5ec22ea`
 
 - **Popular places (API):** public `GET /v1/places/popular?lat&lng` returns the city's pickup points near a point,
   nearest first, for the rider app's Home. With it, Coimbatore's starting pickup points (25: the airport, railway
@@ -279,6 +283,8 @@ Staging runs `b897034` (API and admin). Waiting:
   and Home banners (1200 × 600 px). "New picture" says "Make it …", marks where the app's × sits on a banner preview,
   and checks the chosen file: "the right size", or a warning when another shape will be cut or a small picture may
   look blurry.
+- **Coimbatore's popular places (data):** `seed:zones coimbatore` added 25 pickup points (with `d252fd4`'s
+  "Coimbatore Airport"), so the rider app's Home has popular places in Coimbatore.
 
 ### 12 Nov 2026 · API and admin at `b897034`
 
