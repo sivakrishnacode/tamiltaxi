@@ -149,6 +149,24 @@ class ApiPlacesRepository implements PlacesRepository {
   }
 
   /// Recent drops from the trip history (unique), newest first.
+  /// `GET /places/popular` (public, no Google cost); ids `popular-<zone id>`, the city's name as the address.
+  @override
+  Future<List<Place>> popularPlaces(LatLng near) async {
+    final res = _map(await api.get('/places/popular', query: {
+      'lat': near.latitude.toStringAsFixed(4),
+      'lng': near.longitude.toStringAsFixed(4),
+    }));
+    return [
+      for (final p in _list(res['places']))
+        Place(
+          id: 'popular-${p['id']}',
+          name: '${p['name']}',
+          address: '${p['address'] ?? ''}',
+          location: LatLng((p['lat'] as num).toDouble(), (p['lng'] as num).toDouble()),
+        ),
+    ];
+  }
+
   @override
   Future<List<Place>> recentDestinations() async {
     final trips = _list(await api.get('/trips')).map(tripFromJson);

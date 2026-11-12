@@ -73,6 +73,10 @@ abstract interface class PlacesRepository {
   /// place is no longer listed.
   Future<Place> resolve(Place place);
   Future<List<Place>> recentDestinations();
+
+  /// Places to offer a rider who has no trips of their own yet (Home): their city's popular places (the pickup points
+  /// admins set up: stations, bus stands, the airport, malls…) near [near], nearest first. Empty when there are none.
+  Future<List<Place>> popularPlaces(LatLng near);
   Future<List<SavedPlace>> savedPlaces();
   Future<List<SavedPlace>> saveSavedPlace(SavedPlace place);
   Future<List<SavedPlace>> removeSavedPlace(String id);

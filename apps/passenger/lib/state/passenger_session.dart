@@ -3,6 +3,7 @@ import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 
 import 'app_notice.dart';
 import 'live_trip.dart';
+import 'ride_flow.dart';
 
 /// Activity list (rides + parcels), newest first. Invalidate after adding a trip.
 final tripHistoryProvider = FutureProvider<List<Trip>>((ref) {
@@ -27,6 +28,23 @@ final recentParcelsProvider = FutureProvider<List<Trip>>((ref) {
 final recentDestinationsProvider = FutureProvider<List<Place>>((ref) {
   ref.watch(demoSettingsProvider.select((s) => (s.offline, s.slowLoading)));
   return ref.watch(placesRepositoryProvider).recentDestinations();
+});
+
+/// Home's places for a rider with few trips of their own: the popular places of their city near the pickup
+/// (`GET /places/popular`), refetched when the pickup moves about a kilometre. None until the phone is located, and
+/// none on failure (Home then just shows fewer rows).
+final popularPlacesProvider = FutureProvider<List<Place>>((ref) async {
+  final near = ref.watch(rideFlowProvider.select((s) {
+    final p = s.pickup;
+    // About a kilometre's grid, so small pickup moves don't fetch again.
+    return p.isUnknownPickup ? null : LatLng((p.location.latitude * 100).round() / 100, (p.location.longitude * 100).round() / 100);
+  }));
+  if (near == null) return const [];
+  try {
+    return await ref.watch(placesRepositoryProvider).popularPlaces(near);
+  } catch (_) {
+    return const [];
+  }
 });
 
 /// Support tickets ("My tickets").

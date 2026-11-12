@@ -150,6 +150,12 @@ class MockPlacesRepository with _Latency implements PlacesRepository {
   }
 
   @override
+  Future<List<Place>> popularPlaces(LatLng near) async {
+    await delay();
+    return const [Seed.airport, Seed.junction, Seed.prozone];
+  }
+
+  @override
   Future<List<SavedPlace>> savedPlaces() async {
     await delay(network: false);
     return db.passenger.savedPlaces;

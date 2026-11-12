@@ -47,6 +47,9 @@ pre-releases on GitHub.
 - Choose a ride: the map no longer slides up when the ride list is dragged up or down; the route stays framed above
   the list. The route is a dark, slightly thicker line that is easy to see on the map, and the pickup and drop name
   chips are smaller.
+- New riders see popular places on Home (stations, bus stands, the airport, malls and big hospitals in their city,
+  nearest first) where their recent places will be, so the first ride is one tap away. Their own places take over
+  as they ride. Needs the API's `GET /places/popular`.
 
 ### 0.1.2 (code 3) · 4 Nov 2026
 

@@ -363,13 +363,16 @@ class _P07HomeScreenState extends ConsumerState<P07HomeScreen> {
             ),
             const SizedBox(height: TtSpacing.xs),
             // The last few places first, in view when Home opens: one tap to the fares (P-10). Search has the rest.
-            for (var i = 0; i < places.length && i < 3; i++) ...[
+            // A rider with fewer than three (a new one has none) gets their city's popular places in the rest, marked
+            // apart; their own trips push these out.
+            for (final (i, row) in _homePlaces(places).indexed) ...[
               if (i > 0) const Divider(height: 1, indent: 38),
               LocationRow(
-                kind: LocationRowKind.recent,
-                title: places[i].name,
-                subtitle: places[i].address,
-                onTap: () => _chooseDrop(places[i]),
+                kind: row.popular ? LocationRowKind.search : LocationRowKind.recent,
+                icon: row.popular ? Symbols.trending_up_rounded : null,
+                title: row.place.name,
+                subtitle: row.place.address,
+                onTap: () => _chooseDrop(row.place),
               ),
             ],
             const SizedBox(height: TtSpacing.l),
@@ -388,6 +391,19 @@ class _P07HomeScreenState extends ConsumerState<P07HomeScreen> {
         ),
       ),
     ];
+  }
+
+  /// Home's place rows: up to three of the rider's [recent] places, then popular places they haven't been to.
+  List<({Place place, bool popular})> _homePlaces(List<Place> recent) {
+    final rows = [for (final p in recent.take(3)) (place: p, popular: false)];
+    if (rows.length < 3 && !widget.showcase) {
+      final seen = {for (final r in rows) r.place.name.toLowerCase()};
+      for (final p in ref.watch(popularPlacesProvider).value ?? const <Place>[]) {
+        if (rows.length >= 3) break;
+        if (seen.add(p.name.toLowerCase())) rows.add((place: p, popular: true));
+      }
+    }
+    return rows;
   }
 
   List<Widget> _activeSheet(PassengerProfile profile) {
