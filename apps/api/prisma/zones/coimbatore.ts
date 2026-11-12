@@ -15,7 +15,7 @@ const place = (name: string, ...at: [number, number][]): ZoneSeed => ({ name, ki
 
 export const ZONES: readonly ZoneSeed[] = [
   // Transport.
-  hub('Airport', [11.03289, 77.04587]),
+  hub('Coimbatore Airport', [11.03289, 77.04587]), // not "Airport": staging has a surge zone by that name
   station('Coimbatore Junction', [10.99749, 76.96648], [10.9954, 76.96664]), // + back entrance
   station('Coimbatore North station', [11.01834, 76.95572], [11.02022, 76.95461]),
   station('Podanur Junction', [10.96409, 76.9887]),
