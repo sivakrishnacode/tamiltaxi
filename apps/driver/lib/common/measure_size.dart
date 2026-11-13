@@ -2,7 +2,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 /// Reports [child]'s size after layout whenever it changes (e.g. a bottom panel over a map, whose
-/// height becomes the map's padding so the Google logo stays visible).
+/// height becomes the map's padding so the camera frames the part above it).
 class MeasureSize extends SingleChildRenderObjectWidget {
   const MeasureSize({super.key, required this.onChange, super.child});
 

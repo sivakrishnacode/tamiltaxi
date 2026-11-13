@@ -47,7 +47,7 @@ class LiveVehicleMap extends ConsumerWidget {
   final bool gpsLost;
   final bool centerOnVehicle;
 
-  /// Google engine: keeps the logo clear of panels drawn over the map (Maps terms).
+  /// Google engine: the part of the map that panels drawn over it cover (the camera frames the rest).
   final EdgeInsets mapPadding;
 
   /// Demand hexes / service-area edge (see `demand_layer.dart`).

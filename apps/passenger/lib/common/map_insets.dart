@@ -3,7 +3,7 @@ import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
 
 /// Map insets for a screen whose bottom sheet covers the lower [sheet] pixels of the map.
 ///
-/// Google engine: `mapPadding` keeps the Google logo above the sheet (required by the Maps terms), and TtMap
+/// Google engine: `mapPadding` is the part the sheet covers (the Google logo is hidden under it), and TtMap
 /// fits points inside the padded area, so the sheet part of [fit]'s bottom is dropped (keeping a small margin).
 /// flutter_map (tests, no key): no padding, [fit] as is.
 ({EdgeInsets map, EdgeInsets fit}) sheetMapInsets(EdgeInsets fit, double sheet) {

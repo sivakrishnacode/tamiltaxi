@@ -43,8 +43,8 @@ class _P07HomeScreenState extends ConsumerState<P07HomeScreen> {
   /// Live sheet height (fraction of the screen) so the locate button rides on top of it.
   final ValueNotifier<double?> _sheetExtent = ValueNotifier(null);
 
-  /// Sheet size the map's padding follows, updated once a drag settles (the Google logo sits right above the
-  /// sheet; re-padding the platform map on every drag frame would stutter).
+  /// Sheet size the map's padding follows, updated once a drag settles (re-padding the platform map on every drag
+  /// frame would stutter).
   final ValueNotifier<double?> _paddedExtent = ValueNotifier(null);
   Timer? _padTimer;
 
@@ -66,7 +66,7 @@ class _P07HomeScreenState extends ConsumerState<P07HomeScreen> {
   static final LatLng _pickup = Seed.gandhipuram.location;
 
   /// Camera centre sits south of the pickup so the pickup shows above the sheet. On the Google engine the
-  /// map is padded by the sheet instead (keeps the Google logo visible), so it centres on the pickup itself.
+  /// map is padded by the sheet instead, so it centres on the pickup itself.
   static LatLng _cameraFor(LatLng pickup) => TtMap.usesGoogle ? pickup : offsetPoint(pickup, 950, 180);
   static final LatLng _camera = _cameraFor(_pickup);
   static const double _zoom = 15;
@@ -237,7 +237,7 @@ class _P07HomeScreenState extends ConsumerState<P07HomeScreen> {
                     vehicles: showNearby
                         ? nearbyMarkers(ref, ref.watch(rideFlowProvider.select((r) => r.pickup.location)))
                         : const [],
-                    // Just above the sheet (and the trip banner), like the Google logo: the top of the map is
+                    // Just above the sheet (and the trip banner): the top of the map is
                     // under the status bar and the greeting / SOS header.
                     attributionPadding: EdgeInsets.only(
                       bottom: c.maxHeight * (padded ?? sheetSize) + (tripActive ? 88 : 0),

@@ -306,7 +306,7 @@ class _PP03DropDetailsScreenState extends ConsumerState<PP03DropDetailsScreen> {
                           place: _drop,
                           isPickup: false,
                           height: mapHeight,
-                          // Once the sheet rests: the Google logo just above it.
+                          // Once the sheet rests: the map padded by it.
                           visibleHeight: math.min(shown(_restSize), mapHeight),
                           pinShown: _pinShown,
                           interactive: !widget.showcase,

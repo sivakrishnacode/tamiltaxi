@@ -59,7 +59,8 @@ pre-releases on GitHub.
   either), the distance and time under "Choose a ride", and on the map just a small pin at each end (a green one with a person at
   the pickup, a red one with a flag at the drop) instead of the place name chips.
 - Maps use Google's own look, like Namma Yatri's: blue-grey main roads, white side streets, yellow highway shields
-  and Google's place icons. Replaces the warm sand map from earlier in this release.
+  and Google's place icons. Replaces the warm sand map from earlier in this release. The Google logo is hidden under
+  the sheet or below the screen's edge.
 
 ### 0.1.2 (code 3) · 4 Nov 2026
 
@@ -137,7 +138,8 @@ Release: `passenger-v0.1.0+1` at `42008b6`
 - No Auto Priority: an auto driver's Rate card shows Auto and Parcels, and Services says "Passengers, in town" for
   auto rides.
 - Maps use Google's own look (blue-grey main roads, white side streets, yellow highway shields, Google's place icons),
-  like the rider app. Replaces the warm sand map from earlier in this release.
+  like the rider app. Replaces the warm sand map from earlier in this release. The Google logo is hidden under the
+  panels or below the screen's edge.
 
 ### 0.1.3 (code 5) · 10 Nov 2026
 

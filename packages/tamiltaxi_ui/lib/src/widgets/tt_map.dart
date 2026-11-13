@@ -197,10 +197,10 @@ class TtMap extends StatelessWidget {
   /// header). The Google engine places its logo with [mapPadding] instead.
   final EdgeInsets attributionPadding;
 
-  /// Google engine: insets for the logo / attribution and controls (`GoogleMap.padding`). Screens with a bottom
-  /// sheet over the map pass the sheet height so the Google logo stays visible (required by the Maps terms).
-  /// The camera centre, [fitPoints] and overlays then use the area inside this padding ([fitPadding] is relative
-  /// to it).
+  /// Google engine: the part of the map that is covered (`GoogleMap.padding`): screens with a bottom sheet over the
+  /// map pass the sheet height. The camera centre, [fitPoints] and overlays then use the area inside this padding
+  /// ([fitPadding] is relative to it). The Google logo is kept out of sight, under the sheet or below the screen's
+  /// edge (owner, 13 Nov 2026, like Namma Yatri's; Google's terms ask for it to be visible).
   final EdgeInsets mapPadding;
 
   /// Polygons under the markers (H3 hexes, service-area edge), each shown within its zoom range.

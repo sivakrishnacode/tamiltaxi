@@ -276,7 +276,7 @@ class _GoogleTtMapState extends State<_GoogleTtMap> with WidgetsBindingObserver 
     final initial = _initial;
     if (pending != null) {
       _moveTo(pending.$1, pending.$2);
-    } else if (initial != null && m.mapPadding != EdgeInsets.zero) {
+    } else if (initial != null && _nativePadding != EdgeInsets.zero) {
       // Android takes the initial camera before `mapPadding` and keeps the view when the padding comes, so the
       // camera aimed at the padded area (the route above the sheet) showed it in the middle of the whole map,
       // behind the sheet. Placing it again now that the padding is set puts it where it was meant to be.
@@ -316,9 +316,24 @@ class _GoogleTtMapState extends State<_GoogleTtMap> with WidgetsBindingObserver 
     m.onPositionChanged?.call(TtCamera(center: _l(pos.target), zoom: pos.zoom), !_programmaticMove);
   }
 
-  /// Fits [fit] inside the area left by `mapPadding`.
-  (LatLng, double) _fitCamera(List<LatLng> fit, Size size) =>
-      _Mercator.fit(fit, m.mapPadding.deflateSize(size), _fitPaddingOf(m));
+  /// The Google logo's strip at the bottom of the map. The owner hides it like Namma Yatri (13 Nov 2026; Google's
+  /// terms ask for it to be visible): the native map's padding stops this much lower than [TtMap.mapPadding], under
+  /// the sheet, and where nothing covers the bottom the map reaches this far below the widget ([_below], clipped).
+  static const _logoStrip = 36.0;
+
+  /// How far the native map reaches below this widget so its logo is out of sight.
+  double get _below => math.max(0, _logoStrip - m.mapPadding.bottom);
+
+  /// The padding the native map gets: [TtMap.mapPadding], its bottom [_logoStrip] lower (never below the map).
+  EdgeInsets get _nativePadding => m.mapPadding.copyWith(bottom: m.mapPadding.bottom + _below - _logoStrip);
+
+  /// Fits [fit] inside the area left by `mapPadding` ([size]: this widget's). The native map's padded area runs
+  /// [_logoStrip] lower, so the fit keeps clear of that strip too.
+  (LatLng, double) _fitCamera(List<LatLng> fit, Size size) => _Mercator.fit(
+        fit,
+        _nativePadding.deflateSize(Size(size.width, size.height + _below)),
+        _fitPaddingOf(m) + const EdgeInsets.only(bottom: _logoStrip),
+      );
 
   gm.CameraPosition _initialCamera(Size size) {
     final fit = m.fitPoints;
@@ -459,8 +474,9 @@ class _GoogleTtMapState extends State<_GoogleTtMap> with WidgetsBindingObserver 
   /// widget), otherwise overlays such as the pulse ring drift away from their point as the zoom changes.
   Offset _screen(LatLng p) {
     final z = _camera.zoom;
-    final pad = m.mapPadding;
-    final centre = Offset(pad.left + (_size.width - pad.horizontal) / 2, pad.top + (_size.height - pad.vertical) / 2);
+    final pad = _nativePadding;
+    final height = _size.height + _below;
+    final centre = Offset(pad.left + (_size.width - pad.horizontal) / 2, pad.top + (height - pad.vertical) / 2);
     return _Mercator.world(p, z) - _Mercator.world(_l(_camera.target), z) + centre;
   }
 
@@ -508,7 +524,11 @@ class _GoogleTtMapState extends State<_GoogleTtMap> with WidgetsBindingObserver 
             color: TtColors.inputBg,
             child: Stack(
               children: [
-                Positioned.fill(
+                Positioned(
+                  left: 0,
+                  top: 0,
+                  right: 0,
+                  bottom: -_below,
                   child: Listener(
                     onPointerDown: (_) => _pointers++,
                     onPointerUp: (_) => _pointers = _pointers > 0 ? _pointers - 1 : 0,
@@ -516,7 +536,7 @@ class _GoogleTtMapState extends State<_GoogleTtMap> with WidgetsBindingObserver 
                     child: gm.GoogleMap(
                       key: ValueKey('google-map-$_generation'),
                       initialCameraPosition: initial,
-                      padding: m.mapPadding,
+                      padding: _nativePadding,
                       onMapCreated: _onCreated,
                       onCameraMove: _onCameraMove,
                       onCameraIdle: () => _programmaticMove = false,

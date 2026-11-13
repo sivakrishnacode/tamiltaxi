@@ -61,7 +61,7 @@ class _D13HomeScreenState extends ConsumerState<D13HomeScreen> {
   /// Showcase S-11: OK hides the toast locally.
   bool _missedDismissed = false;
 
-  /// Height of the panels over the map (Google logo padding).
+  /// Height of the panels over the map (the map's padding).
   double _panelHeight = 0;
 
   /// The map camera for the labels, in half zoom steps and moved only after a pan of about 80 px: the labels follow

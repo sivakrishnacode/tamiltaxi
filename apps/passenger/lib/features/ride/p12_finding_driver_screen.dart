@@ -202,7 +202,7 @@ class _P12FindingDriverScreenState extends ConsumerState<P12FindingDriverScreen>
           children: [
             Positioned.fill(
               child: TtMap(
-                // Google: centre on the pickup inside the padded area above the sheet (logo stays visible).
+                // Google: centre on the pickup inside the padded area above the sheet.
                 center: TtMap.usesGoogle ? pickup : offsetPoint(pickup, 700, 180),
                 mapPadding: sheetMapPadding(MediaQuery.sizeOf(context).height * 0.45),
                 zoom: 15,
