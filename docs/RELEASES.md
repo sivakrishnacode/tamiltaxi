@@ -294,6 +294,8 @@ Staging runs `5ec22ea` (API and admin).
   and `Payment` tables (every driver's trial row) and the `driverPlansEnabled` / `trialDays` / `graceDays`
   settings. Installed driver apps (up to 0.1.3) already hide plans; their `/subscriptions/me` call on Home now gets
   a 404, which they ignore.
+- **No Auto Priority in the admin (admin):** the Auto Priority vehicle is gone from vehicle lists and filters, the
+  per-city fares, surge vehicles, map colours and the auto night-fare hint.
 
 ### 12 Nov 2026 (second) · API and admin at `5ec22ea`
 

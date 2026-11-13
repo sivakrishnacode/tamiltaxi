@@ -45,6 +45,6 @@ describe("zone rules", () => {
   it("words a surge's vehicles briefly", () => {
     expect(vehiclesLabel([])).toBe("All vehicles");
     expect(vehiclesLabel(["BIKE", "CAB"])).toBe("Bike, Mini");
-    expect(vehiclesLabel(VEHICLE_KINDS.filter((k) => !GOVERNMENT_FARE_KINDS.includes(k)))).toBe("All except Auto, Auto Priority, Parcel on Auto");
+    expect(vehiclesLabel(VEHICLE_KINDS.filter((k) => !GOVERNMENT_FARE_KINDS.includes(k)))).toBe("All except Auto, Parcel on Auto");
   });
 });

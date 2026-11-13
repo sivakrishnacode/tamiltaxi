@@ -9,15 +9,13 @@ export type Role = "PASSENGER" | "DRIVER" | "ADMIN";
 export type Gender = "FEMALE" | "MALE" | "PREFER_NOT_TO_SAY";
 export type WorkType = "RIDES" | "DELIVERIES";
 /**
- * Ride tiers (CAB is "Mini"; AUTO_PRIORITY is a booking tier served by autos, never a driver's vehicle), then goods
- * (SCOOTY_PARCEL, "Parcel on Scooty", and AUTO_PARCEL, "Parcel on Auto", are booking tiers too: scooters, and autos
- * and goods 3-wheelers, that take parcels).
+ * Ride tiers (CAB is "Mini"), then goods (SCOOTY_PARCEL, "Parcel on Scooty", and AUTO_PARCEL, "Parcel on Auto", are
+ * booking tiers, never a driver's vehicle: scooters, and autos and goods 3-wheelers, that take parcels).
  */
 export type VehicleKind =
   | "BIKE"
   | "SCOOTY"
   | "AUTO"
-  | "AUTO_PRIORITY"
   | "CAB"
   | "SEDAN"
   | "SUV"
@@ -98,7 +96,6 @@ export const VEHICLE_KINDS: readonly VehicleKind[] = [
   "BIKE",
   "SCOOTY",
   "AUTO",
-  "AUTO_PRIORITY",
   "CAB",
   "SEDAN",
   "SUV",
@@ -110,10 +107,8 @@ export const VEHICLE_KINDS: readonly VehicleKind[] = [
   "PICKUP",
   "TRUCK",
 ];
-/** What a driver can drive (every kind except the Auto Priority, Parcel on Scooty and Parcel on Auto booking tiers). */
-export const DRIVER_VEHICLE_KINDS: readonly VehicleKind[] = VEHICLE_KINDS.filter(
-  (k) => k !== "AUTO_PRIORITY" && k !== "SCOOTY_PARCEL" && k !== "AUTO_PARCEL",
-);
+/** What a driver can drive (every kind except the Parcel on Scooty and Parcel on Auto booking tiers). */
+export const DRIVER_VEHICLE_KINDS: readonly VehicleKind[] = VEHICLE_KINDS.filter((k) => k !== "SCOOTY_PARCEL" && k !== "AUTO_PARCEL");
 export const ROLES: readonly Role[] = ["PASSENGER", "DRIVER", "ADMIN"];
 export const WORK_TYPES: readonly WorkType[] = ["RIDES", "DELIVERIES"];
 export const KYC_STATUSES: readonly KycStatus[] = ["UNDER_REVIEW", "REJECTED", "NOT_UPLOADED", "VERIFIED"];

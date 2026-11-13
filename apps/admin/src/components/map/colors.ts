@@ -5,7 +5,6 @@ export const VEHICLE_COLORS: Record<VehicleKind, string> = {
   BIKE: "#D84315",
   SCOOTY: "#EA580C",
   AUTO: "#F59E0B",
-  AUTO_PRIORITY: "#CA8A04",
   CAB: "#1E293B",
   SEDAN: "#334155",
   SUV: "#0F766E",

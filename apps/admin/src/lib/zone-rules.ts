@@ -11,7 +11,7 @@ const DAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 export const WEEK: readonly { day: number; short: string }[] = [1, 2, 3, 4, 5, 6, 0].map((day) => ({ day, short: DAY[day].slice(0, 1) }));
 
 /** Autos charge the Tamil Nadu government fare: "Surge now" leaves them out unless chosen. */
-export const GOVERNMENT_FARE_KINDS: readonly VehicleKind[] = ["AUTO", "AUTO_PRIORITY", "AUTO_PARCEL"];
+export const GOVERNMENT_FARE_KINDS: readonly VehicleKind[] = ["AUTO", "AUTO_PARCEL"];
 
 /** "07:30" → 450. */
 export function toMinute(time: string): number | null {
@@ -90,7 +90,7 @@ export function zoneState(z: ZoneRules & { isActive: boolean }, now: Date = new 
   return isLiveNow(z, now) ? "live" : "off";
 }
 
-/** A surge's vehicles in a few words: "Bike, Auto", or "All except Auto, Auto Priority" when most are in. */
+/** A surge's vehicles in a few words: "Bike, Auto", or "All except Auto, Parcel on Auto" when most are in. */
 export function vehiclesLabel(kinds: readonly VehicleKind[]): string {
   if (kinds.length === 0 || kinds.length >= VEHICLE_KINDS.length) return "All vehicles";
   if (kinds.length <= VEHICLE_KINDS.length / 2) return kinds.map(vehicleLabel).join(", ");

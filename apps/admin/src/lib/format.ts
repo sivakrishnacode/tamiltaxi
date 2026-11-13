@@ -114,7 +114,6 @@ const VEHICLE_LABELS: Record<VehicleKind, string> = {
   BIKE: "Bike",
   SCOOTY: "Scooty",
   AUTO: "Auto",
-  AUTO_PRIORITY: "Auto Priority",
   CAB: "Mini",
   SEDAN: "Sedan",
   SUV: "SUV",
