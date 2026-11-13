@@ -84,7 +84,7 @@ describe("h3 helpers", () => {
 });
 
 describe("settings validation", () => {
-  const ok = { currentMultiplier: 1.1, maxMultiplier: 1.5, searchRadiusKm: 5, maxSearchRadiusKm: 15, searchExpandSeconds: 45, offerSeconds: 15, maxCandidates: 5, trialDays: 30, graceDays: 2, batchWindowMs: 2000, useRoadEta: true, supportPhone: "+91 422 000 0000" };
+  const ok = { currentMultiplier: 1.1, maxMultiplier: 1.5, searchRadiusKm: 5, maxSearchRadiusKm: 15, searchExpandSeconds: 45, offerSeconds: 15, maxCandidates: 5, batchWindowMs: 2000, useRoadEta: true, supportPhone: "+91 422 000 0000" };
 
   it("accepts the API defaults", () => {
     expect(validateSettings(ok)).toEqual({});
