@@ -1132,8 +1132,8 @@ class _DesignSystemBoardState extends State<DesignSystemBoard> {
       const SizedBox(height: TtSpacing.m),
       legend(const PickupHalo(), 'Pickup', 'Green dot in a soft halo'),
       legend(const DropPin(size: 32), 'Drop', 'Red pin, tip on the point'),
-      legend(const FittedBox(child: RoutePickupPin()), 'Pickup · route preview', 'Green pin with a person, above a small green dot on the point'),
-      legend(const FittedBox(child: RouteDropPin()), 'Drop · route preview', 'Red pin with a flag on a short stem, its foot on the point'),
+      legend(const FittedBox(child: RoutePickupPin()), 'Pickup · route preview', 'Navy pin with a person, its stem into a navy dot on the point'),
+      legend(const FittedBox(child: RouteDropPin()), 'Drop · route preview', 'Navy pin with a flag on a stem, its foot on the point'),
       legend(
         Container(
           width: 40,

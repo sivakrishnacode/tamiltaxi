@@ -1357,8 +1357,8 @@ tier per city (City › Fares).
   pickup (13 sp, grey) over the drop (15 sp, bold) in a 42 dp pill as wide as the names beside a 42 dp back button
   (`_PlacesPill`; a tap opens P-08 "Plan your ride" to change either), "⤳ 4.2 km · ◷ 14 min" under "Choose a ride" in the sheet (`_RouteFacts`; was a chip
   at the top right of the map), and on the map only a pin at each end (`TtMap.placePins`: `RoutePickupPin`, a 24 dp
-  green rounded square with a person on a short stem into a green dot; `RouteDropPin`, a red one with a flag on a
-  10 dp stem; were the place name chips). **Since 13 Nov 2026**
+  navy rounded square with a person on a short stem into a navy dot; `RouteDropPin`, a navy one with a flag on a
+  10 dp stem; one colour for both, as Namma Yatri's; were the place name chips). **Since 13 Nov 2026**
   (like Namma Yatri's Choose a ride, whose sheet opens at about 0.70) the sheet opens at 0.72 of the screen and stops
   there or at 0.42 (were 0.5 and 0.86), and once it has rested at a stop for 200 ms the map is padded by it, so the
   Google camera animates the whole route into the map left above the sheet at either stop (the camera goes after the

@@ -56,8 +56,8 @@ pre-releases on GitHub.
 - No Auto Priority: Choose a ride lists Bike, Scooty, Auto, Mini, Sedan and SUV. (The API stops quoting it, so
   installed versions already stop showing it.)
 - Choose a ride looks like Namma Yatri's: the pickup over the drop in a slim pill at the top (tap it to change
-  either), the distance and time under "Choose a ride", and on the map just a small pin at each end (a green one with a person at
-  the pickup, a red one with a flag at the drop) instead of the place name chips.
+  either), the distance and time under "Choose a ride", and on the map just a small navy pin at each end (a person
+  at the pickup, a flag at the drop) instead of the place name chips.
 - Maps use Google's own look, like Namma Yatri's: blue-grey main roads, white side streets, yellow highway shields
   and Google's place icons. Replaces the warm sand map from earlier in this release. The Google logo is hidden under
   the sheet or below the screen's edge.

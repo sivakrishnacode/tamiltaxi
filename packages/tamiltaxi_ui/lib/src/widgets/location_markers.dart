@@ -70,8 +70,8 @@ class DropPin extends StatelessWidget {
       Icon(Symbols.location_on_rounded, fill: 1, color: TtColors.drop, size: size);
 }
 
-/// Route previews (P-10), like Namma Yatri's: the pickup as a small green pin with a person in it, its short stem
-/// ending in a green dot on the point. [anchor] is the dot's centre, in pixels from the top left of [size].
+/// Route previews (P-10), like Namma Yatri's: the pickup as a small navy pin with a person in it, its short stem
+/// ending in a navy dot on the point (one colour for both pins, as Namma Yatri's). [anchor] is the dot's centre, in pixels from the top left of [size].
 class RoutePickupPin extends StatelessWidget {
   const RoutePickupPin({super.key});
 
@@ -86,15 +86,15 @@ class RoutePickupPin extends StatelessWidget {
         child: Stack(
           alignment: Alignment.topCenter,
           children: [
-            const Positioned(top: _PinHead.size, child: _Stem(height: _stem, color: TtColors.success)),
-            const _PinHead(color: TtColors.success, icon: Symbols.person_rounded),
+            const Positioned(top: _PinHead.size, child: _Stem(height: _stem, color: TtColors.navy900)),
+            const _PinHead(color: TtColors.navy900, icon: Symbols.person_rounded),
             Positioned(
               top: _PinHead.size + _stem - 2,
               child: Container(
                 width: _dot,
                 height: _dot,
                 decoration: BoxDecoration(
-                  color: TtColors.success,
+                  color: TtColors.navy900,
                   shape: BoxShape.circle,
                   border: Border.all(color: Colors.white, width: 2),
                 ),
@@ -105,7 +105,7 @@ class RoutePickupPin extends StatelessWidget {
       );
 }
 
-/// Route previews (P-10), like Namma Yatri's: the drop as a small red pin with a flag in it, on a thin stem whose foot
+/// Route previews (P-10), like Namma Yatri's: the drop as a small navy pin with a flag in it, on a thin stem whose foot
 /// is the point. [anchor] is the stem's foot, in pixels from the top left of [size].
 class RouteDropPin extends StatelessWidget {
   const RouteDropPin({super.key});
@@ -119,8 +119,8 @@ class RouteDropPin extends StatelessWidget {
         size: size,
         child: const Column(
           children: [
-            _PinHead(color: TtColors.drop, icon: Symbols.flag_rounded),
-            _Stem(height: _stem, color: TtColors.drop),
+            _PinHead(color: TtColors.navy900, icon: Symbols.flag_rounded),
+            _Stem(height: _stem, color: TtColors.navy900),
           ],
         ),
       );
