@@ -7,7 +7,7 @@ import { Prisma, type Trip } from '../../generated/prisma/client.js';
 import { CancelCode, CancelledBy, RideMode, TripStatus, type VehicleKind, WomenDriverPref } from '../../generated/prisma/enums.js';
 import { DriverLocationService } from '../drivers/driver-location.service.js';
 import { fitsPrefs, readPrefs, serviceOn, shiftHelpersOf, takesShift } from '../drivers/booking-prefs.js';
-import { isPriority, servedAs } from '../drivers/vehicle-match.js';
+import { servedAs } from '../drivers/vehicle-match.js';
 import { TripDriversService } from '../drivers/trip-drivers.service.js';
 import { applyWomenPref, womenAmong } from '../drivers/women-drivers.js';
 import { roadKm } from '../geo/eta-model.js';
@@ -338,7 +338,7 @@ export class DispatchService implements OnModuleInit, OnModuleDestroy {
     const candidates = applyWomenPref(ranked, trip.womenDriver, women)
       .sort((a, b) => a.etaMin - b.etaMin)
       .slice(0, s.maxCandidates);
-    return { tripId: trip.id, createdAt: trip.searchFrom, candidates, priority: isPriority(trip.vehicleKind) };
+    return { tripId: trip.id, createdAt: trip.searchFrom, candidates };
   }
 
   /**
@@ -507,7 +507,7 @@ export class DispatchService implements OnModuleInit, OnModuleDestroy {
 /**
  * [trip] as matched with a driver of [driverKind]: an added vehicle ("Book any") takes its own quote from
  * `alsoFares` (a bike driver on a parcel takes it as a goods bike, [servedAs]); a driver who can serve the booked
- * vehicle (an auto on Auto Priority, a scooter on a Bike ride) or an unknown one leaves the trip as it is.
+ * vehicle (a scooter on a Bike ride) or an unknown one leaves the trip as it is.
  */
 export function asVehicle(trip: Trip, driverKind: VehicleKind | undefined): Trip {
   const kind = driverKind && servedAs(driverKind, trip.vehicleKind, trip.alsoKinds);

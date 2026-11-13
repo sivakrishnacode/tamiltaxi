@@ -12,7 +12,7 @@ export class RegisterDriverDto {
   @IsEnum(WorkType)
   workType: WorkType;
 
-  /** Any vehicle except booking tiers (Auto Priority is served by autos). */
+  /** Any vehicle except booking tiers (Parcel on Scooty, Parcel on Auto). */
   @IsIn(DRIVER_VEHICLE_KINDS, { message: 'Choose your vehicle' })
   vehicleKind: VehicleKind;
 

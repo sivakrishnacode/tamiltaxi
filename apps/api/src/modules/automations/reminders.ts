@@ -96,7 +96,6 @@ const BOOK_A: Partial<Record<VehicleKind, string>> = {
   BIKE: 'a Bike',
   SCOOTY: 'a Scooty',
   AUTO: 'an Auto',
-  AUTO_PRIORITY: 'an Auto Priority',
   CAB: 'a Mini',
   SEDAN: 'a Sedan',
   SUV: 'an SUV',

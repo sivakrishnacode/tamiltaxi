@@ -37,7 +37,7 @@ export class RideOtpDto {
 export class AdminDriverProfileDto {
   /** Only while the driver is offline (live locations are indexed per vehicle). */
   @IsOptional()
-  @IsIn(DRIVER_VEHICLE_KINDS, { message: 'Choose a vehicle (Auto Priority is served by autos)' })
+  @IsIn(DRIVER_VEHICLE_KINDS, { message: 'Choose a vehicle a driver drives (not a parcel tier)' })
   vehicleKind?: VehicleKind;
 
   @IsOptional()

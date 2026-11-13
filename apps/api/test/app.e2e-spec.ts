@@ -121,9 +121,9 @@ describe('Tamil Taxi API (e2e)', () => {
 
   it('quotes fares with no peak markup by default', async () => {
     const res = await http.post('/v1/fares/quote').set(quoter).send({ pickup: GANDHIPURAM, drop: BROOKEFIELDS }).expect(200);
-    // Bike, Scooty, Auto, Auto Priority, Mini, Sedan, SUV.
-    expect(res.body.quotes.map((q: { vehicleKind: string }) => q.vehicleKind)).toEqual(['BIKE', 'SCOOTY', 'AUTO', 'AUTO_PRIORITY', 'CAB', 'SEDAN', 'SUV']);
-    expect(res.body.quotes.map((q: { total: number }) => q.total)).toEqual([35, 39, 110, 132, 132, 158, 210]);
+    // Bike, Scooty, Auto, Mini, Sedan, SUV.
+    expect(res.body.quotes.map((q: { vehicleKind: string }) => q.vehicleKind)).toEqual(['BIKE', 'SCOOTY', 'AUTO', 'CAB', 'SEDAN', 'SUV']);
+    expect(res.body.quotes.map((q: { total: number }) => q.total)).toEqual([35, 39, 110, 132, 158, 210]);
   });
 
   it('charges autos the government night fare (1.5x, the whole fare) in the night hours only', async () => {
@@ -135,7 +135,6 @@ describe('Tamil Taxi API (e2e)', () => {
       const res = await http.post('/v1/fares/quote').set(quoter).send({ pickup: GANDHIPURAM, drop: BROOKEFIELDS }).expect(200);
       const by = Object.fromEntries(res.body.quotes.map((q: { vehicleKind: string }) => [q.vehicleKind, q]));
       expect(by.AUTO).toMatchObject({ subtotal: 110, multiplier: 1.5, peakCharge: 55, night: true, total: 165 });
-      expect(by.AUTO_PRIORITY).toMatchObject({ night: true, total: 198 });
       expect(by.BIKE).toMatchObject({ night: false, total: 35 });
       expect(by.CAB).toMatchObject({ night: false, total: 132 });
       const card = (await http.get('/v1/fares/rate-card').set(quoter).expect(200)).body;
@@ -245,7 +244,7 @@ describe('Tamil Taxi API (e2e)', () => {
     return res;
   }
 
-  it('Auto Priority goes to an auto at its own fare; a scooter takes a Bike ride; nobody registers as Auto Priority', async () => {
+  it('an auto takes an Auto ride at its fare; a scooter takes a Bike ride; there is no Auto Priority', async () => {
     const user = await login();
     const reg = { name: 'Test Driver', workType: 'RIDES', vehicleKind: 'AUTO_PRIORITY', vehicleModel: 'Test', vehicleColor: 'White', plate: randomPlate(), upiId: 'test@okaxis' };
     await http.post('/v1/drivers').set('Authorization', `Bearer ${user}`).send(reg).expect(400);
@@ -255,7 +254,7 @@ describe('Tamil Taxi API (e2e)', () => {
     const near = { lat: 11.0007, lng: 77.0284 };
     const quotes = (await http.post('/v1/fares/quote').set(quoter).send({ pickup, drop: BROOKEFIELDS }).expect(200)).body.quotes as { vehicleKind: string; total: number }[];
     const fare = (kind: string): number => quotes.find((q) => q.vehicleKind === kind)!.total;
-    expect(fare('AUTO_PRIORITY')).toBeGreaterThan(fare('AUTO'));
+    expect(quotes.map((q) => q.vehicleKind)).not.toContain('AUTO_PRIORITY');
 
     const rider = await login();
     const pax = { Authorization: `Bearer ${rider}` };
@@ -276,15 +275,15 @@ describe('Tamil Taxi API (e2e)', () => {
     const seen = (await http.get(`/v1/admin/users/${riderId}`).set(admin).expect(200)).body.lastLocation;
     expect(seen).toMatchObject({ lat: pickup.lat, lng: pickup.lng });
     expect(Date.now() - Date.parse(seen.at)).toBeLessThan(60_000);
-    const priority = (await http.post('/v1/trips').set(pax).send({ kind: 'RIDE', vehicleKind: 'AUTO_PRIORITY', pickup, drop: BROOKEFIELDS }).expect(201)).body;
-    expect(priority.fareTotal).toBe(fare('AUTO_PRIORITY'));
-    expect((await acceptWhenOffered(priority.id, auto)).status).toBe(200);
-    // The auto takes it as Auto Priority, at the priority fare.
-    expect(await prisma.trip.findUniqueOrThrow({ where: { id: priority.id }, select: { vehicleKind: true, fareTotal: true } })).toEqual({
-      vehicleKind: 'AUTO_PRIORITY',
-      fareTotal: fare('AUTO_PRIORITY'),
+    await http.post('/v1/trips').set(pax).send({ kind: 'RIDE', vehicleKind: 'AUTO_PRIORITY', pickup, drop: BROOKEFIELDS }).expect(400);
+    const autoRide = (await http.post('/v1/trips').set(pax).send({ kind: 'RIDE', vehicleKind: 'AUTO', pickup, drop: BROOKEFIELDS }).expect(201)).body;
+    expect(autoRide.fareTotal).toBe(fare('AUTO'));
+    expect((await acceptWhenOffered(autoRide.id, auto)).status).toBe(200);
+    expect(await prisma.trip.findUniqueOrThrow({ where: { id: autoRide.id }, select: { vehicleKind: true, fareTotal: true } })).toEqual({
+      vehicleKind: 'AUTO',
+      fareTotal: fare('AUTO'),
     });
-    await http.post(`/v1/trips/${priority.id}/cancel`).set(pax).send({}).expect(200);
+    await http.post(`/v1/trips/${autoRide.id}/cancel`).set(pax).send({}).expect(200);
     await http.post('/v1/drivers/me/offline').set('Authorization', `Bearer ${auto}`).expect(200);
 
     const scooty = await onlineDriver('SCOOTY', near);

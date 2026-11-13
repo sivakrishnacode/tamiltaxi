@@ -246,7 +246,7 @@ Flutter SDK comes from `$FLUTTER`, `PATH` or `~/development/flutter`. `scripts/f
 - **Fare engine** (same in the apps and the API): `max(minFare, (base + perKm·km + perMin·min) × multiplier)`,
   multiplier ≤ `maxMultiplier` (1.5) and never applied to the minimum-fare top-up,
   each line rounded down. No peak by default (`currentMultiplier` 1.0): demo quotes Bike ₹35, Scooty ₹39, Auto ₹110,
-  Auto Priority ₹132, Mini ₹132, Sedan ₹158, SUV ₹210 (tiers: `using.tech.md` 6f; `CAB` is "Mini"). Autos charge
+  Mini ₹132, Sedan ₹158, SUV ₹210 (tiers: `using.tech.md` 6f; `CAB` is "Mini"). Autos charge
   the Tamil Nadu government fare (G.O. Ms. No. 366, 27 Oct 2026: ₹50 for 1.8 km, then ₹25 a km).
 - **H3:** res 8 for service areas, the driver index and heatmaps; zones use their city's resolution or finer (to res
   10, per zone); res 7 for demand and surge; res 9/8/7 for learned ETA.
@@ -291,3 +291,4 @@ Flutter SDK comes from `$FLUTTER`, `PATH` or `~/development/flutter`. `scripts/f
 | 9 Nov 2026 | Rule 1.4: event-driven API (domain events + `@OnEvent` listeners) |
 | 10 Nov 2026 | Commands: `seed:zones` (a city's starting zones from OpenStreetMap) |
 | 13 Nov 2026 | Intro and API modules: driver plans and the `subscriptions` module removed |
+| 13 Nov 2026 | Key facts: no Auto Priority in the demo quotes (the tier is removed) |

@@ -300,6 +300,11 @@ Staging runs `5ec22ea` (API and admin).
   a 404, which they ignore.
 - **No Auto Priority in the admin (admin):** the Auto Priority vehicle is gone from vehicle lists and filters, the
   per-city fares, surge vehicles, map colours and the auto night-fare hint.
+- **No Auto Priority in the API (API):** `POST /fares/quote` lists Bike, Scooty, Auto, Mini, Sedan and SUV; booking
+  `AUTO_PRIORITY` is refused (400), and dispatch ranks every trip in a batch by ETA alone (no priority head start).
+  **Migration** `20261113190000_remove_auto_priority` turns its trips into Auto trips (fares kept), drops it from
+  "Book any" lists and surge zones (a surge for it alone becomes an Auto surge), deletes its per-city fares and
+  removes the enum value. Installed rider apps show the API's quotes, so they stop offering it at once.
 
 ### 12 Nov 2026 (second) · API and admin at `5ec22ea`
 

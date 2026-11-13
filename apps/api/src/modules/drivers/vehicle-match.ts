@@ -11,7 +11,6 @@ import { readPrefs, serviceOn } from './booking-prefs.js';
  * - Parcel on Auto (AUTO_PARCEL, up to 100 kg inside the auto): auto drivers who switched parcels on (off by default:
  *   it's their passenger seat) and goods 3-wheelers.
  * - Scooters (SCOOTY) also take Bike rides (a two-wheeler either way, at the Bike fare); bikes don't take Scooty rides.
- * - Auto Priority is a booking tier, not a vehicle: auto drivers serve it at its higher fare, and it is offered first.
  * Cab tiers (Mini, Sedan, SUV) are served only by their own vehicles.
  */
 
@@ -22,7 +21,7 @@ export const PARCEL_TWO_WHEELERS: readonly VehicleKind[] = [VehicleKind.BIKE, Ve
 export const PARCEL_RIDE_VEHICLES: readonly VehicleKind[] = [...PARCEL_TWO_WHEELERS, VehicleKind.AUTO];
 
 /** Booking tiers: served by other vehicles, never a driver's own. */
-const BOOKING_TIERS: readonly VehicleKind[] = [VehicleKind.AUTO_PRIORITY, VehicleKind.SCOOTY_PARCEL, VehicleKind.AUTO_PARCEL];
+const BOOKING_TIERS: readonly VehicleKind[] = [VehicleKind.SCOOTY_PARCEL, VehicleKind.AUTO_PARCEL];
 
 /** Vehicle kinds a driver can register with (every kind except booking tiers). */
 export const DRIVER_VEHICLE_KINDS: readonly VehicleKind[] = Object.values(VehicleKind).filter((k) => !BOOKING_TIERS.includes(k));
@@ -38,8 +37,6 @@ export function driverKindsFor(kind: VehicleKind): VehicleKind[] {
       return [VehicleKind.AUTO_PARCEL, VehicleKind.AUTO, VehicleKind.THREE_WHEELER];
     case VehicleKind.BIKE:
       return [VehicleKind.BIKE, VehicleKind.SCOOTY];
-    case VehicleKind.AUTO_PRIORITY:
-      return [VehicleKind.AUTO];
     default:
       return [kind];
   }
@@ -54,11 +51,6 @@ export function servedAs(driverKind: VehicleKind, booked: VehicleKind, also: rea
   if (driverKindsFor(booked).includes(driverKind)) return booked;
   if (also.includes(driverKind)) return driverKind;
   return also.find((k) => driverKindsFor(k).includes(driverKind)) ?? booked;
-}
-
-/** Trips offered first in a batch (Auto Priority). */
-export function isPriority(kind: VehicleKind): boolean {
-  return kind === VehicleKind.AUTO_PRIORITY;
 }
 
 /**

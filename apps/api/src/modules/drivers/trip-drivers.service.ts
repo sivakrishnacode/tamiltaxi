@@ -13,7 +13,7 @@ export interface CapableDriver extends NearbyDriver {
 /**
  * Who can take a trip booked as a vehicle: that vehicle's free drivers, plus the others vehicle-match.ts allows (bikes
  * and scooters for a goods-bike parcel and autos for Parcel on Auto while their Parcels service is on, goods
- * 3-wheelers for Parcel on Auto, scooters for a Bike ride, autos for Auto Priority). Used by dispatch, the vehicle
+ * 3-wheelers for Parcel on Auto, scooters for a Bike ride). Used by dispatch, the vehicle
  * list's pickup ETAs and "Book any".
  */
 @Injectable()

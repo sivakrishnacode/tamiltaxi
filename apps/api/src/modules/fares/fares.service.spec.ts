@@ -39,20 +39,18 @@ describe('FaresService', () => {
     expect(bike?.total).toBe(withoutTraffic.total);
   });
 
-  it('lists every ride tier in order: Bike, Scooty, Auto, Auto Priority, Mini, Sedan, SUV', async () => {
+  it('lists every ride tier in order: Bike, Scooty, Auto, Mini, Sedan, SUV', async () => {
     const { fares } = service();
     const quotes = await fares.quoteAll({ pickup, drop, kind: TripKind.RIDE });
     expect(quotes.map((q) => q.vehicleKind)).toEqual([
       VehicleKind.BIKE,
       VehicleKind.SCOOTY,
       VehicleKind.AUTO,
-      VehicleKind.AUTO_PRIORITY,
       VehicleKind.CAB,
       VehicleKind.SEDAN,
       VehicleKind.SUV,
     ]);
     const total = Object.fromEntries(quotes.map((q) => [q.vehicleKind, q.total]));
-    expect(total[VehicleKind.AUTO_PRIORITY]).toBeGreaterThan(total[VehicleKind.AUTO]);
     expect(total[VehicleKind.SEDAN]).toBeGreaterThan(total[VehicleKind.CAB]);
     expect(total[VehicleKind.SUV]).toBeGreaterThan(total[VehicleKind.SEDAN]);
   });

@@ -17,7 +17,7 @@ export interface FareRule {
 
 /**
  * Same rates as the apps (packages/tamiltaxi_data/lib/src/seed.dart), in the order the vehicle list shows them:
- * Bike, Scooty, Auto, Auto Priority (autos, offered first: vehicle-match.ts), Mini (CAB), Sedan, SUV.
+ * Bike, Scooty, Auto, Mini (CAB), Sedan, SUV.
  */
 export const FARE_RULES: Readonly<Record<VehicleKind, FareRule>> = {
   BIKE: { base: 12, perKm: 5, perMin: 0.15, minFare: 25, waitPerMin: 1, etaMin: 2, isGoods: false, capacity: 1 },
@@ -25,8 +25,6 @@ export const FARE_RULES: Readonly<Record<VehicleKind, FareRule>> = {
   // Tamil Nadu government auto fare (G.O. Ms. No. 366, Home (Transport-I), 27 Oct 2026): ₹50 for the first 1.8 km, then
   // ₹25 a km, no time charge, waiting ₹1 a minute. base 5 + 25 × km is exactly ₹50 at 1.8 km; the minimum covers less.
   AUTO: { base: 5, perKm: 25, perMin: 0, minFare: 50, waitPerMin: 1, etaMin: 4, isGoods: false, capacity: 3 },
-  // Auto Priority: 1.2 × the government fare (₹60 for 1.8 km, then ₹30 a km).
-  AUTO_PRIORITY: { base: 6, perKm: 30, perMin: 0, minFare: 60, waitPerMin: 1, etaMin: 3, isGoods: false, capacity: 3 },
   CAB: { base: 48, perKm: 15, perMin: 1.5, minFare: 90, waitPerMin: 2, etaMin: 6, isGoods: false, capacity: 4 },
   SEDAN: { base: 58, perKm: 18, perMin: 1.8, minFare: 110, waitPerMin: 2, etaMin: 7, isGoods: false, capacity: 4 },
   SUV: { base: 80, perKm: 24, perMin: 2.2, minFare: 150, waitPerMin: 3, etaMin: 9, isGoods: false, capacity: 6 },
@@ -42,7 +40,7 @@ export const FARE_RULES: Readonly<Record<VehicleKind, FareRule>> = {
 } as const;
 
 /** Tiers that charge the government night fare (settings `autoNightMultiplier`, fares.service.ts `nightMultiplier`). */
-export const NIGHT_FARE_KINDS: ReadonlySet<VehicleKind> = new Set<VehicleKind>(['AUTO', 'AUTO_PRIORITY', 'AUTO_PARCEL']);
+export const NIGHT_FARE_KINDS: ReadonlySet<VehicleKind> = new Set<VehicleKind>(['AUTO', 'AUTO_PARCEL']);
 
 /**
  * The vehicles listed for a ride or a parcel in town (P-10, PP-06, "Book any"), in [FARE_RULES] order. Like Porter, the

@@ -1,5 +1,5 @@
 import { VehicleKind } from '../../generated/prisma/enums.js';
-import { DRIVER_VEHICLE_KINDS, driverKindsFor, isPriority, servedAs } from './vehicle-match.js';
+import { DRIVER_VEHICLE_KINDS, driverKindsFor, servedAs } from './vehicle-match.js';
 
 describe('vehicle match', () => {
   it('bike and scooter drivers are searched for goods-bike parcels, never the other way round', () => {
@@ -12,10 +12,8 @@ describe('vehicle match', () => {
     expect(driverKindsFor(VehicleKind.SCOOTY)).toEqual([VehicleKind.SCOOTY]);
   });
 
-  it('Auto Priority is served by autos and offered first; cab tiers only by their own cars', () => {
-    expect(driverKindsFor(VehicleKind.AUTO_PRIORITY)).toEqual([VehicleKind.AUTO]);
-    expect(isPriority(VehicleKind.AUTO_PRIORITY)).toBe(true);
-    expect(isPriority(VehicleKind.AUTO)).toBe(false);
+  it('autos and cab tiers are served only by their own vehicles', () => {
+    expect(driverKindsFor(VehicleKind.AUTO)).toEqual([VehicleKind.AUTO]);
     expect(driverKindsFor(VehicleKind.CAB)).toEqual([VehicleKind.CAB]);
     expect(driverKindsFor(VehicleKind.SEDAN)).toEqual([VehicleKind.SEDAN]);
     expect(driverKindsFor(VehicleKind.SUV)).toEqual([VehicleKind.SUV]);
@@ -32,8 +30,8 @@ describe('vehicle match', () => {
     expect(servedAs(AUTO, GOODS_BIKE, [THREE_WHEELER])).toBe(GOODS_BIKE);
   });
 
-  it('Auto Priority is not a vehicle a driver registers with', () => {
-    expect(DRIVER_VEHICLE_KINDS).not.toContain(VehicleKind.AUTO_PRIORITY);
+  it('booking tiers are not vehicles a driver registers with', () => {
+    expect(DRIVER_VEHICLE_KINDS).not.toContain(VehicleKind.AUTO_PARCEL);
     expect(DRIVER_VEHICLE_KINDS).toContain(VehicleKind.SCOOTY);
     expect(DRIVER_VEHICLE_KINDS).toContain(VehicleKind.SUV);
   });
