@@ -2,8 +2,8 @@ import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '../../core/prisma/prisma.service.js';
 import { RedisService } from '../../core/redis/redis.service.js';
-import type { Announcement, AuditLog, CancellationDue, Payment, Prisma } from '../../generated/prisma/client.js';
-import { PaymentStatus, TripStatus } from '../../generated/prisma/enums.js';
+import type { Announcement, AuditLog, CancellationDue, Prisma } from '../../generated/prisma/client.js';
+import { TripStatus } from '../../generated/prisma/enums.js';
 import { toCsv } from './csv.js';
 import type { Paged } from './admin.types.js';
 import type { CreateAnnouncementDto } from './dto/announcement.dto.js';
@@ -23,7 +23,7 @@ export interface LiveDriver {
 
 const ACTIVE: TripStatus[] = [TripStatus.SEARCHING, TripStatus.DRIVER_ASSIGNED, TripStatus.DRIVER_ARRIVED, TripStatus.IN_PROGRESS, TripStatus.PICKED_UP];
 
-/** Live operations, payments, announcements, audit log and CSV export. */
+/** Live operations, cancellation fees, announcements, audit log and CSV export. */
 @Injectable()
 export class AdminOpsService {
   constructor(
@@ -47,21 +47,6 @@ export class AdminOpsService {
       select: { id: true, kind: true, status: true, vehicleKind: true, pickupName: true, pickupLat: true, pickupLng: true, dropName: true, dropLat: true, dropLng: true, fareTotal: true, driverId: true, createdAt: true },
     });
     return { drivers, trips };
-  }
-
-  async payments(q: ListQueryDto): Promise<Paged<Payment>> {
-    const page = q.page ?? 1;
-    const pageSize = q.pageSize ?? 20;
-    const status = q.status && (Object.values(PaymentStatus) as string[]).includes(q.status) ? (q.status as PaymentStatus) : undefined;
-    const where: Prisma.PaymentWhereInput = { status };
-    const [items, total] = await Promise.all([
-      this.prisma.payment.findMany({
-        where, skip: (page - 1) * pageSize, take: pageSize, orderBy: { createdAt: 'desc' },
-        include: { subscription: { include: { plan: true, driver: { include: { user: { select: { name: true, phone: true } } } } } } },
-      }),
-      this.prisma.payment.count({ where }),
-    ]);
-    return { items, total, page, pageSize };
   }
 
   /**
@@ -125,23 +110,19 @@ export class AdminOpsService {
     return { items, total, page, pageSize };
   }
 
-  /** CSV export of trips, drivers or payments (latest 5,000 rows; formula-looking text neutralised, csv.ts). */
-  async exportCsv(entity: 'trips' | 'drivers' | 'payments'): Promise<string> {
+  /** CSV export of trips or drivers (latest 5,000 rows; formula-looking text neutralised, csv.ts). */
+  async exportCsv(entity: 'trips' | 'drivers'): Promise<string> {
     return toCsv(await this.rowsFor(entity));
   }
 
-  private async rowsFor(entity: 'trips' | 'drivers' | 'payments'): Promise<Record<string, unknown>[]> {
+  private async rowsFor(entity: 'trips' | 'drivers'): Promise<Record<string, unknown>[]> {
     if (entity === 'trips') {
       return this.prisma.trip.findMany({
         take: 5000, orderBy: { createdAt: 'desc' },
         select: { id: true, createdAt: true, kind: true, status: true, vehicleKind: true, pickupName: true, dropName: true, distanceKm: true, durationMin: true, fareTotal: true, paymentMode: true, passengerId: true, driverId: true, rating: true, cancelledBy: true, cancelCode: true, cancelReason: true, cancelledAt: true },
       });
     }
-    if (entity === 'drivers') {
-      const drivers = await this.prisma.driver.findMany({ take: 5000, orderBy: { createdAt: 'desc' }, include: { user: { select: { name: true, phone: true } } } });
-      return drivers.map((d) => ({ id: d.id, name: d.user.name, phone: d.user.phone, workType: d.workType, vehicleKind: d.vehicleKind, plate: d.plate, status: d.status, rating: d.rating, rides: d.ridesCount, upiId: d.upiId, createdAt: d.createdAt }));
-    }
-    const payments = await this.prisma.payment.findMany({ take: 5000, orderBy: { createdAt: 'desc' }, include: { subscription: { include: { plan: true } } } });
-    return payments.map((p) => ({ id: p.id, createdAt: p.createdAt, amount: p.amount, status: p.status, provider: p.provider, providerRef: p.providerRef, driverId: p.subscription.driverId, vehicleKind: p.subscription.plan.vehicleKind, period: p.subscription.plan.period }));
+    const drivers = await this.prisma.driver.findMany({ take: 5000, orderBy: { createdAt: 'desc' }, include: { user: { select: { name: true, phone: true } } } });
+    return drivers.map((d) => ({ id: d.id, name: d.user.name, phone: d.user.phone, workType: d.workType, vehicleKind: d.vehicleKind, plate: d.plate, status: d.status, rating: d.rating, rides: d.ridesCount, upiId: d.upiId, createdAt: d.createdAt }));
   }
 }

@@ -32,11 +32,9 @@ import { isGoodsTruck } from '../fares/goods-modes.js';
 import { DriverStateCache } from '../../core/driver-state/driver-state.cache.js';
 import { PrismaService } from '../../core/prisma/prisma.service.js';
 import type { Driver, KycDocument, Prisma } from '../../generated/prisma/client.js';
-import { DriverStatus, Gender, KycDocType, KycStatus, PlanPeriod, Role, SubscriptionStatus, TripStatus, type VehicleKind } from '../../generated/prisma/enums.js';
+import { DriverStatus, Gender, KycDocType, KycStatus, Role, TripStatus, type VehicleKind } from '../../generated/prisma/enums.js';
 import { AuthService } from '../auth/auth.service.js';
 import { GeoService } from '../geo/geo.service.js';
-import { TRIAL_DAYS } from '../subscriptions/plan-prices.js';
-import { SubscriptionsService } from '../subscriptions/subscriptions.service.js';
 import { nearbyVehicles, type NearbyVehicle } from './nearby-vehicles.js';
 import { DriverLocationService } from './driver-location.service.js';
 import type { RegisterDriverDto } from './dto/register-driver.dto.js';
@@ -66,7 +64,6 @@ export class DriversService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auth: AuthService,
-    private readonly subs: SubscriptionsService,
     private readonly location: DriverLocationService,
     private readonly earnings: DriverEarningsService,
     private readonly files: FileStorageService,
@@ -108,8 +105,6 @@ export class DriversService {
     let driver: Driver;
     try {
       driver = await this.prisma.$transaction(async (tx) => {
-        // The trial's plan first: a missing plan fails the whole registration, never leaves a driver without one.
-        const plan = await tx.plan.findUniqueOrThrow({ where: { vehicleKind_period: { vehicleKind: vehicle.vehicleKind, period: PlanPeriod.MONTHLY } } });
         await tx.user.update({ where: { id: userId }, data: { name, gender, role: Role.DRIVER } });
         return tx.driver.create({
           data: {
@@ -117,7 +112,6 @@ export class DriversService {
             plate,
             userId,
             documents: { create: REQUIRED_DOCS.map((type) => ({ type })) },
-            subscriptions: { create: { planId: plan.id, status: SubscriptionStatus.TRIAL, endsAt: new Date(Date.now() + TRIAL_DAYS * 86_400_000) } },
           },
         });
       });
@@ -347,7 +341,6 @@ export class DriversService {
         details: { until },
       });
     }
-    if (!(await this.subs.canGoOnline(driver.id))) throw new ForbiddenException('Plan expired. Renew to go online again');
     // Riders see the driver's photo, so it is required wherever the identity step is (an admin approves each photo).
     if ((await this.approval.isIdentityRequired(driver)) && !driver.photoFile) {
       throw new ForbiddenException({

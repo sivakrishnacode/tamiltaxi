@@ -9,7 +9,7 @@ export type EarningsPeriod = (typeof EARNINGS_PERIODS)[number];
 
 const DAY_MS = 86_400_000;
 const IST_MS = 5.5 * 3600_000;
-/** Commission apps take about 30% of fares; Tamil Taxi takes none (drivers pay a flat plan). */
+/** Commission apps take about 30% of fares; Tamil Taxi takes none. */
 const COMMISSION_RATE = 0.3;
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 

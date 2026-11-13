@@ -1,8 +1,8 @@
 # CLAUDE.md — Tamil Taxi monorepo
 
 Tamil Taxi is a free ride-hailing and parcel delivery platform for Coimbatore: 0% commission and no subscription for
-drivers. The owner pays the running costs. Paid driver plans still exist in the code but are switched off
-(`driverPlansEnabled`). **The repo is public, AGPL-3.0**: nothing personal or secret goes into tracked files.
+drivers. The owner pays the running costs. There are no driver plans in the code (removed 13 Nov 2026).
+**The repo is public, AGPL-3.0**: nothing personal or secret goes into tracked files.
 
 This file holds the working rules plus a quick map of the repo. **The full technical reference is
 [docs/tech-docs/using.tech.md](docs/tech-docs/using.tech.md)** (stack versions, env vars, endpoints, H3, FCM, AWS).
@@ -203,7 +203,7 @@ controllers), `lib/features/<feature>/` (one file per screen, named after its fr
 `lib/features/design_gallery/` (frame registry + demo controls).
 
 API modules: admin, app-config, auth, automations (reminder pushes and campaigns), drivers, fares, geo (H3), health, kyc (identity checks by hand, document expiry), maps, notifications (FCM), places, promos (splash and Home banners), realtime, settings,
-subscriptions, support, trips, users, whatsapp (WATX: login codes, welcome messages).
+support, trips, users, whatsapp (WATX: login codes, welcome messages).
 
 ---
 
@@ -290,3 +290,4 @@ Flutter SDK comes from `$FLUTTER`, `PATH` or `~/development/flutter`. `scripts/f
 | 9 Nov 2026 | API modules: `whatsapp` (WATX client, welcome messages) |
 | 9 Nov 2026 | Rule 1.4: event-driven API (domain events + `@OnEvent` listeners) |
 | 10 Nov 2026 | Commands: `seed:zones` (a city's starting zones from OpenStreetMap) |
+| 13 Nov 2026 | Intro and API modules: driver plans and the `subscriptions` module removed |

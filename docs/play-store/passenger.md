@@ -231,7 +231,7 @@ the app).
 ### Financial features
 
 **My app doesn't provide any financial features.** (The rider pays the driver in cash or in their own UPI app; the app
-only shows the driver's UPI ID / QR. Paid driver plans are switched off.)
+only shows the driver's UPI ID / QR. Drivers pay no plan or fee.)
 
 ### Health apps
 

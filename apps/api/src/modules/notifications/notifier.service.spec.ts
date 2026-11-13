@@ -2,19 +2,17 @@ import { Logger } from '@nestjs/common';
 
 import type { PrismaService } from '../../core/prisma/prisma.service.js';
 import type { Trip } from '../../generated/prisma/client.js';
-import type { SettingsService } from '../settings/settings.service.js';
 import { NotifierService, type TripWithPeople } from './notifier.service.js';
 import type { PushService } from './push.service.js';
 
-function setup(opts: { findDriver?: () => Promise<unknown>; plans?: boolean } = {}) {
+function setup(opts: { findDriver?: () => Promise<unknown> } = {}) {
   const toUser = vi.fn();
   const push = { toUser, toTopic: vi.fn() } as unknown as PushService;
   const prisma = {
     driver: { findUnique: vi.fn(opts.findDriver ?? (() => Promise.resolve({ userId: 'u1' }))) },
     trip: { findUnique: vi.fn(() => Promise.reject(new Error('db down'))) },
   } as unknown as PrismaService;
-  const settings = { get: vi.fn(() => Promise.resolve(opts.plans ?? false)) } as unknown as SettingsService;
-  return { notifier: new NotifierService(push, prisma, settings), toUser };
+  return { notifier: new NotifierService(push, prisma), toUser };
 }
 
 describe('NotifierService', () => {
@@ -40,16 +38,10 @@ describe('NotifierService', () => {
     expect(() => notifier.tripChanged(broken, 'SYSTEM')).not.toThrow();
   });
 
-  it('approval push skips "Choose a plan" while paid plans are off', async () => {
-    const { notifier, toUser } = setup({ plans: false });
+  it('approval push says to go online', async () => {
+    const { notifier, toUser } = setup();
     await notifier.kycReviewed({ driverId: 'd1', status: 'APPROVED' });
     expect(toUser).toHaveBeenCalledWith('u1', 'DRIVER', expect.objectContaining({ body: 'Go online to start earning' }));
-  });
-
-  it('approval push mentions plans when they are on', async () => {
-    const { notifier, toUser } = setup({ plans: true });
-    await notifier.kycReviewed({ driverId: 'd1', status: 'APPROVED' });
-    expect(toUser).toHaveBeenCalledWith('u1', 'DRIVER', expect.objectContaining({ body: 'Choose a plan and go online to start earning' }));
   });
 
   it('tells the passenger a dropped trip is finding another driver (not the first search)', () => {

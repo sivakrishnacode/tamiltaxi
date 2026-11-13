@@ -4,7 +4,7 @@ import type { Response } from 'express';
 import { Roles } from '../../core/auth/roles.decorator.js';
 import { Needs } from '../../core/auth/permissions.js';
 import { FileStorageService } from '../../core/storage/file-storage.service.js';
-import type { Announcement, AuditLog, CancellationDue, Payment } from '../../generated/prisma/client.js';
+import type { Announcement, AuditLog, CancellationDue } from '../../generated/prisma/client.js';
 import { Role } from '../../generated/prisma/enums.js';
 import { DemandService, DemandSnapshot } from '../geo/demand.service.js';
 import { HexStatsService, type HexStatsSummary } from '../geo/hex-stats.service.js';
@@ -21,7 +21,7 @@ import { HeatmapQueryDto } from './dto/heatmap-query.dto.js';
 import { HexStatsQueryDto } from './dto/hex-stats-query.dto.js';
 import { ListQueryDto } from './dto/list-query.dto.js';
 
-/** Live map, payments, announcements, settings, audit log and CSV export. */
+/** Live map, cancellation fees, announcements, settings, audit log and CSV export. */
 @Roles(Role.ADMIN)
 @UseInterceptors(AuditInterceptor)
 @Controller('admin')
@@ -104,12 +104,6 @@ export class AdminOpsController {
     return new StreamableFile(f.stream, { type: f.type, length: f.size || undefined, disposition: 'inline' });
   }
 
-  @Get('payments')
-  @Needs('finance.view')
-  payments(@Query() q: ListQueryDto): Promise<Paged<Payment>> {
-    return this.ops.payments(q);
-  }
-
   /** Cancellation fees report (who owed whom; the ride that collected it). */
   @Get('cancellation-dues')
   @Needs('finance.view')
@@ -174,13 +168,5 @@ export class AdminOpsController {
   @Header('Content-Disposition', 'attachment; filename="tamiltaxi-drivers.csv"')
   exportDrivers(): Promise<string> {
     return this.ops.exportCsv('drivers');
-  }
-
-  @Get('export/payments.csv')
-  @Needs('exports')
-  @Header('Content-Type', 'text/csv; charset=utf-8')
-  @Header('Content-Disposition', 'attachment; filename="tamiltaxi-payments.csv"')
-  exportPayments(): Promise<string> {
-    return this.ops.exportCsv('payments');
   }
 }

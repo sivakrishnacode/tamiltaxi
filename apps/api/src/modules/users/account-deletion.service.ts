@@ -34,7 +34,7 @@ export type DeletedBy = { kind: 'self' } | { kind: 'admin'; adminId: string };
  *   sender / receiver names, phones and notes, and the parcel and delivery photos;
  * - their support tickets stay (the text, for the records) without the photo;
  * - a driver: offline (out of dispatch), REJECTED, UPI ID and booking preferences cleared, the plate replaced by a
- *   tombstone (the vehicle can be registered again), KYC documents and profile / pending photos gone. Ratings, earnings, cancellations, subscriptions and SOS records stay.
+ *   tombstone (the vehicle can be registered again), KYC documents and profile / pending photos gone. Ratings, earnings, cancellations and SOS records stay.
  * Sessions end at once (the `user:blocked:<id>` flag the auth guard checks). Stored files are deleted after the
  * transaction (best effort).
  */

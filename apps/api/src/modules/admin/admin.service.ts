@@ -5,7 +5,7 @@ import { DriverStateCache } from '../../core/driver-state/driver-state.cache.js'
 import { DomainEvents, DriverApprovedEvent } from '../../core/events/domain-events.js';
 import { PrismaService } from '../../core/prisma/prisma.service.js';
 import { RedisService } from '../../core/redis/redis.service.js';
-import type { Driver, KycDocument, Plan, Prisma, SupportTicket, Trip, User } from '../../generated/prisma/client.js';
+import type { Driver, KycDocument, Prisma, SupportTicket, Trip, User } from '../../generated/prisma/client.js';
 import { DriverStatus, KycDocType, Role, TicketStatus, TripStatus } from '../../generated/prisma/enums.js';
 import type { Paged } from './admin.types.js';
 import type { ListQueryDto } from './dto/list-query.dto.js';
@@ -19,7 +19,7 @@ import { DriverStatusSync } from './driver-status-sync.service.js';
 import { driverLastFixKey, type LastLocation, parseLastLocation } from '../drivers/last-location.js';
 import { driverOrder, driverSearch, flag, passengerOrder, riderSignup, tripOrder, userSearch } from './list-filters.js';
 
-/** What the drivers list shows (no UPI id, no booking prefs, latest plan only). */
+/** What the drivers list shows (no UPI id, no booking prefs). */
 const DRIVER_LIST_SELECT = {
   id: true,
   userId: true,
@@ -41,7 +41,6 @@ const DRIVER_LIST_SELECT = {
   updatedAt: true,
   user: { select: { id: true, name: true, phone: true, gender: true, identityStatus: true, isBlocked: true } },
   documents: { where: { type: { in: [...REQUIRED_DOCS] } }, select: { id: true, type: true, status: true } },
-  subscriptions: { orderBy: { endsAt: 'desc' }, take: 1, select: { id: true, status: true, endsAt: true, plan: { select: { period: true, vehicleKind: true, price: true } } } },
 } satisfies Prisma.DriverSelect;
 type DriverListItem = Prisma.DriverGetPayload<{ select: typeof DRIVER_LIST_SELECT }>;
 
@@ -55,7 +54,7 @@ function isOneOf<T extends string>(value: string | undefined, values: readonly T
   return !!value && (values as readonly string[]).includes(value);
 }
 
-/** Admin lists and actions: drivers + KYC, trips, passengers, plans, tickets. */
+/** Admin lists and actions: drivers + KYC, trips, passengers, tickets. */
 @Injectable()
 export class AdminService {
   constructor(
@@ -102,7 +101,6 @@ export class AdminService {
         blocks: { orderBy: { fromAt: 'desc' }, take: 20 },
         user: true,
         documents: { where: SHOWN_DOCS, orderBy: { type: 'asc' } },
-        subscriptions: { orderBy: { endsAt: 'desc' }, include: { plan: true, payments: true } },
         trips: { orderBy: { createdAt: 'desc' }, take: 20 },
       },
     });
@@ -231,14 +229,6 @@ export class AdminService {
       this.prisma.user.count({ where }),
     ]);
     return { items, total, page, pageSize };
-  }
-
-  plans(): Promise<Plan[]> {
-    return this.prisma.plan.findMany({ orderBy: [{ vehicleKind: 'asc' }, { price: 'asc' }] });
-  }
-
-  updatePlan(id: string, data: { price?: number; isActive?: boolean }): Promise<Plan> {
-    return this.prisma.plan.update({ where: { id }, data });
   }
 
   async tickets(q: ListQueryDto): Promise<Paged<SupportTicket>> {

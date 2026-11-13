@@ -286,6 +286,14 @@ Staging runs `5ec22ea` (API and admin).
   plans, Free trial and Grace period settings, the plan column in driver lists, the Subscriptions and Payments cards
   on a driver's page, the dashboard's Driver plans tile and the payments CSV export. The Finance permission is now
   "Cancellation fees".
+- **No driver plans in the API (API):** the `subscriptions` module is gone (`GET /plans`, `/subscriptions/*`), with
+  `GET` / `PATCH /admin/plans`, `GET /admin/payments`, the payments CSV, the dashboard's plan revenue and
+  `driverPlansEnabled` in `GET /app-config`. Registration no longer creates a free-trial row and going online no
+  longer checks a plan. The driver-approved push always says "Go online to start earning"; "Plan & Autopay" is no
+  longer a driver help topic. **Migration** `20261113180000_remove_driver_plans` drops the `Plan`, `Subscription`
+  and `Payment` tables (every driver's trial row) and the `driverPlansEnabled` / `trialDays` / `graceDays`
+  settings. Installed driver apps (up to 0.1.3) already hide plans; their `/subscriptions/me` call on Home now gets
+  a 404, which they ignore.
 
 ### 12 Nov 2026 (second) · API and admin at `5ec22ea`
 

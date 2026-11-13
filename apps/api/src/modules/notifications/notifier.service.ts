@@ -3,7 +3,6 @@ import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../../core/prisma/prisma.service.js';
 import type { Announcement, Trip } from '../../generated/prisma/client.js';
 import { AnnouncementAudience, AppKind, RideMode, Role, TripKind, TripStatus } from '../../generated/prisma/enums.js';
-import { SettingsService } from '../settings/settings.service.js';
 import { CANCEL_CODE_LABEL } from '../trips/cancel-codes.js';
 import { extraOf } from '../trips/extra-fare.js';
 import { PUSH_TOPICS, PushService } from './push.service.js';
@@ -47,7 +46,6 @@ export class NotifierService {
   constructor(
     private readonly push: PushService,
     private readonly prisma: PrismaService,
-    private readonly settings: SettingsService,
   ) {}
 
   /** Runs [send], logging instead of throwing. */
@@ -260,10 +258,7 @@ export class NotifierService {
       if (!driver) return;
       const data = { type: 'kyc', status: params.status };
       if (params.status === 'APPROVED') {
-        // Paid plans are off (free app): no "Choose a plan" unless they are switched back on.
-        const plans = await this.settings.get('driverPlansEnabled').catch(() => false);
-        const body = plans ? 'Choose a plan and go online to start earning' : 'Go online to start earning';
-        this.push.toUser(driver.userId, AppKind.DRIVER, { title: "You're approved! 🎉", body, channel: 'account', data });
+        this.push.toUser(driver.userId, AppKind.DRIVER, { title: "You're approved! 🎉", body: 'Go online to start earning', channel: 'account', data });
       } else if (params.status === 'REJECTED') {
         const doc = DOC_LABEL[params.type ?? ''] ?? 'A document';
         this.push.toUser(driver.userId, AppKind.DRIVER, {

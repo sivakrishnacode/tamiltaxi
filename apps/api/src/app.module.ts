@@ -16,7 +16,6 @@ import { PlacesModule } from './modules/places/places.module.js';
 import { PromosModule } from './modules/promos/promos.module.js';
 import { SafetyModule } from './modules/safety/safety.module.js';
 import { RealtimeModule } from './modules/realtime/realtime.module.js';
-import { SubscriptionsModule } from './modules/subscriptions/subscriptions.module.js';
 import { SupportModule } from './modules/support/support.module.js';
 import { TripsModule } from './modules/trips/trips.module.js';
 import { UsersModule } from './modules/users/users.module.js';
@@ -39,7 +38,6 @@ import { WhatsAppModule } from './modules/whatsapp/whatsapp.module.js';
     FaresModule,
     KycModule,
     DriversModule,
-    SubscriptionsModule,
     TripsModule,
     RealtimeModule,
     SafetyModule,

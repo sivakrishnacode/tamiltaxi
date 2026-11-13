@@ -129,9 +129,8 @@ describe('Tamil Taxi features (e2e)', () => {
       expect(again.body.driver.id).toBe(first.body.driver.id);
       const me = await http.get('/v1/drivers/me').set({ Authorization: `Bearer ${again.body.accessToken as string}` }).expect(200);
       expect(me.body.id).toBe(first.body.driver.id);
-      // One driver, one trial.
+      // One driver.
       expect(await prisma.driver.count({ where: { userId } })).toBe(1);
-      expect(await prisma.subscription.count({ where: { driverId: first.body.driver.id, status: 'TRIAL' } })).toBe(1);
     });
 
     it('refuses a plate another driver has, with a clear message', async () => {

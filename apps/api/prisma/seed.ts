@@ -1,10 +1,8 @@
-// Seeds places and plan prices (idempotent). Run: npm run prisma:seed -w @tamiltaxi/api
+// Seeds places and the Coimbatore service area (idempotent). Run: npm run prisma:seed -w @tamiltaxi/api
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 
 import { PrismaClient } from '../src/generated/prisma/client.js';
-import type { PlanPeriod, VehicleKind } from '../src/generated/prisma/enums.js';
-import { PLAN_PRICES } from '../src/modules/subscriptions/plan-prices.js';
 import { cellAt, cellsForCircle } from '../src/modules/geo/h3.util.js';
 
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL ?? '' }) });
@@ -33,15 +31,9 @@ async function main(): Promise<void> {
   for (const [id, name, address, lat, lng] of PLACES) {
     await prisma.place.upsert({ where: { id }, create: { id, name, address, lat, lng }, update: { name, address, lat, lng } });
   }
-  for (const [vehicleKind, periods] of Object.entries(PLAN_PRICES)) {
-    for (const [period, price] of Object.entries(periods)) {
-      const key = { vehicleKind: vehicleKind as VehicleKind, period: period as PlanPeriod };
-      await prisma.plan.upsert({ where: { vehicleKind_period: key }, create: { ...key, price }, update: { price } });
-    }
-  }
   await seedCoimbatore();
   await backfillTripCells();
-  console.log(`Seeded ${PLACES.length} places, ${Object.keys(PLAN_PRICES).length * 3} plans and the Coimbatore service area`);
+  console.log(`Seeded ${PLACES.length} places and the Coimbatore service area`);
 }
 
 /** Coimbatore: H3 resolution 8, 18 km around the centre, 3 demand zones. Only created once (admin edits win). */

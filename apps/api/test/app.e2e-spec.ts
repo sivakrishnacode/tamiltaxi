@@ -1886,7 +1886,6 @@ describe('Tamil Taxi API (e2e)', () => {
     expect(heat.body.cells.length).toBeGreaterThan(0);
     expect(heat.body.cells[0].intensity).toBe(1);
     await http.get('/v1/admin/heatmap?metric=unmet&hourFrom=7&hourTo=10&resolution=7').set(auth).expect(200);
-    await http.get('/v1/admin/plans').set(auth).expect(200);
 
     // List filters, sorting and counts; phone search ignores spaces and +91.
     const autos = (await http.get('/v1/admin/drivers?vehicle=AUTO&online=false&sort=rating&pageSize=100').set(auth).expect(200)).body;
@@ -2251,15 +2250,15 @@ describe('Tamil Taxi API (e2e)', () => {
     expect(compact.body.compacted).toBe(true);
   });
 
-  it('serves the public app config: plans off, no contribute page', async () => {
+  it('serves the public app config: no plans switch, no contribute page', async () => {
     const res = await http.get('/v1/app-config').expect(200);
-    expect(res.body.driverPlansEnabled).toBe(false);
+    expect(res.body).not.toHaveProperty('driverPlansEnabled');
     expect(res.body).not.toHaveProperty('contribute');
   });
 
-  it('starts a free trial and lists daily/weekly/monthly plans', async () => {
-    const plans = await http.get('/v1/plans?vehicleKind=BIKE').expect(200);
-    expect(plans.body.map((p: { price: number }) => p.price)).toEqual([79, 449, 1499]);
+  it('has no driver plans: the plan endpoints are gone', async () => {
+    await http.get('/v1/plans').expect(404);
+    await http.get('/v1/admin/plans').set(await adminAuth()).expect(404);
   });
   it('holds ready drivers for an admin when auto-approval is off, then approves them in bulk', async () => {
     const admin = await adminAuth();

@@ -22,7 +22,7 @@ Layout:
 
 - `src/core`: config (`env.ts`), auth guards, Prisma, Redis, storage (S3 or local disk)
 - `src/modules/*`: one module per domain: admin, app-config, auth, drivers, fares, geo (H3), health, kyc, maps,
-  notifications, places, realtime, safety, settings, subscriptions, support, trips, users
+  notifications, places, realtime, safety, settings, support, trips, users
 
 **Dev sign-in:** with `OTP_DEV_MODE=true` (no SMS), `DEV_OTP_CODE` is the only code that works. Without it, any 6
 digits except `000000` work, and that is refused in production.

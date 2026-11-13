@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '../../core/prisma/prisma.service.js';
-import { DriverStatus, Role, SubscriptionStatus, TicketStatus, TripStatus } from '../../generated/prisma/enums.js';
+import { DriverStatus, Role, TicketStatus, TripStatus } from '../../generated/prisma/enums.js';
 import { AdminMissedService } from './admin-missed.service.js';
 import type { AdminStats } from './admin.types.js';
 import { riderSignup } from './list-filters.js';
@@ -28,10 +28,9 @@ export class AdminStatsService {
 
   async stats(): Promise<AdminStats> {
     const today = startOfDay(new Date());
-    const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
     const byStatus = await this.prisma.driver.groupBy({ by: ['status'], _count: true });
     const count = (s: DriverStatus): number => byStatus.find((b) => b.status === s)?._count ?? 0;
-    const [online, passengers, tripsToday, activeTrips, completedToday, cancelledToday, missedToday, fares, paid, activeSubs, trialSubs, openTickets] =
+    const [online, passengers, tripsToday, activeTrips, completedToday, cancelledToday, missedToday, fares, openTickets] =
       await Promise.all([
         this.prisma.driver.count({ where: { isOnline: true } }),
         // Signed-up riders, as on the Riders page: not deleted, and past the name step.
@@ -42,9 +41,6 @@ export class AdminStatsService {
         this.prisma.trip.count({ where: { createdAt: { gte: today }, status: TripStatus.CANCELLED } }),
         this.missed.countSince(today),
         this.prisma.trip.aggregate({ _sum: { fareTotal: true }, where: { createdAt: { gte: today }, status: { in: [TripStatus.COMPLETED, TripStatus.DELIVERED] } } }),
-        this.prisma.payment.aggregate({ _sum: { amount: true }, where: { status: 'PAID', createdAt: { gte: monthStart } } }),
-        this.prisma.subscription.count({ where: { status: SubscriptionStatus.ACTIVE, endsAt: { gte: new Date() } } }),
-        this.prisma.subscription.count({ where: { status: SubscriptionStatus.TRIAL, endsAt: { gte: new Date() } } }),
         this.prisma.supportTicket.count({ where: { status: { not: TicketStatus.RESOLVED } } }),
       ]);
     return {
@@ -58,7 +54,6 @@ export class AdminStatsService {
       },
       passengers,
       trips: { today: tripsToday, active: activeTrips, completedToday, cancelledToday, missedToday, faresToday: fares._sum.fareTotal ?? 0 },
-      revenue: { paidThisMonth: paid._sum.amount ?? 0, activeSubscriptions: activeSubs, trialSubscriptions: trialSubs },
       openTickets,
       tripsLast7Days: await this.last7Days(today),
     };

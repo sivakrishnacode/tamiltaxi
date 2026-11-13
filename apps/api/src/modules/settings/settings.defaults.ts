@@ -86,10 +86,6 @@ export const SETTING_DEFAULTS = {
    * identity check by hand passes. Off: they wait as "Ready to approve" in Drivers › Approvals until an admin approves them.
    */
   driverAutoApprove: true,
-  /** Free-trial length for new drivers. */
-  trialDays: 30,
-  /** Days a lapsed plan can still go online. */
-  graceDays: 2,
   /** Collect bookings for this long, then assign drivers across the whole batch. */
   batchWindowMs: 2000,
   /** Rank candidates by road ETA (Google Routes, cached per hex pair) instead of straight-line estimate. */
@@ -158,8 +154,6 @@ export const SETTING_DEFAULTS = {
   welcomeDriverApprovedTemplate: 'welcome_driver_approved',
   /** Support phone shown in the apps. */
   supportPhone: '+91 422 000 0000',
-  /** Paid driver plans. Off = the app is free: no plan screens, no plan check when going online. */
-  driverPlansEnabled: false,
 } as const;
 
 export type SettingKey = keyof typeof SETTING_DEFAULTS;

@@ -27,8 +27,7 @@ COPY --from=build /repo/apps/api/dist ./apps/api/dist
 COPY --from=build /repo/apps/api/prisma ./apps/api/prisma
 COPY --from=build /repo/apps/api/prisma.config.ts ./apps/api/prisma.config.ts
 COPY --from=build /repo/apps/api/src/generated ./apps/api/src/generated
-# The seed script (tsx) imports these source files directly.
-COPY --from=build /repo/apps/api/src/modules/subscriptions/plan-prices.ts ./apps/api/src/modules/subscriptions/plan-prices.ts
+# The seed script (tsx) imports this source file directly.
 COPY --from=build /repo/apps/api/src/modules/geo/h3.util.ts ./apps/api/src/modules/geo/h3.util.ts
 COPY apps/api/docker-entrypoint.sh ./apps/api/docker-entrypoint.sh
 # KYC uploads (a named volume in docker-compose; the directory must exist so the volume inherits the owner).

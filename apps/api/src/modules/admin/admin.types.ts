@@ -19,7 +19,6 @@ export interface AdminStats {
     missedToday: number;
     faresToday: number;
   };
-  readonly revenue: { paidThisMonth: number; activeSubscriptions: number; trialSubscriptions: number };
   readonly openTickets: number;
   /** Trips per day for the last 7 days (oldest first). */
   readonly tripsLast7Days: { date: string; count: number }[];

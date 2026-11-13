@@ -1,4 +1,4 @@
-// Demo passengers, drivers (KYC, subscriptions, payments) and support tickets (opt-in). Ids start with "demo_".
+// Demo passengers, drivers (with KYC) and support tickets (opt-in). Ids start with "demo_".
 // Run after seed-demo-trips: demo trips are spread across these passengers and finished ones get a driver.
 //   npm run seed:demo-people -w @tamiltaxi/api            # add (idempotent)
 //   npm run seed:demo-people -w @tamiltaxi/api -- --clear # remove them
@@ -6,7 +6,7 @@ import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 
 import { PrismaClient } from '../src/generated/prisma/client.js';
-import type { DriverStatus, KycDocType, KycStatus, PlanPeriod, SubscriptionStatus, VehicleKind } from '../src/generated/prisma/enums.js';
+import type { DriverStatus, KycDocType, KycStatus, VehicleKind } from '../src/generated/prisma/enums.js';
 
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL ?? '' }) });
 
@@ -50,8 +50,8 @@ async function clear(): Promise<void> {
   if (owner) await prisma.trip.updateMany({ where: { id: demo }, data: { passengerId: owner.id, driverId: null } });
   await prisma.supportTicket.deleteMany({ where: { id: demo } });
   await prisma.trip.updateMany({ where: { driverId: demo }, data: { driverId: null } });
-  const { count } = await prisma.user.deleteMany({ where: { id: demo } }); // cascades drivers, KYC, subscriptions, payments
-  console.log(`Removed ${count} demo users with their drivers, KYC, subscriptions and tickets`);
+  const { count } = await prisma.user.deleteMany({ where: { id: demo } }); // cascades drivers and KYC
+  console.log(`Removed ${count} demo users with their drivers, KYC and tickets`);
 }
 
 async function main(): Promise<void> {
@@ -76,7 +76,6 @@ async function main(): Promise<void> {
   }
 
   // Drivers: mostly approved, some pending review, a few rejected / on hold.
-  const plans = await prisma.plan.findMany();
   let d = 0;
   for (const [vehicleKind, n] of FLEET) {
     for (let k = 0; k < n; k++, d++, seq++) {
@@ -104,26 +103,6 @@ async function main(): Promise<void> {
                 }),
               },
             },
-          },
-        },
-      });
-
-      if (!approved) continue;
-      const period: PlanPeriod = rand(['DAILY', 'WEEKLY', 'WEEKLY', 'MONTHLY'] as const);
-      const plan = plans.find((p) => p.vehicleKind === vehicleKind && p.period === period);
-      if (!plan) continue;
-      const len = { DAILY: 1, WEEKLY: 7, MONTHLY: 30 }[period];
-      const subStatus: SubscriptionStatus = d % 7 === 3 ? 'GRACE' : d % 11 === 5 ? 'EXPIRED' : 'ACTIVE';
-      const startsAt = daysAgo(subStatus === 'EXPIRED' ? len + 3 : Math.random() * len);
-      await prisma.subscription.create({
-        data: {
-          driverId: id, planId: plan.id, status: subStatus, startsAt, endsAt: new Date(startsAt.getTime() + len * 86_400_000),
-          upiApp: rand(['GPay', 'PhonePe', 'Paytm']),
-          payments: {
-            create: [
-              { amount: plan.price, status: 'PAID', providerRef: `demo_upi_${d}_1`, createdAt: startsAt },
-              ...(subStatus === 'GRACE' ? [{ amount: plan.price, status: 'FAILED' as const, providerRef: `demo_upi_${d}_2` }] : []),
-            ],
           },
         },
       });
@@ -164,7 +143,7 @@ async function main(): Promise<void> {
     });
   }
 
-  console.log(`Added ${passengers.length} passengers, ${d} drivers (with KYC, subscriptions, payments), 12 tickets; spread ${moved} demo trips`);
+  console.log(`Added ${passengers.length} passengers, ${d} drivers (with KYC), 12 tickets; spread ${moved} demo trips`);
 }
 
 await main();

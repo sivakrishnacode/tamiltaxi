@@ -46,7 +46,7 @@ project. The code is open so that anyone can check it, improve it, or run it in 
 **Admin panel (Next.js 16, shadcn/ui)**
 - Live map, heatmaps and a zone editor
 - KYC queue, trips, drivers, riders, SOS handling
-- Settings for pricing, dispatch, safety, driver plans and support
+- Settings for pricing, dispatch, safety and support
 
 ## Architecture
 

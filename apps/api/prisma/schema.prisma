@@ -217,28 +217,6 @@ enum WomenDriverPref {
   ONLY
 }
 
-enum PlanPeriod {
-  DAILY
-  WEEKLY
-  MONTHLY
-}
-
-enum SubscriptionStatus {
-  TRIAL
-  ACTIVE
-  GRACE
-  EXPIRED
-  PAUSED
-  CANCELLED
-}
-
-enum PaymentStatus {
-  PENDING
-  PAID
-  FAILED
-  REFUNDED
-}
-
 enum ZoneKind {
   /// Higher demand: shown to drivers as "High demand" and can carry a surge multiplier.
   SURGE
@@ -398,7 +376,6 @@ model Driver {
   documents         KycDocument[]
   trips             Trip[]
   cancellations     TripCancellation[]
-  subscriptions     Subscription[]
   /// Cancellation fees passengers owe this driver (they waited, the passenger cancelled).
   duesOwed          CancellationDue[]
   blocks            DriverBlock[]
@@ -696,49 +673,6 @@ model SafetyEvent {
 
   @@index([tripId, at])
   @@index([kind, at])
-}
-
-/// Price list: one row per vehicle and period (daily / weekly / monthly).
-model Plan {
-  id            String         @id @default(cuid())
-  vehicleKind   VehicleKind
-  period        PlanPeriod
-  price         Int
-  isActive      Boolean        @default(true)
-  subscriptions Subscription[]
-
-  @@unique([vehicleKind, period])
-}
-
-model Subscription {
-  id        String             @id @default(cuid())
-  driverId  String
-  planId    String
-  status    SubscriptionStatus @default(TRIAL)
-  startsAt  DateTime           @default(now())
-  endsAt    DateTime
-  upiApp    String?
-  autopay   Boolean            @default(true)
-  createdAt DateTime           @default(now())
-  updatedAt DateTime           @updatedAt
-  driver    Driver             @relation(fields: [driverId], references: [id], onDelete: Cascade)
-  plan      Plan               @relation(fields: [planId], references: [id])
-  payments  Payment[]
-
-  @@index([driverId, status])
-}
-
-model Payment {
-  id             String        @id @default(cuid())
-  subscriptionId String
-  amount         Int
-  status         PaymentStatus @default(PENDING)
-  provider       String        @default("upi-autopay")
-  providerRef    String?
-  createdAt      DateTime      @default(now())
-  subscription   Subscription  @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
-
-  @@index([subscriptionId])
 }
 
 model SupportTicket {

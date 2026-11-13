@@ -2,7 +2,7 @@ import { IsEnum, IsOptional, IsString, Length, Matches } from 'class-validator';
 
 import { Gender, WorkType } from '../../../generated/prisma/enums.js';
 
-/** PATCH /drivers/me body (D-25 profile). Vehicle kind is fixed once registered (plans are priced per vehicle). */
+/** PATCH /drivers/me body (D-25 profile). Vehicle kind is fixed once registered. */
 export class UpdateDriverDto {
   @IsOptional()
   @IsString()

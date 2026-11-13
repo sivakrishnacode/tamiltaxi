@@ -4,7 +4,7 @@ import type { AuthUser } from '../../core/auth/auth-user.js';
 import { CurrentUser } from '../../core/auth/current-user.decorator.js';
 import { Roles } from '../../core/auth/roles.decorator.js';
 import { Needs } from '../../core/auth/permissions.js';
-import type { Driver, DriverBlock, KycDocument, Plan, SupportTicket, Trip, User } from '../../generated/prisma/client.js';
+import type { Driver, DriverBlock, KycDocument, SupportTicket, Trip, User } from '../../generated/prisma/client.js';
 import { KycDocType, Role } from '../../generated/prisma/enums.js';
 import type { ApprovalChecklist } from '../kyc/driver-approval.js';
 import { SettingsService } from '../settings/settings.service.js';
@@ -25,7 +25,6 @@ import { DriverStatusDto } from './dto/driver-status.dto.js';
 import { ListQueryDto } from './dto/list-query.dto.js';
 import { TicketStatusDto } from './dto/ticket-status.dto.js';
 import { TripReviewDto } from './dto/trip-review.dto.js';
-import { UpdatePlanDto } from './dto/update-plan.dto.js';
 
 /** Admin panel API. Sign in with a phone listed in ADMIN_PHONES. */
 @Roles(Role.ADMIN)
@@ -151,18 +150,6 @@ export class AdminController {
   @Needs('riders.view')
   passengers(@Query() q: ListQueryDto): Promise<Paged<User>> {
     return this.admin.passengers(q);
-  }
-
-  @Get('plans')
-  @Needs('finance.view')
-  plans(): Promise<Plan[]> {
-    return this.admin.plans();
-  }
-
-  @Patch('plans/:id')
-  @Needs('finance.manage')
-  updatePlan(@Param('id') id: string, @Body() body: UpdatePlanDto): Promise<Plan> {
-    return this.admin.updatePlan(id, body);
   }
 
   @Get('tickets')
