@@ -70,10 +70,15 @@ Future<ProviderContainer> _openP10(WidgetTester tester, {int? travelMin}) async 
   return container;
 }
 
+/// P-10's "⤳ 11.4 km · ◷ 24 min" under "Choose a ride" (one line with icons).
+Finder _routeFacts(String km, String min) => find.byWidgetPredicate(
+      (w) => w is RichText && w.text.toPlainText().contains(km) && w.text.toPlainText().contains(min),
+    );
+
 void main() {
-  testWidgets("P-10's route chip and drop time use Google's travel minutes; the fare keeps its own", (tester) async {
+  testWidgets("P-10's distance and time and the drop time use Google's travel minutes; the fare keeps its own", (tester) async {
     await _openP10(tester, travelMin: 24);
-    expect(find.text('11.4 km · 24 min'), findsOneWidget);
+    expect(_routeFacts('11.4 km', '24 min'), findsOneWidget);
     // Pickup in 3 min + 24 min on the road, not 3 + 38 fare minutes. The screen read the clock a moment before this
     // line, so on a minute boundary its time is one minute earlier.
     final now = TtClock.now();
@@ -104,7 +109,7 @@ void main() {
 
   testWidgets('without travel minutes (older server, no Google key) P-10 shows the fare minutes', (tester) async {
     await _openP10(tester);
-    expect(find.text('11.4 km · 38 min'), findsOneWidget);
+    expect(_routeFacts('11.4 km', '38 min'), findsOneWidget);
   });
 
   testWidgets('P-09 shows the reverse-geocoded landmark under the pin', (tester) async {

@@ -149,12 +149,6 @@ class _GoogleTtMapState extends State<_GoogleTtMap> with WidgetsBindingObserver 
     super.initState();
     m.controller?._google = this;
     WidgetsBinding.instance.addObserver(this);
-    PaintingBinding.instance.systemFonts.addListener(_fontsLoaded);
-  }
-
-  /// A font finished loading: measure the name chips again, which draws new bitmaps ([_chipKey] holds the width).
-  void _fontsLoaded() {
-    if (mounted && (m.pickupLabel != null || m.dropLabel != null)) setState(() {});
   }
 
   /// Android (texture layer platform view): after the app was in the background (Google Maps navigation, a
@@ -245,7 +239,6 @@ class _GoogleTtMapState extends State<_GoogleTtMap> with WidgetsBindingObserver 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    PaintingBinding.instance.systemFonts.removeListener(_fontsLoaded);
     if (m.controller?._google == this) m.controller!._google = null;
     super.dispose();
   }
@@ -325,7 +318,7 @@ class _GoogleTtMapState extends State<_GoogleTtMap> with WidgetsBindingObserver 
 
   /// Fits [fit] inside the area left by `mapPadding`.
   (LatLng, double) _fitCamera(List<LatLng> fit, Size size) =>
-      _Mercator.fit(fit, m.mapPadding.deflateSize(size), _fitPaddingOf(m, context));
+      _Mercator.fit(fit, m.mapPadding.deflateSize(size), _fitPaddingOf(m));
 
   gm.CameraPosition _initialCamera(Size size) {
     final fit = m.fitPoints;
@@ -358,22 +351,11 @@ class _GoogleTtMapState extends State<_GoogleTtMap> with WidgetsBindingObserver 
       );
     }
 
-    // The name chips are markers too, so they stay on their place while the map moves (widgets laid over the map
-    // lag behind it during a drag).
-    final style = _PlaceChip.styleOf(context);
-    void place(String kind, String? label, VoidCallback? onTap, Widget mark, Size markSize, {required bool drop}) {
-      if (label == null) {
-        need(kind, mark, markSize);
-      } else {
-        final tap = onTap != null;
-        final size = _PlaceChip.sizeFor(label, style, tappable: tap);
-        need(_chipKey(kind, label, tap, size), _PlaceChip(text: label, drop: drop, tappable: tap, style: style), size);
-      }
+    if (m.pickup != null) {
+      m.placePins ? need('pickup-pin', const RoutePickupPin(), RoutePickupPin.size) : need('pickup', const PickupHalo(), _haloSize);
     }
-
-    if (m.pickup != null) place('pickup', m.pickupLabel, m.onPickupLabel, const PickupHalo(), _haloSize, drop: false);
     if (m.drop != null) {
-      place('drop', m.dropLabel, m.onDropLabel, const DropPin(size: _dropPinSize), _dropSize, drop: true);
+      m.placePins ? need('drop-pin', const RouteDropPin(), RouteDropPin.size) : need('drop', const DropPin(size: _dropPinSize), _dropSize);
     }
     for (final v in widget.vehicles) {
       need(_vehicleKey(v), VehicleMarker(type: v.type, large: v.large), _vehicleSize(v));
@@ -403,36 +385,25 @@ class _GoogleTtMapState extends State<_GoogleTtMap> with WidgetsBindingObserver 
     }
   }
 
-  /// The chip's bitmap key; its width is in it, so a chip measured again once the font has loaded gets a new bitmap.
-  static String _chipKey(String kind, String label, bool tappable, Size size) =>
-      'chip-$kind-$tappable-${size.width.round()}-$label';
-
-  /// The pickup / drop marker: its name chip with the mark on the point, or the bare dot (centred) / pin (tip on the
-  /// point, as flutter_map's Alignment.topCenter).
-  gm.Marker? _placeMarker(String kind, LatLng? at, String? label, VoidCallback? onTap, {required bool drop}) {
+  /// The pickup / drop marker: the bare dot (centred) / pin (tip on the point, as flutter_map's Alignment.topCenter),
+  /// or with [TtMap.placePins] the route pins on their anchor.
+  gm.Marker? _placeMarker(String kind, LatLng? at, {required bool drop}) {
     if (at == null) return null;
-    if (label != null) {
-      final tap = onTap != null;
-      final size = _PlaceChip.sizeFor(label, _PlaceChip.styleOf(context), tappable: tap);
-      final icon = _icons[_chipKey(kind, label, tap, size)];
-      if (icon == null) return null;
-      return gm.Marker(
-        markerId: gm.MarkerId(kind),
-        position: _g(at),
-        icon: icon,
-        anchor: _MarkerBitmaps.anchor(size, Offset(_PlaceChip.markCentre.dx / size.width, 0.5)),
-        onTap: onTap,
-        consumeTapEvents: true,
-        zIndexInt: drop ? 5 : 4,
-      );
-    }
-    final icon = _icons[kind];
+    final pins = m.placePins;
+    final icon = _icons[pins ? '$kind-pin' : kind];
     if (icon == null) return null;
+    final Offset anchor;
+    if (pins) {
+      final (size, point) = drop ? (RouteDropPin.size, RouteDropPin.anchor) : (RoutePickupPin.size, RoutePickupPin.anchor);
+      anchor = _MarkerBitmaps.anchor(size, Offset(point.dx / size.width, point.dy / size.height));
+    } else {
+      anchor = drop ? _MarkerBitmaps.anchor(_dropSize, const Offset(0.5, 1)) : const Offset(0.5, 0.5);
+    }
     return gm.Marker(
       markerId: gm.MarkerId(kind),
       position: _g(at),
       icon: icon,
-      anchor: drop ? _MarkerBitmaps.anchor(_dropSize, const Offset(0.5, 1)) : const Offset(0.5, 0.5),
+      anchor: anchor,
       consumeTapEvents: true,
       zIndexInt: drop ? 3 : 2,
     );
@@ -440,8 +411,8 @@ class _GoogleTtMapState extends State<_GoogleTtMap> with WidgetsBindingObserver 
 
   Set<gm.Marker> _markers() {
     final out = <gm.Marker>{
-      ?_placeMarker('pickup', m.pickup, m.pickupLabel, m.onPickupLabel, drop: false),
-      ?_placeMarker('drop', m.drop, m.dropLabel, m.onDropLabel, drop: true),
+      ?_placeMarker('pickup', m.pickup, drop: false),
+      ?_placeMarker('drop', m.drop, drop: true),
     };
     for (var i = 0; i < widget.vehicles.length; i++) {
       final v = widget.vehicles[i];
@@ -546,7 +517,6 @@ class _GoogleTtMapState extends State<_GoogleTtMap> with WidgetsBindingObserver 
                       key: ValueKey('google-map-$_generation'),
                       initialCameraPosition: initial,
                       padding: m.mapPadding,
-                      style: ttGoogleMapStyle,
                       onMapCreated: _onCreated,
                       onCameraMove: _onCameraMove,
                       onCameraIdle: () => _programmaticMove = false,

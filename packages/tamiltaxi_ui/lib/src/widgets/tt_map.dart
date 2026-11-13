@@ -18,7 +18,6 @@ import '../vehicle_ui.dart';
 import 'location_markers.dart';
 import 'map_bitmaps.dart';
 import 'map_markers.dart';
-import 'tt_map_style.dart';
 
 part 'tt_map_google.dart';
 
@@ -152,10 +151,7 @@ class TtMap extends StatelessWidget {
     this.mapPadding = EdgeInsets.zero,
     this.polygons = const [],
     this.animateRoute = false,
-    this.pickupLabel,
-    this.dropLabel,
-    this.onPickupLabel,
-    this.onDropLabel,
+    this.placePins = false,
   });
 
   /// Global switch; tests set this to false so no network tiles are requested and no Google
@@ -213,12 +209,9 @@ class TtMap extends StatelessWidget {
   /// Route previews (before booking): a dark stretch keeps running along [route] from pickup to drop.
   final bool animateRoute;
 
-  /// Name chips that mark the pickup / drop instead of the dot and pin (like Ola's); tapping one calls
-  /// [onPickupLabel] / [onDropLabel] (a ⟩ shows when set).
-  final String? pickupLabel;
-  final String? dropLabel;
-  final VoidCallback? onPickupLabel;
-  final VoidCallback? onDropLabel;
+  /// Route previews (P-10), like Namma Yatri's: the pickup and drop as pins with an icon ([RoutePickupPin],
+  /// [RouteDropPin]) instead of the dot and the plain pin.
+  final bool placePins;
 
   @override
   Widget build(BuildContext context) => _VehicleGlider(
@@ -233,134 +226,26 @@ class TtMap extends StatelessWidget {
       );
 }
 
-/// The drop pin's size on a map without the drop's name chip (it stands on its point).
+/// The plain drop pin's size (it stands on its point).
 const double _dropPinSize = 32;
 
-/// [TtMap.fitPadding] plus room for what stands beside the points: the drop pin above its point, and the name chip
-/// of the point further east, which runs to its right past the fitted box (Ola's chips run off screen there).
-EdgeInsets _fitPaddingOf(TtMap m, BuildContext context) {
-  var p = m.fitPadding;
-  if (m.drop != null && m.dropLabel == null) p += const EdgeInsets.only(top: _dropPinSize);
-  final chips = [
-    if (m.pickup != null && m.pickupLabel != null) (at: m.pickup!, text: m.pickupLabel!, tap: m.onPickupLabel != null),
-    if (m.drop != null && m.dropLabel != null) (at: m.drop!, text: m.dropLabel!, tap: m.onDropLabel != null),
-  ];
-  if (chips.isNotEmpty) {
-    final east = chips.reduce((a, b) => a.at.longitude >= b.at.longitude ? a : b);
-    final size = _PlaceChip.sizeFor(east.text, _PlaceChip.styleOf(context), tappable: east.tap);
-    p = p.copyWith(right: math.max(p.right, size.width - _PlaceChip.markCentre.dx + 8));
-  }
-  return p;
-}
-
-/// The name chips ([TtMap.pickupLabel], [TtMap.dropLabel]) as flutter_map markers, the mark on the point.
-List<Marker> _chipMarkers(TtMap m, BuildContext context) {
-  final style = _PlaceChip.styleOf(context);
-  Marker chip(LatLng at, String text, bool drop, VoidCallback? onTap) {
-    final size = _PlaceChip.sizeFor(text, style, tappable: onTap != null);
-    return Marker(
-      point: at,
+/// A flutter_map marker for a [RoutePickupPin] / [RouteDropPin]: [anchor] (pixels in [size]) on [point].
+Marker _pinMarker(LatLng point, Size size, Offset anchor, Widget pin) => Marker(
+      point: point,
       width: size.width,
       height: size.height,
-      // flutter_map puts the box's centre at the point + alignment × half its size: this puts the mark on the point.
-      alignment: Alignment(1 - 2 * _PlaceChip.markCentre.dx / size.width, 0),
-      child: GestureDetector(
-        onTap: onTap,
-        child: _PlaceChip(text: text, drop: drop, tappable: onTap != null, style: style),
-      ),
+      alignment: Marker.computePixelAlignment(width: size.width, height: size.height, left: anchor.dx, top: anchor.dy),
+      child: pin,
     );
+
+/// [TtMap.fitPadding] plus room for the pins standing above their points.
+EdgeInsets _fitPaddingOf(TtMap m) {
+  if (m.placePins && (m.pickup != null || m.drop != null)) {
+    final above = math.max(RoutePickupPin.anchor.dy, RouteDropPin.anchor.dy);
+    return m.fitPadding + EdgeInsets.only(top: above);
   }
-
-  return [
-    if (m.pickup != null && m.pickupLabel != null) chip(m.pickup!, m.pickupLabel!, false, m.onPickupLabel),
-    if (m.drop != null && m.dropLabel != null) chip(m.drop!, m.dropLabel!, true, m.onDropLabel),
-  ];
-}
-
-/// A pickup / drop name chip, like Ola's: a white pill with the place's mark (green dot or red pin) on the point,
-/// the name on one line and a ⟩ when it can be tapped. Takes an explicit [style] (it is also drawn into a Google
-/// marker bitmap, where there is no theme) and keeps its size whatever the system text size.
-class _PlaceChip extends StatelessWidget {
-  const _PlaceChip({required this.text, required this.drop, required this.tappable, required this.style});
-
-  final String text;
-  final bool drop;
-  final bool tappable;
-  final TextStyle style;
-
-  static const double height = 28;
-  static const double _padLeft = 5;
-  static const double _padRight = 9;
-  static const double _mark = 18;
-  static const double _maxText = 130;
-  static const double _chevron = 14;
-
-  /// Where the place is: the middle of the mark.
-  static const Offset markCentre = Offset(_padLeft + _mark / 2, height / 2);
-
-  /// The full style, merged with the screen's default text style (its letter spacing and so on) as a [Text] would
-  /// be, so [sizeFor] measures exactly what [build] draws, on the map and in the marker bitmap alike.
-  static TextStyle styleOf(BuildContext context) => DefaultTextStyle.of(context)
-      .style
-      .merge(context.type.bodySmallMedium.copyWith(fontSize: 13, color: TtColors.navy900, height: 1.2));
-
-  /// The chip's size for [text], laid out as [build] lays it out. Measured every time, not kept: a size measured
-  /// before the font has loaded is too narrow and would cut the name short for good.
-  static Size sizeFor(String text, TextStyle style, {required bool tappable}) {
-    final tp = TextPainter(
-      text: TextSpan(text: text, style: style),
-      maxLines: 1,
-      ellipsis: '…',
-      textDirection: TextDirection.ltr,
-      textScaler: TextScaler.noScaling,
-    )..layout(maxWidth: _maxText);
-    // 2 px spare so rounding never ellipsises the name.
-    final w = _padLeft + _mark + 5 + tp.width + 2 + (tappable ? 2 + _chevron : 0) + _padRight;
-    tp.dispose();
-    return Size(w.ceilToDouble(), height);
-  }
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-        button: tappable,
-        label: text,
-        excludeSemantics: true,
-        child: Container(
-          height: height,
-          padding: const EdgeInsets.only(left: _padLeft, right: _padRight),
-          decoration: const BoxDecoration(
-            color: TtColors.surface,
-            borderRadius: BorderRadius.all(Radius.circular(height / 2)),
-            boxShadow: [BoxShadow(color: Color(0x2E1E293B), blurRadius: 4, offset: Offset(0, 1))],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox(
-                width: _mark,
-                height: _mark,
-                child: drop
-                    ? const Icon(Symbols.location_on_rounded, fill: 1, size: _mark, color: TtColors.drop)
-                    : const PickupHalo(),
-              ),
-              const SizedBox(width: 5),
-              Flexible(
-                child: Text(
-                  text,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: style,
-                  textScaler: TextScaler.noScaling,
-                ),
-              ),
-              if (tappable) ...[
-                const SizedBox(width: 2),
-                const Icon(Symbols.chevron_right_rounded, size: _chevron, color: TtColors.navy700),
-              ],
-            ],
-          ),
-        ),
-      );
+  if (m.drop != null) return m.fitPadding + const EdgeInsets.only(top: _dropPinSize);
+  return m.fitPadding;
 }
 
 /// One piece of the gliding stretch and how opaque it is (the stretch fades from tail to head).
@@ -617,22 +502,16 @@ class _FlutterTtMapState extends State<_FlutterTtMap> {
   void initState() {
     super.initState();
     m.controller?._flutter = this;
-    PaintingBinding.instance.systemFonts.addListener(_fontsLoaded);
   }
 
   void _fitTo(List<LatLng> points) {
     try {
       _mapController.fitCamera(
-        CameraFit.coordinates(coordinates: points, padding: _fitPaddingOf(m, context), maxZoom: 16),
+        CameraFit.coordinates(coordinates: points, padding: _fitPaddingOf(m), maxZoom: 16),
       );
     } catch (_) {
       // Map not laid out yet.
     }
-  }
-
-  /// A font finished loading: measure the name chips again ([_PlaceChip.sizeFor]).
-  void _fontsLoaded() {
-    if (mounted && (m.pickupLabel != null || m.dropLabel != null)) setState(() {});
   }
 
   TtMap get m => widget.map;
@@ -651,7 +530,7 @@ class _FlutterTtMapState extends State<_FlutterTtMap> {
         final fit = m.fitPoints;
         if (fit == null || fit.length < 2) return;
         try {
-          _mapController.fitCamera(CameraFit.coordinates(coordinates: fit, padding: _fitPaddingOf(m, context), maxZoom: 16));
+          _mapController.fitCamera(CameraFit.coordinates(coordinates: fit, padding: _fitPaddingOf(m), maxZoom: 16));
         } catch (_) {
           // Map not laid out yet.
         }
@@ -661,7 +540,6 @@ class _FlutterTtMapState extends State<_FlutterTtMap> {
 
   @override
   void dispose() {
-    PaintingBinding.instance.systemFonts.removeListener(_fontsLoaded);
     if (m.controller?._flutter == this) m.controller!._flutter = null;
     _own?.dispose();
     super.dispose();
@@ -671,7 +549,7 @@ class _FlutterTtMapState extends State<_FlutterTtMap> {
   Widget build(BuildContext context) {
     final m = this.m;
     final fit = m.fitPoints != null && m.fitPoints!.length >= 2
-        ? CameraFit.coordinates(coordinates: m.fitPoints!, padding: _fitPaddingOf(m, context), maxZoom: 16)
+        ? CameraFit.coordinates(coordinates: m.fitPoints!, padding: _fitPaddingOf(m), maxZoom: 16)
         : null;
     return ClipRect(
       child: FlutterMap(
@@ -729,10 +607,13 @@ class _FlutterTtMapState extends State<_FlutterTtMap> {
             markers: [
               if (m.pulseAt != null)
                 Marker(point: m.pulseAt!, width: 180, height: 180, child: PulseRing(color: m.pulseColor)),
-              // With a name chip the chip marks the place (below); otherwise the dot / pin does.
-              if (m.pickup != null && m.pickupLabel == null)
+              if (m.pickup != null && m.placePins)
+                _pinMarker(m.pickup!, RoutePickupPin.size, RoutePickupPin.anchor, const RoutePickupPin())
+              else if (m.pickup != null)
                 Marker(point: m.pickup!, width: PickupHalo.size, height: PickupHalo.size, child: const PickupHalo()),
-              if (m.drop != null && m.dropLabel == null)
+              if (m.drop != null && m.placePins)
+                _pinMarker(m.drop!, RouteDropPin.size, RouteDropPin.anchor, const RouteDropPin())
+              else if (m.drop != null)
                 Marker(
                   point: m.drop!,
                   width: _dropPinSize,
@@ -747,7 +628,6 @@ class _FlutterTtMapState extends State<_FlutterTtMap> {
                   height: v.large ? 56 : 36,
                   child: VehicleMarker(type: v.type, heading: v.heading, large: v.large),
                 ),
-              ..._chipMarkers(m, context),
               ...m.extraMarkers,
             ],
           ),

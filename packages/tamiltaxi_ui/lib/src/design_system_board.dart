@@ -255,7 +255,7 @@ class _DesignSystemBoardState extends State<DesignSystemBoard> {
       _SwatchGroup('Map', [
         _Swatch('map-land', TtColors.mapLand, 'Land'),
         _Swatch('map-road', TtColors.mapRoad, 'Roads'),
-        _Swatch('map-highway', TtColors.mapHighway, 'Highways'),
+        _Swatch('map-highway', TtColors.mapHighway, 'Main roads'),
         _Swatch('map-water', TtColors.mapWater, 'Water'),
         _Swatch('map-park', TtColors.mapPark, 'Parks'),
       ]),
@@ -1130,8 +1130,10 @@ class _DesignSystemBoardState extends State<DesignSystemBoard> {
         ),
       ),
       const SizedBox(height: TtSpacing.m),
-      legend(const PickupHalo(), 'Pickup', 'Green dot in a soft halo; on route previews a white name chip starts with it'),
-      legend(const DropPin(size: 32), 'Drop', 'Red pin, tip on the point; on route previews it starts the drop name chip'),
+      legend(const PickupHalo(), 'Pickup', 'Green dot in a soft halo'),
+      legend(const DropPin(size: 32), 'Drop', 'Red pin, tip on the point'),
+      legend(const FittedBox(child: RoutePickupPin()), 'Pickup · route preview', 'Green pin with a person, above a small green dot on the point'),
+      legend(const FittedBox(child: RouteDropPin()), 'Drop · route preview', 'Red pin with a flag on a short stem, its foot on the point'),
       legend(
         Container(
           width: 40,
@@ -1178,7 +1180,7 @@ class _DesignSystemBoardState extends State<DesignSystemBoard> {
       const _SwatchGroup(null, [
         _Swatch('Land', TtColors.mapLand, null),
         _Swatch('Roads', TtColors.mapRoad, null),
-        _Swatch('Highways', TtColors.mapHighway, null),
+        _Swatch('Main roads', TtColors.mapHighway, null),
         _Swatch('Water', TtColors.mapWater, null),
         _Swatch('Parks', TtColors.mapPark, null),
       ]),

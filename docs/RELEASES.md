@@ -55,6 +55,11 @@ pre-releases on GitHub.
   airport, railway and bus stations, hospitals, temples, parks), so the map is easier to read. Was a plain grey map.
 - No Auto Priority: Choose a ride lists Bike, Scooty, Auto, Mini, Sedan and SUV. (The API stops quoting it, so
   installed versions already stop showing it.)
+- Choose a ride looks like Namma Yatri's: the pickup over the drop in a slim pill at the top (tap it to change
+  either), the distance and time under "Choose a ride", and on the map just a small pin at each end (a green one with a person at
+  the pickup, a red one with a flag at the drop) instead of the place name chips.
+- Maps use Google's own look, like Namma Yatri's: blue-grey main roads, white side streets, yellow highway shields
+  and Google's place icons. Replaces the warm sand map from earlier in this release.
 
 ### 0.1.2 (code 3) · 4 Nov 2026
 
@@ -131,6 +136,8 @@ Release: `passenger-v0.1.0+1` at `42008b6`
   topic. Plans were already switched off, so drivers see no change.
 - No Auto Priority: an auto driver's Rate card shows Auto and Parcels, and Services says "Passengers, in town" for
   auto rides.
+- Maps use Google's own look (blue-grey main roads, white side streets, yellow highway shields, Google's place icons),
+  like the rider app. Replaces the warm sand map from earlier in this release.
 
 ### 0.1.3 (code 5) · 10 Nov 2026
 
