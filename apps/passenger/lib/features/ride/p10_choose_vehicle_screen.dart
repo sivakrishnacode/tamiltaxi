@@ -19,8 +19,8 @@ import 'widgets/outstation_offer_sheet.dart';
 /// P-10 Choose vehicle: route map, a slim "Choose a ride · For me" row, Pink Taxi for women riders (a woman driver,
 /// first or only; the list turns pink), one 60 dp row per tier ("3 min away · Drop 9:24 PM", Fastest; only the
 /// selected one outlined, its ⓘ opens fare details), then "Cash / UPI" and "Book Bike · ₹38" pinned at the bottom.
-/// The map fills the screen; the sheet opens low with the route fitted above it and drags up to show more rides.
-/// Wherever the sheet settles, the route re-fits in the map left above it (like Namma Yatri's).
+/// The map fills the screen; the sheet opens high showing every ride, with the route fitted in the map above it, and
+/// drags down for more map. Wherever the sheet settles, the route re-fits in the map left above it (like Namma Yatri's).
 class P10ChooseVehicleScreen extends ConsumerStatefulWidget {
   const P10ChooseVehicleScreen({super.key, this.showcase = false});
 
@@ -32,8 +32,8 @@ class P10ChooseVehicleScreen extends ConsumerStatefulWidget {
 }
 
 class _P10ChooseVehicleScreenState extends ConsumerState<P10ChooseVehicleScreen> {
-  /// Sheet stops (fractions of the screen), like Namma Yatri's: it opens at [_low] with the route filling the map
-  /// above it; drag up to [_high] for more rides, and the route still fits in the strip left above.
+  /// Sheet stops (fractions of the screen), like Namma Yatri's: it opens at [_high] with every ride in view and the
+  /// route fitted in the strip above; drag down to [_low] and the route fills the bigger map.
   static const _low = 0.42;
   static const _high = 0.72;
 
@@ -41,7 +41,7 @@ class _P10ChooseVehicleScreenState extends ConsumerState<P10ChooseVehicleScreen>
 
   /// Sheet size the map is padded by, updated once a drag settles: the route then re-fits above the sheet
   /// (re-padding the platform map on every drag frame would stutter, see P-07).
-  final ValueNotifier<double> _paddedExtent = ValueNotifier(_low);
+  final ValueNotifier<double> _paddedExtent = ValueNotifier(_high);
   Timer? _padTimer;
 
   void _sheetMoved() {
@@ -207,7 +207,7 @@ class _P10ChooseVehicleScreenState extends ConsumerState<P10ChooseVehicleScreen>
               ),
               DraggableScrollableSheet(
                 controller: _sheet,
-                initialChildSize: _low,
+                initialChildSize: _high,
                 minChildSize: _low,
                 maxChildSize: _high,
                 snap: true,

@@ -196,7 +196,12 @@ class _GoogleTtMapState extends State<_GoogleTtMap> with WidgetsBindingObserver 
     // after the user pans / zooms, so the camera doesn't fight their finger.
     final centre = m.center;
     if (_fitKey(m) != _fitKey(old.map)) {
-      if (!_userMovedRecently) _refit();
+      // Sent on the next event-loop turn: GoogleMap sends a new `mapPadding` to the native map only after this
+      // (once its controller future resolves), and Android keeps the view when the padding changes, so a camera
+      // sent now was framed by the old padding (P-10's route landed behind the raised sheet, or above the lowered one).
+      Timer.run(() {
+        if (mounted && !_userMovedRecently) _refit();
+      });
     } else if (centre != null && centre != old.map.center && !_userMovedRecently) {
       _followTo(centre);
     }
