@@ -141,7 +141,7 @@ void main() {
     expect(chatFromJson(m, iAmDriver: false).fromMe, isFalse);
   });
 
-  test('earnings, plan, payments, KYC, profile', () {
+  test('earnings, KYC, profile', () {
     final e = earningsFromJson({
       'total': 540, 'rides': 6, 'onlineHours': 5.5, 'rating': 4.9, 'commissionSaved': 160,
       'bars': [{'label': '8 AM', 'amount': 120, 'rides': 2}],
@@ -154,18 +154,6 @@ void main() {
     expect(e.bars.single.rides, 2);
     expect(e.trips.first.paymentMode, PaymentMode.upi);
     expect(e.trips.map((t) => t.isMeter), [false, true], reason: 'a meter trip (D-42); older servers send no flag');
-
-    final plan = planFromJson({
-      'status': 'TRIAL', 'startsAt': '2026-09-01T00:00:00.000Z', 'endsAt': '2026-10-01T00:00:00.000Z', 'upiApp': 'PhonePe',
-      'plan': {'vehicleKind': 'AUTO', 'period': 'MONTHLY', 'price': 999},
-    });
-    expect(plan.status, PlanStatus.trial);
-    expect(plan.vehicle, VehicleKind.auto);
-    expect(plan.monthlyPrice, 999);
-
-    final pay = paymentFromJson({'amount': 999, 'status': 'PAID', 'createdAt': '2026-09-01T00:00:00.000Z', 'subscription': {'plan': {'period': 'WEEKLY'}}});
-    expect(pay.label, 'Weekly plan');
-    expect(pay.status, PaymentRecordStatus.paid);
 
     expect(kycFromJson({'type': 'VEHICLE_RC', 'status': 'UNDER_REVIEW'}).type, KycDocType.vehicleRc);
 

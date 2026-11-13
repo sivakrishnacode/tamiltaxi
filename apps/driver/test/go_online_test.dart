@@ -37,7 +37,7 @@ void main() {
       goOnlineRefusalRoute(ApiException(403, 'Paused', code: 'DRIVER_TEMP_BLOCKED', details: {'until': until.toIso8601String()})),
       Routes.accountPaused(until.toLocal()),
     );
-    expect(goOnlineRefusalRoute(const ApiException(403, 'Plan expired. Renew to go online again')), isNull);
+    expect(goOnlineRefusalRoute(const ApiException(403, "Your profile photo is being checked. You can go online once it's approved")), isNull);
   });
 
   testWidgets('Home: on hold opens S-10', (tester) async {

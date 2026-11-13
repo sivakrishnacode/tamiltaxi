@@ -92,11 +92,5 @@ class DriverHelpScreen extends ConsumerWidget {
   }
 }
 
-/// The driver's help topics, without "Plan & Autopay" while paid plans are off (the app is free).
-List<String> driverHelpTopics(WidgetRef ref) {
-  final plansOn = ref.watch(driverPlansEnabledProvider);
-  return [
-    for (final t in ref.read(supportRepositoryProvider).topics(driver: true))
-      if (plansOn || t != 'Plan & Autopay') t,
-  ];
-}
+/// The driver's help topics.
+List<String> driverHelpTopics(WidgetRef ref) => ref.read(supportRepositoryProvider).topics(driver: true);

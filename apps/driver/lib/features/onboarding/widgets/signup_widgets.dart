@@ -91,7 +91,7 @@ VoidCallback backOr(BuildContext context, String fallback) => () {
       }
     };
 
-/// Flat "orb" for navy headers (D-02, D-10, D-12b, S-10): navy-700 outer circle, a coloured
+/// Flat "orb" for navy headers (D-02, D-10, S-10): navy-700 outer circle, a coloured
 /// inner circle and a centred [child]. Optional accent dots.
 class DriverOrb extends StatelessWidget {
   const DriverOrb({

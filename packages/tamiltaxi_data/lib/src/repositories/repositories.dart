@@ -16,14 +16,6 @@ class OfflineException implements Exception {
   String toString() => "You're offline";
 }
 
-/// Thrown when an Autopay / UPI payment fails.
-class PaymentFailedException implements Exception {
-  const PaymentFailedException(this.amount);
-  final int amount;
-  @override
-  String toString() => 'Your ₹$amount payment didn\'t go through';
-}
-
 /// An admin put the driver's account on hold (S-10): not "under review", and not something D-07 can fix.
 class AccountOnHoldException implements Exception {
   const AccountOnHoldException();
@@ -170,21 +162,6 @@ abstract interface class DriverRepository {
   RideRequest nextRequest(WorkType workType);
   Future<EmergencyContact> emergencyContact();
   Future<void> updateEmergencyContact(EmergencyContact contact);
-}
-
-/// The driver's monthly plan and UPI Autopay.
-abstract interface class SubscriptionRepository {
-  Future<SubscriptionPlan> plan();
-  Future<List<PaymentRecord>> payments();
-  Future<SubscriptionPlan> setStatus(PlanStatus status);
-  Future<SubscriptionPlan> setupAutopay(String upiApp);
-
-  /// Pays one month now. Throws [PaymentFailedException] if Demo control "Fail next payment" is on.
-  Future<SubscriptionPlan> payNow(String upiApp);
-  Future<SubscriptionPlan> pause();
-  Future<SubscriptionPlan> resume();
-  Future<SubscriptionPlan> cancel();
-  Future<SubscriptionPlan> changePlanVehicle(VehicleKind vehicle);
 }
 
 /// Help topics and tickets (shared by both apps).

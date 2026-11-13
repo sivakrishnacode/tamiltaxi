@@ -90,7 +90,6 @@ class VehicleType {
     this.capacityKg,
     this.badge,
     this.modelHint,
-    this.subscriptionPrice,
   });
 
   final VehicleKind kind;
@@ -109,9 +108,6 @@ class VehicleType {
 
   /// "Tata Ace", "Bolero"…
   final String? modelHint;
-
-  /// Driver subscription per month in rupees; null = price not decided ("₹—").
-  final int? subscriptionPrice;
 
   bool get isGoods => kind.isGoods;
 
@@ -136,7 +132,6 @@ class VehicleType {
     int? capacityKg,
     String? badge,
     String? modelHint,
-    int? subscriptionPrice,
   }) =>
       VehicleType(
         kind: kind ?? this.kind,
@@ -147,7 +142,6 @@ class VehicleType {
         capacityKg: capacityKg ?? this.capacityKg,
         badge: badge ?? this.badge,
         modelHint: modelHint ?? this.modelHint,
-        subscriptionPrice: subscriptionPrice ?? this.subscriptionPrice,
       );
 }
 

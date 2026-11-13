@@ -259,7 +259,7 @@ class DriverSessionController extends Notifier<DriverSessionState> {
   WorkType get workType => ref.read(demoSettingsProvider).workType;
 
   // ------------------------------------------------------------ online state
-  /// Live API: throws [LocationProblem] (GPS off / denied) or [ApiException] (not approved, plan expired)
+  /// Live API: throws [LocationProblem] (GPS off / denied) or [ApiException] (not approved, paused)
   /// with a message to show; the driver stays offline.
   Future<void> goOnline() async {
     if (state.online || state.goingOnline) return;

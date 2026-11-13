@@ -20,8 +20,6 @@ const _only = String.fromEnvironment('ONLY');
 /// Screens added after the original design, opened through their real route. One with a gallery frame's ID
 /// replaces that frame (the screen as it is in the flow today).
 const extraShots = <({String id, String name, String route, String? tap})>[
-  // In the flow (paid plans off): no plan price on the vehicle cards. The gallery frame shows the design.
-  (id: 'D-05', name: 'Choose vehicle', route: Routes.chooseVehicle, tap: null),
   (id: 'D-27', name: 'Profile photo', route: Routes.profilePhoto, tap: null),
   (id: 'D-28', name: 'My documents', route: Routes.accountDocuments, tap: null),
   (id: 'D-29', name: 'Vehicle details', route: Routes.vehicleDetails, tap: null),

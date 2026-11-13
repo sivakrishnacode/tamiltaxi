@@ -85,67 +85,6 @@ class KycController extends AsyncNotifier<List<KycDocument>> {
 
 final kycProvider = AsyncNotifierProvider<KycController, List<KycDocument>>(KycController.new);
 
-/// The driver's plan. Mock: follows Demo control "Plan status" and the Pause / Cancel / Pay actions.
-/// Live API: whatever `/subscriptions/me` says.
-class PlanController extends AsyncNotifier<SubscriptionPlan> {
-  @override
-  Future<SubscriptionPlan> build() async {
-    ref.watch(mockDatabaseProvider);
-    final repo = ref.read(subscriptionRepositoryProvider);
-    if (ref.read(isLiveApiProvider)) return repo.plan();
-    ref.listen(demoSettingsProvider.select((s) => s.planStatus), (_, next) => setStatus(next));
-    final plan = await repo.plan();
-    final demo = ref.read(demoSettingsProvider).planStatus;
-    return plan.status == demo ? plan : repo.setStatus(demo);
-  }
-
-  SubscriptionRepository get _repo => ref.read(subscriptionRepositoryProvider);
-
-  Future<void> setStatus(PlanStatus s) async => state = AsyncData(await _repo.setStatus(s));
-
-  Future<void> setupAutopay(String app) async => state = AsyncData(await _repo.setupAutopay(app));
-
-  /// Throws [PaymentFailedException] when Demo control "Fail next payment" is on (or the API refuses).
-  Future<void> payNow(String app) async {
-    state = AsyncData(await _repo.payNow(app));
-    ref.invalidate(paymentsProvider);
-  }
-
-  /// S-14 "Pay later": grace period.
-  Future<void> payLater() => setStatus(PlanStatus.grace);
-
-  Future<void> pause() async => state = AsyncData(await _repo.pause());
-  Future<void> resume() async => state = AsyncData(await _repo.resume());
-  Future<void> cancel() async => state = AsyncData(await _repo.cancel());
-  Future<void> changeVehicle(VehicleKind v) async => state = AsyncData(await _repo.changePlanVehicle(v));
-}
-
-final planProvider = AsyncNotifierProvider<PlanController, SubscriptionPlan>(PlanController.new);
-
-final paymentsProvider = FutureProvider<List<PaymentRecord>>((ref) {
-  ref.watch(mockDatabaseProvider);
-  return ref.watch(subscriptionRepositoryProvider).payments();
-});
-
-/// Monthly plan price per vehicle (D-05). Mock: the seed prices (null = "₹—, contact us"). Live API:
-/// `GET /plans` (MONTHLY), falling back to the seed prices offline.
-final monthlyPlanPricesProvider = FutureProvider<Map<VehicleKind, int?>>((ref) async {
-  final seed = {for (final v in Seed.allVehicles) v.kind: v.subscriptionPrice};
-  if (!ref.watch(isLiveApiProvider)) return seed;
-  try {
-    final plans = await ref.watch(apiClientProvider).get('/plans');
-    final prices = {...seed};
-    for (final p in (plans as List? ?? const [])) {
-      if (p is Map && p['period'] == 'MONTHLY' && p['price'] is num) {
-        prices[vehicleKindFromApi(p['vehicleKind'])] = (p['price'] as num).round();
-      }
-    }
-    return prices;
-  } on Exception {
-    return seed;
-  }
-});
-
 final driverTicketsProvider = FutureProvider<List<SupportTicket>>((ref) {
   ref.watch(mockDatabaseProvider);
   ref.watch(demoSettingsProvider.select((s) => (s.offline, s.slowLoading)));
@@ -158,8 +97,6 @@ void resetDriverData(WidgetRef ref) {
     ..invalidate(driverSessionProvider)
     ..invalidate(driverProfileProvider)
     ..invalidate(kycProvider)
-    ..invalidate(planProvider)
-    ..invalidate(paymentsProvider)
     ..invalidate(driverTicketsProvider)
     ..invalidate(driverEmergencyContactProvider)
     ..invalidate(earningsProvider)
@@ -314,8 +251,8 @@ class SignupController extends Notifier<SignupDraft> {
     }
   }
 
-  /// D-06 Continue. Mock: writes the details to the seed profile and plan. Live API: creates the driver
-  /// with a free trial ([DriverRepository.register]) or, when already created (back and Continue
+  /// D-06 Continue. Mock: writes the details to the seed profile. Live API: creates the driver
+  /// ([DriverRepository.register]) or, when already created (back and Continue
   /// again), updates it; then saves the emergency contact. Throws [ApiException] with the API's message
   /// (e.g. "Enter a valid number plate").
   Future<void> commit() async {
@@ -355,8 +292,6 @@ class SignupController extends Notifier<SignupDraft> {
       ref
         ..invalidate(driverProfileProvider)
         ..invalidate(kycProvider)
-        ..invalidate(planProvider)
-        ..invalidate(paymentsProvider)
         ..invalidate(driverEmergencyContactProvider)
         ..invalidate(driverSessionProvider);
       state = state.copyWith(detailsSaved: true);
@@ -376,7 +311,6 @@ class SignupController extends Notifier<SignupDraft> {
           plate: state.plate.isNotEmpty ? state.plate.toUpperCase() : (sameVehicle ? profile.plate : seedDriver.plate),
           gender: state.gender,
         ));
-    await ref.read(planProvider.notifier).changeVehicle(state.vehicle);
     state = state.copyWith(detailsSaved: true);
   }
 }

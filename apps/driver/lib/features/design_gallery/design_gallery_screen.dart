@@ -51,18 +51,7 @@ class _DemoControlsTab extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(TtSpacing.gutter, 0, TtSpacing.gutter, TtSpacing.xxl),
       children: [
-        DemoGroup(title: 'Plan and account', children: [
-          DemoChoiceTile(
-            icon: Symbols.workspace_premium_rounded,
-            title: 'Plan status',
-            explanation: 'Home and Plan show this subscription state (D-24, D-25).',
-            child: TtSegmented<PlanStatus>(
-              options: const [PlanStatus.trial, PlanStatus.active, PlanStatus.grace, PlanStatus.expired],
-              labelOf: (p) => p == PlanStatus.trial ? 'Trial' : p.label,
-              selected: s.planStatus,
-              onChanged: (p) => set((s) => s.copyWith(planStatus: p)),
-            ),
-          ),
+        DemoGroup(title: 'Account', children: [
           DemoSwitchTile(
             icon: Symbols.gpp_bad_rounded,
             title: 'Reject KYC',
@@ -76,13 +65,6 @@ class _DemoControlsTab extends ConsumerWidget {
             explanation: 'Home is replaced by Account on hold (S-10).',
             value: s.accountOnHold,
             onChanged: (v) => set((s) => s.copyWith(accountOnHold: v)),
-          ),
-          DemoSwitchTile(
-            icon: Symbols.credit_card_off_rounded,
-            title: 'Fail next payment',
-            explanation: 'The next UPI Autopay payment fails (S-14).',
-            value: s.failNextPayment,
-            onChanged: (v) => set((s) => s.copyWith(failNextPayment: v)),
           ),
         ]),
         DemoGroup(title: 'Work', children: [
@@ -123,7 +105,7 @@ class _DemoControlsTab extends ConsumerWidget {
           TtListTile(
             icon: Symbols.restart_alt_rounded,
             title: 'Reset all seed data',
-            subtitle: 'Restores earnings, plan, KYC, profile and every switch',
+            subtitle: 'Restores earnings, KYC, profile and every switch',
             destructive: true,
             showChevron: false,
             onTap: () => _reset(context, ref),
@@ -137,7 +119,7 @@ class _DemoControlsTab extends ConsumerWidget {
     final ok = await showTtConfirm(
       context,
       title: 'Reset all seed data?',
-      message: 'Earnings, plan, KYC, profile and every demo switch go back to the seed values.',
+      message: 'Earnings, KYC, profile and every demo switch go back to the seed values.',
       confirmLabel: 'Reset',
       cancelLabel: 'Cancel',
       destructive: true,
@@ -147,7 +129,6 @@ class _DemoControlsTab extends ConsumerWidget {
     resetAllSeedData(ref);
     ref
       ..invalidate(driverSessionProvider)
-      ..invalidate(planProvider)
       ..invalidate(kycProvider)
       ..invalidate(driverProfileProvider)
       ..invalidate(signupProvider)
@@ -206,8 +187,8 @@ class _LiveApiInfo extends ConsumerWidget {
         ]),
         const SizedBox(height: TtSpacing.m),
         Text(
-          'Demo switches (plan status, reject KYC, fail payment, GPS lost…) only work in the seed-data build: '
-          'run with --dart-define=TT_LIVE_API=false. Here, approvals and plans are changed in the admin panel.',
+          'Demo switches (reject KYC, account on hold, GPS lost…) only work in the seed-data build: '
+          'run with --dart-define=TT_LIVE_API=false. Here, approvals are changed in the admin panel.',
           style: t.bodySmall.copyWith(color: TtColors.navy500),
         ),
       ],

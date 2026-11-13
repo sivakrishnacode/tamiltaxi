@@ -6,11 +6,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 
 void main() {
-  test('parses GET /app-config: the plans switch and the support number', () {
-    final c = AppConfig.fromJson({'driverPlansEnabled': true, 'supportPhone': ' +91 422 111 2222 '});
-    expect(c.driverPlansEnabled, isTrue);
+  test('parses GET /app-config: the support number, trimmed', () {
+    final c = AppConfig.fromJson({'supportPhone': ' +91 422 111 2222 '});
     expect(c.supportPhone, '+91 422 111 2222');
-    expect(AppConfig.fromJson(const {}).driverPlansEnabled, isFalse, reason: 'plans stay off unless the server says so');
   });
 
   test('the dispatch lead and the support number come from the server; none is made up', () {

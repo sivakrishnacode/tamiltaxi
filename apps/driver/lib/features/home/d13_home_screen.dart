@@ -36,14 +36,14 @@ import 'widgets/meter_chip.dart';
 import 'widgets/verify_banner.dart';
 import 'widgets/navy_header.dart';
 
-/// Designed states of the home screen (D-13, D-14, D-14b, D-25a, D-25b, S-11, S-12, S-16).
-enum HomeVariant { live, offline, online, tripBanner, grace, expired, missedRequest, quiet, gpsLost, cancelWarning, verify }
+/// Designed states of the home screen (D-13, D-14, D-14b, S-11, S-12, S-16).
+enum HomeVariant { live, offline, online, tripBanner, missedRequest, quiet, gpsLost, cancelWarning, verify }
 
 /// D-13 Home. One screen for D-13 (offline), D-14 (online), D-14b (trip-in-progress banner),
-/// D-25a / D-25b (plan grace / expired), S-11 (missed request), S-12 (online, quiet) and
-/// S-16 (GPS lost). [HomeVariant.live] follows the real session; other variants force a look.
-/// Live API: opening Home restores the session ([DriverSessionController.attach]); GPS lost, today's
-/// figures and the plan come from the phone and the API instead of the demo controls.
+/// S-11 (missed request), S-12 (online, quiet) and S-16 (GPS lost). [HomeVariant.live] follows the real session;
+/// other variants force a look.
+/// Live API: opening Home restores the session ([DriverSessionController.attach]); GPS lost and today's
+/// figures come from the phone and the API instead of the demo controls.
 class D13HomeScreen extends ConsumerStatefulWidget {
   const D13HomeScreen({super.key, this.variant = HomeVariant.live, this.showcase = false});
 
@@ -190,16 +190,6 @@ class _D13HomeScreenState extends ConsumerState<D13HomeScreen> {
     if (rides > 0) unawaited(PlayReview.ask());
   }
 
-  Future<void> _resumePlan() async {
-    if (_showcase) return showTtSnack(context, kPreviewNote);
-    try {
-      await ref.read(planProvider.notifier).resume();
-      if (mounted) showTtSnack(context, 'Plan resumed. You can go online.', success: true);
-    } on OfflineException {
-      if (mounted) showTtSnack(context, "You're offline. Try again.");
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     if (_api) {
@@ -220,9 +210,6 @@ class _D13HomeScreenState extends ConsumerState<D13HomeScreen> {
     }
 
     final session = ref.watch(driverSessionProvider);
-    final plan = ref.watch(planProvider).value;
-    // Free app (plans off): never a plan state, strip or renew button.
-    final plansOn = ref.watch(driverPlansEnabledProvider);
     final demo = ref.watch(demoSettingsProvider);
     final profile = ref.watch(driverProfileProvider).value ?? Seed.karthik;
     final prefs = _showcase ? null : ref.watch(bookingPrefsProvider).value;
@@ -246,13 +233,6 @@ class _D13HomeScreenState extends ConsumerState<D13HomeScreen> {
             HomeVariant.quiet,
             HomeVariant.gpsLost,
           }.contains(_v);
-    final status = _live
-        ? (plansOn ? (plan?.status ?? PlanStatus.trial) : PlanStatus.active)
-        : switch (_v) {
-            HomeVariant.grace => PlanStatus.grace,
-            HomeVariant.expired => PlanStatus.expired,
-            _ => PlanStatus.active,
-          };
     final job = _live ? (session.onJob ? session.job : null) : (_v == HomeVariant.tripBanner ? Seed.rideRequest : null);
     final gpsLost = _live ? (_api ? session.gpsLost : demo.gpsLost) && online : _v == HomeVariant.gpsLost;
     final missed = _live
@@ -267,8 +247,6 @@ class _D13HomeScreenState extends ConsumerState<D13HomeScreen> {
     final earnings = _v == HomeVariant.offline ? 0 : (_live ? session.todayEarnings : Seed.todayEarnings);
     final rides = _v == HomeVariant.offline ? 0 : (_live ? session.todayRides : Seed.todayRides);
     final eta = _live ? session.etaMin : 9;
-    final price = plan?.monthlyPrice ?? 2000;
-    final planEnd = plan?.nextDebit ?? Seed.nextDebit;
     final vehicleType = (job?.vehicle ?? profile.vehicleKind).mapType;
     final cancelRate = _live
         ? (_api ? ref.watch(cancelRateProvider).value : null)
@@ -298,12 +276,6 @@ class _D13HomeScreenState extends ConsumerState<D13HomeScreen> {
       pill = const StatusPill(StatusKind.grace, label: 'Online', large: true);
     } else if (online) {
       pill = const StatusPill(StatusKind.online, large: true);
-    } else if (status == PlanStatus.grace) {
-      pill = const StatusPill(StatusKind.grace, large: true);
-    } else if (status == PlanStatus.expired) {
-      pill = const StatusPill(StatusKind.expired, large: true);
-    } else if (status == PlanStatus.paused) {
-      pill = const StatusPill(StatusKind.paused, large: true);
     } else {
       pill = const OfflineHeaderPill();
     }
@@ -396,28 +368,6 @@ class _D13HomeScreenState extends ConsumerState<D13HomeScreen> {
         title: cancelRate.title!,
         message: cancelRate.body,
       );
-    } else if (!online && status == PlanStatus.grace) {
-      topCard = GraceBanner(
-        daysLeft: plan?.graceDaysLeft ?? 2,
-        amount: price,
-        onPay: _act(() => context.push(Routes.autopay(purpose: 'pay')))!,
-      );
-    } else if (!online && status == PlanStatus.expired) {
-      topCard = const DecoratedBox(
-        decoration: BoxDecoration(borderRadius: TtRadii.cardRadius, boxShadow: TtShadows.soft),
-        child: TtBanner(
-          type: TtBannerType.error,
-          title: 'Plan expired',
-          message: 'Renew to go online again. Your ratings and documents are saved.',
-        ),
-      );
-    } else if (!online && status == PlanStatus.paused) {
-      topCard = const TtBanner(
-        type: TtBannerType.info,
-        icon: Symbols.pause_circle_rounded,
-        title: 'Plan paused',
-        message: "You can't go online until you resume.",
-      );
     } else if (!gpsLost && !missed && !quiet) {
       topCard = TodayCard(
         earnings: earnings,
@@ -506,13 +456,7 @@ class _D13HomeScreenState extends ConsumerState<D13HomeScreen> {
       ]);
     } else {
       basePanel = _OfflinePanel(
-        status: status,
         delivery: delivery,
-        showPlan: plansOn,
-        planLabel: '${(plan?.vehicle ?? profile.vehicleKind).label} plan',
-        planEnd: planEnd,
-        graceDays: plan?.graceDaysLeft ?? 2,
-        price: price,
         onGoOnline: _goOnline,
         goingOnline: session.goingOnline,
         lockedText: meterOn
@@ -520,9 +464,6 @@ class _D13HomeScreenState extends ConsumerState<D13HomeScreen> {
             : awaiting
             ? (underReview ? 'You can go online once your documents are verified.' : 'Verify your documents to go online.')
             : null,
-        onRenew: _act(() => context.push(Routes.autopay(purpose: 'pay')))!,
-        onResume: _resumePlan,
-        onPlan: _act(() => context.go(Routes.plan))!,
       );
     }
 
@@ -651,89 +592,32 @@ class _D13HomeScreenState extends ConsumerState<D13HomeScreen> {
 
 class _OfflinePanel extends StatelessWidget {
   const _OfflinePanel({
-    required this.status,
     required this.delivery,
-    required this.showPlan,
-    required this.planLabel,
-    required this.planEnd,
-    required this.graceDays,
-    required this.price,
     required this.onGoOnline,
     this.goingOnline = false,
     this.lockedText,
-    required this.onRenew,
-    required this.onResume,
-    required this.onPlan,
   });
 
-  final PlanStatus status;
   final bool delivery;
-
-  /// False in the free app: no "plan active till" strip under GO ONLINE.
-  final bool showPlan;
-  final String planLabel;
-  final DateTime planEnd;
-  final int graceDays;
-  final int price;
   final VoidCallback onGoOnline;
   final bool goingOnline;
 
   /// Why Go online is locked (shown above it): a meter trip is on (one GPS stream; no requests mid-trip), or the
   /// documents aren't approved yet. Null: it isn't.
   final String? lockedText;
-  final VoidCallback onRenew;
-  final VoidCallback onResume;
-  final VoidCallback onPlan;
 
   @override
   Widget build(BuildContext context) {
     final t = context.type;
-    final children = <Widget>[];
-    final goOnline = lockedText == null ? onGoOnline : null;
-    switch (status) {
-      case PlanStatus.expired:
-        children.addAll([
-          const GoOnlineButton(onPressed: null),
-          const SizedBox(height: TtSpacing.xl),
-          TtButton(label: 'Renew ${formatInr(price)}', onPressed: onRenew),
-        ]);
-      case PlanStatus.paused:
-        children.addAll([
-          const GoOnlineButton(onPressed: null),
-          const SizedBox(height: TtSpacing.xl),
-          TtButton(label: 'Resume plan', icon: Symbols.play_circle_rounded, onPressed: onResume),
-        ]);
-      case PlanStatus.grace:
-        children.addAll([
-          GoOnlineButton(onPressed: goOnline, loading: goingOnline),
-          const SizedBox(height: TtSpacing.xl),
-          PlanStrip(
-            warning: true,
-            text: 'Grace ends ${formatDate(planEnd.add(Duration(days: graceDays)))}, 11:59 PM',
-            onTap: onPlan,
-          ),
-        ]);
-      case PlanStatus.trial || PlanStatus.active || PlanStatus.cancelled:
-        children.addAll([
-          Text(
-            lockedText ?? "You're offline. Go online to get ${delivery ? 'delivery' : 'ride'} requests.",
-            textAlign: TextAlign.center,
-            style: t.body.copyWith(color: TtColors.navy700),
-          ),
-          const SizedBox(height: TtSpacing.l),
-          GoOnlineButton(onPressed: goOnline, loading: goingOnline),
-          if (showPlan) ...[
-            const SizedBox(height: TtSpacing.l),
-            PlanStrip(
-              text: status == PlanStatus.cancelled
-                  ? 'Plan cancelled · active till ${formatDate(planEnd)}'
-                  : '$planLabel active till ${formatDate(planEnd)}',
-              onTap: onPlan,
-            ),
-          ],
-        ]);
-    }
-    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: children);
+    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text(
+        lockedText ?? "You're offline. Go online to get ${delivery ? 'delivery' : 'ride'} requests.",
+        textAlign: TextAlign.center,
+        style: t.body.copyWith(color: TtColors.navy700),
+      ),
+      const SizedBox(height: TtSpacing.l),
+      GoOnlineButton(onPressed: lockedText == null ? onGoOnline : null, loading: goingOnline),
+    ]);
   }
 }
 

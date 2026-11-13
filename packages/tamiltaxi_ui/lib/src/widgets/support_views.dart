@@ -22,7 +22,6 @@ IconData helpTopicIcon(String topic) => switch (topic) {
   'Parcel issue' => Symbols.deployed_code_rounded,
   'App problem' => Symbols.bug_report_rounded,
   'Safety concern' => Symbols.shield_rounded,
-  'Plan & Autopay' => Symbols.workspace_premium_rounded,
   'Documents / KYC' => Symbols.badge_rounded,
   'Delete my account' => Symbols.person_remove_rounded,
   _ => Symbols.help_rounded,

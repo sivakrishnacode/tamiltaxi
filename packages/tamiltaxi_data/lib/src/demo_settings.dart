@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'models/driver.dart';
 import 'models/vehicle.dart';
 
 /// Switches from the Design gallery's "Demo controls" tab. Mock repositories and flow
@@ -19,10 +18,8 @@ class DemoSettings {
     this.emptyActivity = false,
     this.slowLoading = false,
     // Driver
-    this.planStatus = PlanStatus.trial,
     this.rejectKyc = false,
     this.accountOnHold = false,
-    this.failNextPayment = false,
     this.gpsLost = false,
     this.emptyEarnings = false,
     this.workType = WorkType.rides,
@@ -38,10 +35,8 @@ class DemoSettings {
   final bool emptyActivity;
   final bool slowLoading;
 
-  final PlanStatus planStatus;
   final bool rejectKyc;
   final bool accountOnHold;
-  final bool failNextPayment;
   final bool gpsLost;
   final bool emptyEarnings;
   final WorkType workType;
@@ -55,10 +50,8 @@ class DemoSettings {
     bool? outsideServiceArea,
     bool? emptyActivity,
     bool? slowLoading,
-    PlanStatus? planStatus,
     bool? rejectKyc,
     bool? accountOnHold,
-    bool? failNextPayment,
     bool? gpsLost,
     bool? emptyEarnings,
     WorkType? workType,
@@ -72,10 +65,8 @@ class DemoSettings {
         outsideServiceArea: outsideServiceArea ?? this.outsideServiceArea,
         emptyActivity: emptyActivity ?? this.emptyActivity,
         slowLoading: slowLoading ?? this.slowLoading,
-        planStatus: planStatus ?? this.planStatus,
         rejectKyc: rejectKyc ?? this.rejectKyc,
         accountOnHold: accountOnHold ?? this.accountOnHold,
-        failNextPayment: failNextPayment ?? this.failNextPayment,
         gpsLost: gpsLost ?? this.gpsLost,
         emptyEarnings: emptyEarnings ?? this.emptyEarnings,
         workType: workType ?? this.workType,

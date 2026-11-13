@@ -33,12 +33,7 @@ import '../onboarding/d05_choose_vehicle_screen.dart';
 import '../onboarding/d06_personal_details_screen.dart';
 import '../onboarding/d07_documents_screen.dart';
 import '../onboarding/d08_upload_document_screen.dart';
-import '../onboarding/d11_choose_plan_screen.dart';
-import '../onboarding/d12_autopay_screen.dart';
-import '../onboarding/d12b_autopay_success_screen.dart';
-import '../plan/d24_plan_screen.dart';
 import '../states/s10_account_on_hold_screen.dart';
-import '../states/s14_payment_failed_dialog.dart';
 import '../states/s15_empty_earnings_view.dart';
 
 /// Whether a frame can be reached in the normal app flow.
@@ -68,7 +63,7 @@ class GalleryEntry {
 }
 
 const _ds = 'Design system';
-const _p5 = 'Part 5 · Sign-up, KYC and plan';
+const _p5 = 'Part 5 · Sign-up and KYC';
 const _p6 = 'Part 6 · Home, rides, deliveries, earnings';
 const _p7 = 'Part 7 · Driver states';
 
@@ -92,9 +87,6 @@ final List<GalleryEntry> galleryEntries = [
       (_) => const D08UploadDocumentScreen(type: KycDocType.drivingLicence, captured: false, showcase: true)),
   _e('D-08b', 'Upload document · captured', _p5,
       (_) => const D08UploadDocumentScreen(type: KycDocType.drivingLicence, captured: true, showcase: true)),
-  _e('D-11', 'Choose plan · start free trial', _p5, (_) => const D11ChoosePlanScreen(showcase: true)),
-  _e('D-12a', 'UPI Autopay setup', _p5, (_) => const D12AutopayScreen(showcase: true)),
-  _e('D-12b', 'Autopay success', _p5, (_) => const D12bAutopaySuccessScreen(showcase: true)),
   // Part 6
   _e('D-13', 'Home · offline', _p6, (_) => const D13HomeScreen(variant: HomeVariant.offline, showcase: true)),
   _e('D-14', 'Home · online, waiting', _p6, (_) => const D13HomeScreen(variant: HomeVariant.online, showcase: true)),
@@ -135,11 +127,6 @@ final List<GalleryEntry> galleryEntries = [
   _e('D-23', 'Earnings', _p6, (_) => const D23EarningsScreen(showcase: true)),
   _e('D-23b', 'Earnings · trip detail sheet', _p6,
       (_) => const ShowcaseFrame.sheet(title: 'D-23b Trip detail', child: D23bTripDetailSheet(showcase: true))),
-  _e('D-24', 'Plan · active', _p6, (_) => const D24PlanScreen(previewStatus: PlanStatus.active, showcase: true)),
-  _e('D-24b', 'Plan · paused', _p6, (_) => const D24PlanScreen(previewStatus: PlanStatus.paused, showcase: true)),
-  _e('D-24c', 'Plan · cancelled', _p6, (_) => const D24PlanScreen(previewStatus: PlanStatus.cancelled, showcase: true)),
-  _e('D-25a', 'Home · grace period', _p6, (_) => const D13HomeScreen(variant: HomeVariant.grace, showcase: true)),
-  _e('D-25b', 'Home · plan expired', _p6, (_) => const D13HomeScreen(variant: HomeVariant.expired, showcase: true)),
   _e('D-26', 'Driver account', _p6, (_) => const D26AccountScreen(showcase: true)),
   _e('D-40', 'Services', _p6, (_) => const ServicesScreen(showcase: true)),
   _e('D-40b', 'Services · pause sheet', _p6,
@@ -157,8 +144,6 @@ final List<GalleryEntry> galleryEntries = [
       (_) => S10AccountOnHoldScreen(showcase: true, pausedUntil: DateTime.now().add(const Duration(hours: 24)))),
   _e('S-11', 'Missed ride request', _p7, (_) => const D13HomeScreen(variant: HomeVariant.missedRequest, showcase: true)),
   _e('S-12', 'No ride requests yet', _p7, (_) => const D13HomeScreen(variant: HomeVariant.quiet, showcase: true)),
-  _e('S-14', 'Autopay payment failed', _p7,
-      (_) => const ShowcaseFrame.dialog(title: 'S-14 Payment failed', child: S14PaymentFailedDialog(showcase: true))),
   _e('S-15', 'Empty earnings', _p7, (_) => const _EmptyEarningsFrame()),
   _e('S-16', 'GPS weak / location off', _p7, (_) => const D13HomeScreen(variant: HomeVariant.gpsLost, showcase: true)),
   _e('S-17', 'Cancellation rate warning', _p7,

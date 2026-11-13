@@ -24,8 +24,6 @@ class MockDatabase {
   EmergencyContact driverEmergencyContact =
       const EmergencyContact(id: 'dec-1', name: 'Lakshmi S', relation: 'Wife', phone: '+91 98940 66123');
   List<KycDocument> kyc = List.of(Seed.kycFresh);
-  SubscriptionPlan plan = Seed.plan();
-  List<PaymentRecord> payments = Seed.payments();
   int todayEarnings = Seed.todayEarnings;
   int todayRides = Seed.todayRides;
   List<EarningsTrip> todayTrips = Seed.todayTrips();

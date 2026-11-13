@@ -124,6 +124,9 @@ Release: `passenger-v0.1.0+1` at `42008b6`
   landmarks shown (the airport, railway and bus stations, hospitals, temples, parks). Was a plain grey map.
 - Maps that frame their places above a panel (the Surge and High demand areas map) frame them against the panel's
   final height, not the height it had a moment before.
+- No driver plans in the app: the Plan tab, Choose a plan, UPI Autopay, "Payment failed" and the plan states on Home
+  (grace, expired, paused) are removed, along with the plan prices on Choose vehicle and the "Plan & Autopay" help
+  topic. Plans were already switched off, so drivers see no change.
 
 ### 0.1.3 (code 5) · 10 Nov 2026
 

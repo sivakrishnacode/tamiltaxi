@@ -23,7 +23,7 @@ const _channels = [
   AndroidNotificationChannel('trip_updates', 'Trip updates',
       description: 'Driver assigned, arrived, trip started and finished', importance: Importance.high),
   AndroidNotificationChannel('chat', 'Messages', description: 'Chat during a trip', importance: Importance.high),
-  AndroidNotificationChannel('account', 'Account', description: 'Documents, approval and plan', importance: Importance.defaultImportance),
+  AndroidNotificationChannel('account', 'Account', description: 'Documents and approval', importance: Importance.defaultImportance),
   AndroidNotificationChannel('announcements', 'Announcements', description: 'News and offers from Tamil Taxi', importance: Importance.defaultImportance),
   AndroidNotificationChannel('safety', 'Safety',
       description: 'SOS alerts and "Is everything OK?" checks during a ride', importance: Importance.max, playSound: true, enableVibration: true),

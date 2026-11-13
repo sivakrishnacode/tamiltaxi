@@ -157,8 +157,8 @@ void main() {
     });
 
     test('userMessage', () {
-      expect(userMessage(const ApiException(403, 'Plan expired. Renew to go online again')),
-          'Plan expired. Renew to go online again');
+      expect(userMessage(const ApiException(403, "Your profile photo is being checked. You can go online once it's approved")),
+          "Your profile photo is being checked. You can go online once it's approved");
       expect(userMessage(const OfflineException()), contains('offline'));
       expect(userMessage(Exception('boom')), 'Something went wrong. Please try again.');
     });

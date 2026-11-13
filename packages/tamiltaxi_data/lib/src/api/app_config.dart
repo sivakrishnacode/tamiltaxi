@@ -7,13 +7,9 @@ import '../providers.dart';
 @immutable
 class AppConfig {
   const AppConfig({
-    required this.driverPlansEnabled,
     required this.supportPhone,
     this.scheduledDispatchLeadMin = defaultDispatchLeadMin,
   });
-
-  /// Off = the app is free: drivers see no plans and can always go online.
-  final bool driverPlansEnabled;
 
   /// The support line (calls and WhatsApp). Empty when none is set up: the apps then offer no call.
   final String supportPhone;
@@ -28,15 +24,14 @@ class AppConfig {
   bool get hasSupportPhone => supportPhone.replaceAll(RegExp(r'[^0-9]'), '').length >= 8;
 
   /// Used before the API answers and while it can't be reached: no support number (none is made up).
-  static const fallback = AppConfig(driverPlansEnabled: false, supportPhone: '');
+  static const fallback = AppConfig(supportPhone: '');
 
   /// Mock mode (seed data, Design gallery): a sample support number.
-  static const demo = AppConfig(driverPlansEnabled: false, supportPhone: '+91 422 000 0000');
+  static const demo = AppConfig(supportPhone: '+91 422 000 0000');
 
   factory AppConfig.fromJson(Map<String, dynamic> j) {
     final lead = j['scheduledDispatchLeadMin'];
     return AppConfig(
-      driverPlansEnabled: j['driverPlansEnabled'] == true,
       supportPhone: j['supportPhone'] is String ? (j['supportPhone'] as String).trim() : fallback.supportPhone,
       scheduledDispatchLeadMin: lead is num && lead >= 0 ? lead.round() : defaultDispatchLeadMin,
     );
@@ -67,6 +62,3 @@ final appConfigProvider = FutureProvider<AppConfig>((ref) async {
 final dispatchLeadMinProvider = Provider<int>(
   (ref) => ref.watch(appConfigProvider).value?.scheduledDispatchLeadMin ?? AppConfig.defaultDispatchLeadMin,
 );
-
-/// Paid driver plans on? False until the config loads, so plan screens never flash for a free app.
-final driverPlansEnabledProvider = Provider<bool>((ref) => ref.watch(appConfigProvider).value?.driverPlansEnabled ?? false);

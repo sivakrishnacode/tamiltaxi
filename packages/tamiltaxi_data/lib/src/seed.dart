@@ -186,7 +186,6 @@ abstract final class Seed {
     etaMin: 2,
     seats: 1,
     badge: 'Lowest',
-    subscriptionPrice: 2000,
   );
   static const scooty = VehicleType(
     kind: VehicleKind.scooty,
@@ -194,7 +193,6 @@ abstract final class Seed {
     fareRule: FareRule(base: 14, perKm: 5.5, perMin: 0.2, minFare: 28, waitPerMin: 1),
     etaMin: 3,
     seats: 1,
-    subscriptionPrice: 2000,
   );
   /// The Tamil Nadu government auto fare (G.O. Ms. No. 366, 27 Oct 2026): ₹50 for the first 1.8 km, then ₹25 a km,
   /// no time charge. base 5 + 25 × km is exactly ₹50 at 1.8 km (same as the API's `fare-rules.ts`).
@@ -204,7 +202,6 @@ abstract final class Seed {
     fareRule: FareRule(base: 5, perKm: 25, perMin: 0, minFare: 50, waitPerMin: 1),
     etaMin: 4,
     seats: 3,
-    subscriptionPrice: 2000,
   );
 
   /// Auto drivers serve it at the higher fare and it is offered first (API `vehicle-match.ts`, `batch-assign.ts`). No
@@ -215,7 +212,6 @@ abstract final class Seed {
     fareRule: FareRule(base: 6, perKm: 30, perMin: 0, minFare: 60, waitPerMin: 1),
     etaMin: 3,
     seats: 3,
-    subscriptionPrice: 2000,
   );
 
   /// "Mini": the hatchback (the API's `CAB`).
@@ -225,7 +221,6 @@ abstract final class Seed {
     fareRule: FareRule(base: 48, perKm: 15, perMin: 1.5, minFare: 90, waitPerMin: 2),
     etaMin: 6,
     seats: 4,
-    subscriptionPrice: 2000,
   );
   static const sedan = VehicleType(
     kind: VehicleKind.sedan,
@@ -234,7 +229,6 @@ abstract final class Seed {
     etaMin: 7,
     seats: 4,
     badge: 'Comfort',
-    subscriptionPrice: 2000,
   );
   static const suv = VehicleType(
     kind: VehicleKind.suv,
@@ -242,7 +236,6 @@ abstract final class Seed {
     fareRule: FareRule(base: 80, perKm: 24, perMin: 2.2, minFare: 150, waitPerMin: 3),
     etaMin: 9,
     seats: 6,
-    subscriptionPrice: 2000,
   );
   static const goodsBike = VehicleType(
     kind: VehicleKind.goodsBike,
@@ -250,7 +243,6 @@ abstract final class Seed {
     fareRule: FareRule(base: 10, perKm: 5, perMin: 0.05, minFare: 30, waitPerMin: 1),
     etaMin: 3,
     capacityKg: 10,
-    subscriptionPrice: 2000,
   );
   /// Parcel on Scooty (like Porter's "Scooter"): a passenger scooter takes it, up to 20 kg on the footboard and seat.
   static const scootyParcel = VehicleType(
@@ -277,7 +269,6 @@ abstract final class Seed {
     capacityKg: 500,
     badge: 'Best value',
     modelHint: 'Goods auto',
-    subscriptionPrice: 3000,
   );
   static const miniTruck = VehicleType(
     kind: VehicleKind.miniTruck,
@@ -286,7 +277,6 @@ abstract final class Seed {
     etaMin: 9,
     capacityKg: 750,
     modelHint: 'Tata Ace',
-    subscriptionPrice: 4000,
   );
   static const pickupTruck = VehicleType(
     kind: VehicleKind.pickup,
@@ -547,7 +537,6 @@ abstract final class Seed {
 
   static const List<String> driverHelpTopics = [
     'Payment issue',
-    'Plan & Autopay',
     'Documents / KYC',
     'Rider behaviour',
     'App problem',
@@ -567,24 +556,6 @@ abstract final class Seed {
 
   // ----------------------------------------------------------- driver app
   static const referralCode = 'KARTHIK7';
-  static const List<String> upiApps = ['GPay', 'PhonePe', 'Paytm', 'BHIM'];
-
-  static final DateTime nextDebit = DateTime(2026, 10, 24);
-
-  static SubscriptionPlan plan({PlanStatus status = PlanStatus.trial, VehicleKind vehicle = VehicleKind.bike}) =>
-      SubscriptionPlan(
-        vehicle: vehicle,
-        monthlyPrice: vehicle == VehicleKind.bike ? 2000 : Seed.vehicle(vehicle).subscriptionPrice,
-        status: status,
-        startedAt: TtClock.today,
-        nextDebit: nextDebit,
-      );
-
-  static List<PaymentRecord> payments() => [
-        PaymentRecord(label: 'Sep 2026', amount: 0, status: PaymentRecordStatus.freeTrial, date: DateTime(2026, 9, 24)),
-        PaymentRecord(label: 'Aug 2026', amount: 2000, status: PaymentRecordStatus.paid, date: DateTime(2026, 8, 24)),
-      ];
-
   /// A new driver's uploads: RC and insurance in review; the licence and Aadhaar rows start empty.
   static const List<KycDocument> kycFresh = [
     KycDocument(type: KycDocType.vehicleRc, status: KycStatus.underReview),
@@ -602,7 +573,6 @@ abstract final class Seed {
   static const List<int> weekEarnings = [1120, 1340, 980, 1560, 1420, 1650, 870];
   static const int weekRides = 86;
   static const int weekOnlineHours = 42;
-  static const int lifetimeCommissionSaved = 18400;
 
   /// Today's figures before the demo adds any rides (D-14: "You kept ₹1,420 today · 14 rides").
   static const int todayEarnings = 1420;

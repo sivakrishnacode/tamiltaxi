@@ -200,55 +200,6 @@ class TodayCard extends StatelessWidget {
   }
 }
 
-/// D-25a amber banner: "Payment failed. 2 days left to renew." + navy "Pay ₹2,000 now".
-class GraceBanner extends StatelessWidget {
-  const GraceBanner({super.key, required this.daysLeft, required this.amount, required this.onPay});
-
-  final int daysLeft;
-  final int? amount;
-  final VoidCallback onPay;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.type;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(TtSpacing.l, TtSpacing.l, TtSpacing.l, TtSpacing.l),
-      decoration: BoxDecoration(
-        color: TtColors.warningTint,
-        borderRadius: TtRadii.cardRadius,
-        border: Border.all(color: TtColors.warning),
-        boxShadow: TtShadows.soft,
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Icon(Symbols.warning_rounded, fill: 1, color: TtColors.warningText, size: 26),
-          const SizedBox(width: TtSpacing.m),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Payment failed. $daysLeft ${daysLeft == 1 ? 'day' : 'days'} left to renew.',
-                    style: t.bodySemibold),
-                const SizedBox(height: 2),
-                Text('You can still go online.', style: t.body.copyWith(color: TtColors.navy700)),
-                const SizedBox(height: TtSpacing.m),
-                TtButton(
-                  label: 'Pay ${amount == null ? '₹—' : formatInr(amount!)} now',
-                  variant: TtButtonVariant.dark,
-                  expand: false,
-                  height: 44,
-                  onPressed: onPay,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// D-14b coral strip: "Ride in progress · Priya → Brookefields Mall · 9 min" + Return.
 class TripInProgressBanner extends StatelessWidget {
   const TripInProgressBanner({
@@ -308,41 +259,6 @@ class TripInProgressBanner extends StatelessWidget {
                 ),
               ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Small tinted strip under GO ONLINE ("Bike plan active till 24 Oct 2026").
-class PlanStrip extends StatelessWidget {
-  const PlanStrip({super.key, required this.text, required this.onTap, this.warning = false});
-
-  final String text;
-  final VoidCallback onTap;
-  final bool warning;
-
-  @override
-  Widget build(BuildContext context) {
-    final fg = warning ? TtColors.warningText : TtColors.navy900;
-    return Material(
-      color: warning ? TtColors.warningTint : TtColors.inputBg,
-      borderRadius: TtRadii.cardRadius,
-      child: InkWell(
-        borderRadius: TtRadii.cardRadius,
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: TtSpacing.l, vertical: TtSpacing.m),
-            child: Row(children: [
-              Icon(warning ? Symbols.schedule_rounded : Symbols.verified_rounded,
-                  size: 22, fill: warning ? 0 : 1, color: warning ? TtColors.warningText : TtColors.success),
-              const SizedBox(width: TtSpacing.m),
-              Expanded(child: Text(text, style: context.type.body.copyWith(color: fg), maxLines: 2)),
-              if (!warning) const Icon(Symbols.chevron_right_rounded, color: TtColors.navy500),
-            ]),
           ),
         ),
       ),

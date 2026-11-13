@@ -94,14 +94,11 @@ D-02,Welcome,driver,driver/D-02.png,In the app
 D-03a,Phone number,driver,driver/D-03a.png,In the app
 D-03b,OTP verification,driver,driver/D-03b.png,In the app
 D-04,Choose work type,driver,driver/D-04.png,In the app
-D-05,Choose vehicle,driver,driver/D-05.png,As in the flow (plans off: no price)
+D-05,Choose vehicle,driver,driver/D-05.png,In the app
 D-06,Personal details,driver,driver/D-06.png,In the app
 D-07,Registration · vehicle card + checklist,driver,driver/D-07.png,In the app
 D-08a,Upload document · before capture,driver,driver/D-08a.png,In the app
 D-08b,Upload document · captured,driver,driver/D-08b.png,In the app
-D-11,Choose plan · start free trial,driver,driver/D-11.png,Off while the app is free (paid plans switched off)
-D-12a,UPI Autopay setup,driver,driver/D-12a.png,Off while the app is free (paid plans switched off)
-D-12b,Autopay success,driver,driver/D-12b.png,Off while the app is free (paid plans switched off)
 D-13,Home · offline,driver,driver/D-13.png,In the app
 D-14,"Home · online, waiting",driver,driver/D-14.png,In the app
 D-14b,Home · trip in progress banner,driver,driver/D-14b.png,In the app
@@ -125,11 +122,6 @@ D-22b,Collect from receiver,driver,driver/D-22b.png,In the app
 D-22c,Collect · Packers & Movers,driver,driver/D-22c.png,Added after the design
 D-23,Earnings,driver,driver/D-23.png,In the app
 D-23b,Earnings · trip detail sheet,driver,driver/D-23b.png,In the app
-D-24,Plan · active,driver,driver/D-24.png,Off while the app is free (paid plans switched off)
-D-24b,Plan · paused,driver,driver/D-24b.png,Off while the app is free (paid plans switched off)
-D-24c,Plan · cancelled,driver,driver/D-24c.png,Off while the app is free (paid plans switched off)
-D-25a,Home · grace period,driver,driver/D-25a.png,Off while the app is free (paid plans switched off)
-D-25b,Home · plan expired,driver,driver/D-25b.png,Off while the app is free (paid plans switched off)
 D-26,Driver account,driver,driver/D-26.png,In the app
 D-40,Services,driver,driver/D-40.png,Added after the design
 D-40b,Services · pause sheet,driver,driver/D-40b.png,Added after the design
@@ -138,7 +130,6 @@ S-10,Account on hold,driver,states/S-10.png,In the app
 S-10b,Paused for cancellations,driver,states/S-10b.png,Added after the design
 S-11,Missed ride request,driver,states/S-11.png,In the app
 S-12,No ride requests yet,driver,states/S-12.png,In the app
-S-14,Autopay payment failed,driver,states/S-14.png,Off while the app is free (paid plans switched off)
 S-15,Empty earnings,driver,states/S-15.png,In the app
 S-16,GPS weak / location off,driver,states/S-16.png,In the app
 S-17,Cancellation rate warning,driver,states/S-17.png,Added after the design

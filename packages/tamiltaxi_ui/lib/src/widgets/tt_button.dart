@@ -19,7 +19,7 @@ enum TtButtonVariant {
   /// Error-red fill ("Cancel ride").
   danger,
 
-  /// Error-red text, no background ("Cancel plan").
+  /// Error-red text, no background ("Cancel request").
   dangerText,
 }
 

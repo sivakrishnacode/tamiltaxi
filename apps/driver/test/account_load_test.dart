@@ -42,7 +42,6 @@ class _Api {
         if (path == '/v1/me') return contactsUp ? _json({'emergencyContacts': []}) : _json({'message': 'Server is busy'}, 503);
         if (path == '/v1/drivers/me/documents') return _json([]);
         if (path == '/v1/kyc/me') return _json({'isEnabled': false, 'status': 'NOT_STARTED'});
-        if (path == '/v1/subscriptions/me') return _json({'message': 'Server is busy'}, 503);
         return _json({'message': 'Not here'}, 404);
       });
 }
@@ -101,16 +100,6 @@ void main() {
     await _advance(tester);
     expect(find.text('TN 37 AB 4521'), findsOneWidget);
     expect(find.text('Splendor'), findsOneWidget);
-    await closeApp(tester, container);
-  });
-
-  testWidgets('D-24: a plan that fails to load shows Retry instead of a skeleton forever', (tester) async {
-    final api = _Api()..profileUp = true;
-    final rig = await LiveRig.create(prefs: _signedIn, client: api.client);
-    final container = await pumpRoute(tester, Routes.plan, overrides: rig.overrides);
-    await _advance(tester);
-    expect(find.text("Couldn't load your plan"), findsOneWidget);
-    expect(find.text('Retry'), findsOneWidget);
     await closeApp(tester, container);
   });
 }

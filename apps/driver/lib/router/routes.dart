@@ -15,13 +15,6 @@ abstract final class Routes {
   static const documents = '/signup/documents';
   static String uploadDocument(String type) => '/signup/documents/upload/$type';
   static const profilePhoto = '/signup/photo';
-  static const choosePlan = '/signup/plan';
-
-  /// D-12 frame 1. [purpose] is `setup` (D-11), `change` (D-24) or `pay` (D-25 / S-14).
-  static String autopay({String purpose = 'setup'}) =>
-      '/autopay?purpose=$purpose';
-  static String autopaySuccess({String purpose = 'setup'}) =>
-      '/autopay/success?purpose=$purpose';
   static const accountOnHold = '/account-on-hold';
 
   /// Paused for too many cancellations until [until] (S-10b).
@@ -33,7 +26,6 @@ abstract final class Routes {
   // Tabs
   static const home = '/home';
   static const earnings = '/earnings';
-  static const plan = '/plan';
   static const account = '/account';
 
   /// D-42: the meter for a passenger picked up off the app (a tab).

@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:tamiltaxi_data/tamiltaxi_data.dart' show driverPlansEnabledProvider;
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
 
 import '../../common/showcase.dart';
@@ -20,7 +18,7 @@ String pausedUntilLabel(DateTime until, DateTime now) {
 
 /// S-10 Account on hold (temporary): reason and "Contact support". S-10b with [pausedUntil]: paused for too many
 /// cancellations (403 `DRIVER_TEMP_BLOCKED` when going online), with the time it ends.
-class S10AccountOnHoldScreen extends ConsumerWidget {
+class S10AccountOnHoldScreen extends StatelessWidget {
   const S10AccountOnHoldScreen({super.key, this.showcase = false, this.pausedUntil});
 
   /// Opened on its own from the Design gallery: render seed state, start no timers.
@@ -30,10 +28,9 @@ class S10AccountOnHoldScreen extends ConsumerWidget {
   final DateTime? pausedUntil;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final t = context.type;
     final until = pausedUntil;
-    final plans = ref.watch(driverPlansEnabledProvider);
     final isPaused = until != null;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -124,7 +121,7 @@ class S10AccountOnHoldScreen extends ConsumerWidget {
                                         '${pausedUntilLabel(until, DateTime.now())}. Only accept rides you can reach; '
                                         "a passenger who doesn't come after the wait doesn't count against you."
                                     : "You can't go online until it's sorted out. Contact support to find out why and what to "
-                                        "do.${plans ? ' Your plan days are paused, not lost.' : ''}",
+                                        'do.',
                                 style: t.bodySmall.copyWith(color: TtColors.navy700)),
                           ],
                         ),

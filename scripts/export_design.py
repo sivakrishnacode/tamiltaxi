@@ -15,8 +15,6 @@ OUT = os.path.join(ROOT, 'docs', 'design')
 RENDER = os.path.join(ROOT, 'build', 'design_export')
 APPS = ['passenger', 'driver']
 
-# Screens behind the paid-plan switch (driverPlansEnabled), off while the app is free.
-PLAN_FRAMES = {'D-11', 'D-12a', 'D-12b', 'D-24', 'D-24b', 'D-24c', 'D-25a', 'D-25b', 'S-14'}
 # Frames in the original design export (docs/design before 1 Oct 2026).
 ORIGINAL = set('''P-01 P-02a P-02b P-02c P-03 P-04 P-05 P-06 P-07 P-07b P-08 P-09 P-10 P-11 P-12 P-13 P-14 P-15 P-16 P-17
 P-18 P-19 P-20 P-21 P-22 P-23 P-23b P-24 P-24b P-25 P-25b PP-01 PP-02 PP-03 PP-04 PP-05 PP-06 PP-07 PP-08 PP-09 PP-10
@@ -49,12 +47,8 @@ def folder(frame_id):
 
 
 def status(frame_id, app):
-    if frame_id in PLAN_FRAMES:
-        return 'Off while the app is free (paid plans switched off)'
     if frame_id not in ORIGINAL:
         return 'Added after the design'
-    if app == 'driver' and frame_id == 'D-05':
-        return 'As in the flow (plans off: no price)'
     return 'In the app'
 
 
@@ -115,8 +109,6 @@ Notes:
   outlines.
 - Tamil text and a few symbols (e.g. "→" in Poppins headings) show as boxes in these renders only: the test
   engine has no system fallback font. Phones render them.
-- Paid-plan screens are still in the code but switched off (`driverPlansEnabled`), so riders and drivers don't
-  see them while the app is free.
 - Icons: Material Symbols Rounded (`material_symbols_icons`).
 
 ## Design system

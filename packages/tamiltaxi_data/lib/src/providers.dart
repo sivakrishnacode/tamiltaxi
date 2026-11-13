@@ -41,15 +41,6 @@ final driverRepositoryProvider = Provider<DriverRepository>(
   (ref) => MockDriverRepository(ref.watch(mockDatabaseProvider), () => ref.read(demoSettingsProvider)),
 );
 
-final subscriptionRepositoryProvider = Provider<SubscriptionRepository>(
-  (ref) => MockSubscriptionRepository(
-    ref.watch(mockDatabaseProvider),
-    () => ref.read(demoSettingsProvider),
-    onPaymentAttempt: () =>
-        ref.read(demoSettingsProvider.notifier).update((s) => s.copyWith(failNextPayment: false)),
-  ),
-);
-
 final supportRepositoryProvider = Provider<SupportRepository>(
   (ref) => MockSupportRepository(ref.watch(mockDatabaseProvider), () => ref.read(demoSettingsProvider)),
 );
@@ -121,6 +112,5 @@ List<Override> liveApiOverrides(ApiClient api, {TtPush? push}) => [
       rideRepositoryProvider.overrideWith((ref) => ApiRideRepository(api)),
       parcelRepositoryProvider.overrideWith((ref) => ApiParcelRepository(api)),
       driverRepositoryProvider.overrideWith((ref) => ApiDriverRepository(api)),
-      subscriptionRepositoryProvider.overrideWith((ref) => ApiSubscriptionRepository(api)),
       supportRepositoryProvider.overrideWith((ref) => ApiSupportRepository(api)),
     ];

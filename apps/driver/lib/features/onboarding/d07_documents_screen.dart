@@ -19,7 +19,7 @@ import 'widgets/signup_widgets.dart';
 /// 2. the identity check by hand (the driving licence and Aadhaar, each checked by an admin) and the profile photo,
 /// 3. one row per document to upload (RC, insurance) with its status.
 /// Once everything is in, the page shows "Under review" and checks the application (live: every 30 s; mock: after
-/// [SimTimings.applicationReview]); approved → Home (or D-11 when paid plans are on). A rejected document or a
+/// [SimTimings.applicationReview]); approved → Home. A rejected document or a
 /// rejected photo shows on its row ("1 error") with Re-upload / Retake. The app opens here
 /// for a new driver until their vehicle and details are saved; after that Home (with its verify banner) opens this.
 ///
@@ -62,12 +62,6 @@ class _D07DocumentsScreenState extends ConsumerState<D07DocumentsScreen> {
     super.dispose();
   }
 
-  /// Plans on → D-11 choose a plan; the free app → straight to Home.
-  Future<String> _approvedRoute() async =>
-      (await ref.read(appConfigProvider.future)).driverPlansEnabled
-      ? Routes.choosePlan
-      : Routes.home;
-
   /// Asks whether the application is approved. [silent]: the background check (no spinner, no "still under
   /// review" snack).
   Future<void> _check({bool silent = false}) async {
@@ -94,14 +88,13 @@ class _D07DocumentsScreenState extends ConsumerState<D07DocumentsScreen> {
     setState(() => _checking = false);
     if (ok == true) {
       _poll?.cancel();
-      final route = await _approvedRoute();
-      if (!mounted || ModalRoute.of(context)?.isCurrent == false) return;
+      if (ModalRoute.of(context)?.isCurrent == false) return;
       showTtSnack(
         context,
         "You're approved! Welcome to Tamil Taxi",
         success: true,
       );
-      context.go(route);
+      context.go(Routes.home);
       return;
     }
     if (!silent && ok == null) {

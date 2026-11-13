@@ -370,43 +370,6 @@ KycDocument kycFromJson(Json j) => KycDocument(
       rejectReason: j['rejectReason'] as String?,
     );
 
-/// Grace period after a plan ends (matches the API's GRACE_DAYS).
-const int kGraceDays = 3;
-
-SubscriptionPlan planFromJson(Json j) {
-  final plan = (j['plan'] as Map?)?.cast<String, dynamic>() ?? const {};
-  final endsAt = _date(j['endsAt']);
-  final status = enumFromApi(PlanStatus.values, j['status'], PlanStatus.expired);
-  final daysOver = DateTime.now().difference(endsAt).inDays;
-  return SubscriptionPlan(
-    vehicle: vehicleKindFromApi(plan['vehicleKind']),
-    monthlyPrice: plan['price'] is num ? _i(plan['price']) : null,
-    status: status,
-    startedAt: _date(j['startsAt']),
-    nextDebit: endsAt,
-    upiApp: _s(j['upiApp'], 'GPay'),
-    graceDaysLeft: (kGraceDays - daysOver).clamp(0, kGraceDays),
-  );
-}
-
-PaymentRecord paymentFromJson(Json j) {
-  final sub = (j['subscription'] as Map?)?.cast<String, dynamic>() ?? const {};
-  final plan = (sub['plan'] as Map?)?.cast<String, dynamic>() ?? const {};
-  final period = _s(plan['period'], 'MONTHLY');
-  final label = period.isEmpty
-      ? 'Plan payment'
-      : '${period[0]}${period.substring(1).toLowerCase()} plan';
-  return PaymentRecord(
-    label: label,
-    amount: _i(j['amount']),
-    status: switch (j['status']) {
-      'PAID' => PaymentRecordStatus.paid,
-      _ => PaymentRecordStatus.failed,
-    },
-    date: _date(j['createdAt']),
-  );
-}
-
 SupportTicket ticketFromJson(Json j) => SupportTicket(
   id: _s(j['id']),
   topic: _s(j['topic']),

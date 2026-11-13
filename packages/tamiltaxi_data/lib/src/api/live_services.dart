@@ -247,7 +247,7 @@ class LiveJobs {
   final ApiClient api;
   final RealtimeClient realtime;
 
-  /// Throws [ApiException] (403) when not approved or the plan has lapsed; the message says why.
+  /// Throws [ApiException] (403) when not approved or paused; the message says why.
   Future<void> goOnline(LatLng at) async {
     realtime.connect();
     await api.post('/drivers/me/online', {'lat': at.latitude, 'lng': at.longitude});

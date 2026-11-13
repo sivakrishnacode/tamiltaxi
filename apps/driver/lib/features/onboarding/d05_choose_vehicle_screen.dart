@@ -10,8 +10,7 @@ import '../../state/driver_account.dart';
 import 'widgets/signup_widgets.dart';
 
 /// D-05 Choose vehicle: the vehicle types for the chosen work type with what each carries (passengers, or the load
-/// in kg / tonnes). Paid plans on: also the monthly plan price and a "1st month free" tag; pickup / truck show "₹—"
-/// and "Contact us". Live API: prices from the API's monthly plans.
+/// in kg / tonnes), and "+ Parcels" on the vehicles that take parcels too.
 class D05ChooseVehicleScreen extends ConsumerStatefulWidget {
   const D05ChooseVehicleScreen({super.key, this.showcase = false});
 
@@ -37,20 +36,7 @@ class _D05ChooseVehicleScreenState extends ConsumerState<D05ChooseVehicleScreen>
           VehicleKind.truck,
         ];
 
-  int? _price(VehicleKind k) => widget.showcase
-      ? Seed.vehicle(k).subscriptionPrice
-      : (ref.read(monthlyPlanPricesProvider).value ?? const {})[k] ?? Seed.vehicle(k).subscriptionPrice;
-
-  /// Paid plans on: show monthly prices. Off (the free app): every vehicle is free.
-  bool get _plansOn => widget.showcase || ref.read(driverPlansEnabledProvider);
-
-  void _tap(VehicleKind k) {
-    if (_plansOn && _price(k) == null) {
-      showTtSnack(context, "We'll call you about pricing");
-      return;
-    }
-    setState(() => _selected = k);
-  }
+  void _tap(VehicleKind k) => setState(() => _selected = k);
 
   void _continue() {
     if (widget.showcase) return showTtSnack(context, kPreviewNote);
@@ -61,8 +47,6 @@ class _D05ChooseVehicleScreenState extends ConsumerState<D05ChooseVehicleScreen>
   @override
   Widget build(BuildContext context) {
     final t = context.type;
-    if (!widget.showcase) ref.watch(monthlyPlanPricesProvider);
-    final plansOn = widget.showcase || ref.watch(driverPlansEnabledProvider);
     final options = _options;
     final rides = _draft.workType == WorkType.rides;
     final rows = <List<VehicleKind>>[
@@ -83,9 +67,7 @@ class _D05ChooseVehicleScreenState extends ConsumerState<D05ChooseVehicleScreen>
                   Text(rides ? 'Which vehicle do you drive?' : 'Which goods vehicle do you drive?', style: t.h1),
                   const SizedBox(height: TtSpacing.xs),
                   Text(
-                      plansOn
-                          ? '${rides ? 'Rides' : 'Deliveries'} · one flat plan per month, no commission.'
-                          : rides
+                      rides
                           ? 'Pick the vehicle you drive. Bikes, scooties and autos can take parcels too.'
                           : 'Pick the vehicle you drive, by how much load it can carry.',
                       style: t.body.copyWith(color: TtColors.navy700)),
@@ -100,8 +82,6 @@ class _D05ChooseVehicleScreenState extends ConsumerState<D05ChooseVehicleScreen>
                             Expanded(
                               child: _VehicleCard(
                                 kind: row[i],
-                                price: _price(row[i]),
-                                free: !plansOn,
                                 selected: _selected == row[i],
                                 onTap: () => _tap(row[i]),
                               ),
@@ -126,31 +106,24 @@ class _D05ChooseVehicleScreenState extends ConsumerState<D05ChooseVehicleScreen>
 class _VehicleCard extends StatelessWidget {
   const _VehicleCard({
     required this.kind,
-    required this.price,
-    required this.free,
     required this.selected,
     required this.onTap,
   });
 
   final VehicleKind kind;
-  final int? price;
-
-  /// The free app: "Free" instead of a monthly price.
-  final bool free;
   final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final t = context.type;
-    final price = this.price;
     final name = kind.label;
     // "Tata Ace", "Bolero"…
     final hint = Seed.vehicle(kind).modelHint;
     return Semantics(
       selected: selected,
       button: true,
-      label: '$name, ${capacityText(kind)}${free ? '' : price == null ? ', price on request' : ', ${formatInr(price)} per month'}',
+      label: '$name, ${capacityText(kind)}',
       excludeSemantics: true,
       child: Material(
         color: selected ? TtColors.coral50 : TtColors.surface,
@@ -194,34 +167,9 @@ class _VehicleCard extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(hint, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.caption.copyWith(color: TtColors.navy500)),
                 ],
-                if (free && DriverService.availableFor(kind).contains(DriverService.parcels)) ...[
+                if (DriverService.availableFor(kind).contains(DriverService.parcels)) ...[
                   const SizedBox(height: TtSpacing.s),
                   const _Tag(label: '+ Parcels', bg: TtColors.successTint, fg: TtColors.successText),
-                ],
-                if (!free) ...[
-                const SizedBox(height: TtSpacing.s),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: [
-                      Text(price == null ? '₹—' : formatInr(price), style: t.otp),
-                      const SizedBox(width: 4),
-                      Text('/ month', style: t.bodySmall.copyWith(color: TtColors.navy500)),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: TtSpacing.s),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    const _Tag(label: '1st month free', bg: TtColors.successTint, fg: TtColors.successText),
-                    if (price == null) const _Tag(label: 'Contact us', bg: TtColors.coral50, fg: TtColors.coral600),
-                  ],
-                ),
                 ],
               ],
             ),

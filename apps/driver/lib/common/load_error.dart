@@ -12,7 +12,7 @@ class LoadError extends StatelessWidget {
   final Object error;
   final VoidCallback onRetry;
 
-  /// "your profile", "your plan"… for the title when it isn't an offline error.
+  /// "your vehicle", "your UPI ID"… for the title when it isn't an offline error.
   final String what;
 
   @override

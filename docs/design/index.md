@@ -14,8 +14,6 @@ Notes:
   outlines.
 - Tamil text and a few symbols (e.g. "→" in Poppins headings) show as boxes in these renders only: the test
   engine has no system fallback font. Phones render them.
-- Paid-plan screens are still in the code but switched off (`driverPlansEnabled`), so riders and drivers don't
-  see them while the app is free.
 - Icons: Material Symbols Rounded (`material_symbols_icons`).
 
 ## Design system
@@ -137,14 +135,11 @@ Notes:
 | D-03a | Phone number | In the app | [driver/D-03a.png](driver/D-03a.png) |
 | D-03b | OTP verification | In the app | [driver/D-03b.png](driver/D-03b.png) |
 | D-04 | Choose work type | In the app | [driver/D-04.png](driver/D-04.png) |
-| D-05 | Choose vehicle | As in the flow (plans off: no price) | [driver/D-05.png](driver/D-05.png) |
+| D-05 | Choose vehicle | In the app | [driver/D-05.png](driver/D-05.png) |
 | D-06 | Personal details | In the app | [driver/D-06.png](driver/D-06.png) |
 | D-07 | Registration · vehicle card + checklist | In the app | [driver/D-07.png](driver/D-07.png) |
 | D-08a | Upload document · before capture | In the app | [driver/D-08a.png](driver/D-08a.png) |
 | D-08b | Upload document · captured | In the app | [driver/D-08b.png](driver/D-08b.png) |
-| D-11 | Choose plan · start free trial | Off while the app is free (paid plans switched off) | [driver/D-11.png](driver/D-11.png) |
-| D-12a | UPI Autopay setup | Off while the app is free (paid plans switched off) | [driver/D-12a.png](driver/D-12a.png) |
-| D-12b | Autopay success | Off while the app is free (paid plans switched off) | [driver/D-12b.png](driver/D-12b.png) |
 | D-13 | Home · offline | In the app | [driver/D-13.png](driver/D-13.png) |
 | D-14 | Home · online, waiting | In the app | [driver/D-14.png](driver/D-14.png) |
 | D-14b | Home · trip in progress banner | In the app | [driver/D-14b.png](driver/D-14b.png) |
@@ -168,11 +163,6 @@ Notes:
 | D-22c | Collect · Packers & Movers | Added after the design | [driver/D-22c.png](driver/D-22c.png) |
 | D-23 | Earnings | In the app | [driver/D-23.png](driver/D-23.png) |
 | D-23b | Earnings · trip detail sheet | In the app | [driver/D-23b.png](driver/D-23b.png) |
-| D-24 | Plan · active | Off while the app is free (paid plans switched off) | [driver/D-24.png](driver/D-24.png) |
-| D-24b | Plan · paused | Off while the app is free (paid plans switched off) | [driver/D-24b.png](driver/D-24b.png) |
-| D-24c | Plan · cancelled | Off while the app is free (paid plans switched off) | [driver/D-24c.png](driver/D-24c.png) |
-| D-25a | Home · grace period | Off while the app is free (paid plans switched off) | [driver/D-25a.png](driver/D-25a.png) |
-| D-25b | Home · plan expired | Off while the app is free (paid plans switched off) | [driver/D-25b.png](driver/D-25b.png) |
 | D-26 | Driver account | In the app | [driver/D-26.png](driver/D-26.png) |
 | D-40 | Services | Added after the design | [driver/D-40.png](driver/D-40.png) |
 | D-40b | Services · pause sheet | Added after the design | [driver/D-40b.png](driver/D-40b.png) |
@@ -197,7 +187,6 @@ Notes:
 | S-10b | Paused for cancellations | Added after the design | [states/S-10b.png](states/S-10b.png) |
 | S-11 | Missed ride request | In the app | [states/S-11.png](states/S-11.png) |
 | S-12 | No ride requests yet | In the app | [states/S-12.png](states/S-12.png) |
-| S-14 | Autopay payment failed | Off while the app is free (paid plans switched off) | [states/S-14.png](states/S-14.png) |
 | S-15 | Empty earnings | In the app | [states/S-15.png](states/S-15.png) |
 | S-16 | GPS weak / location off | In the app | [states/S-16.png](states/S-16.png) |
 | S-17 | Cancellation rate warning | Added after the design | [states/S-17.png](states/S-17.png) |

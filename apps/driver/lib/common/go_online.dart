@@ -24,12 +24,11 @@ String? goOnlineRefusalRoute(ApiException e) {
   return null;
 }
 
-/// Goes online from any screen with a Go online button (Home, D-12b) and explains a refusal the same way everywhere:
-/// the screens of [goOnlineRefusalRoute], a snack with a Settings action when Location is off or not allowed
-/// ([LocationProblem]), else a snack with the message. [toHome]: the screen closes to Home first (the plan screen),
-/// success or not. True when online.
-Future<bool> goOnlineOrExplain(BuildContext context, WidgetRef ref, {bool toHome = false}) async {
-  // Read up front: the calling screen may close (toHome) before the answer comes.
+/// Goes online from Home's Go online button and explains a refusal: the screens of [goOnlineRefusalRoute], a snack
+/// with a Settings action when Location is off or not allowed ([LocationProblem]), else a snack with the message.
+/// True when online.
+Future<bool> goOnlineOrExplain(BuildContext context, WidgetRef ref) async {
+  // Read up front: the calling screen may close before the answer comes.
   final router = GoRouter.of(context);
   final container = ProviderScope.containerOf(context, listen: false);
   final session = container.read(driverSessionProvider.notifier);
@@ -43,14 +42,9 @@ Future<bool> goOnlineOrExplain(BuildContext context, WidgetRef ref, {bool toHome
     });
   }
 
-  void home() {
-    if (toHome) router.go(Routes.home);
-  }
-
   try {
     await session.goOnline();
   } on LocationProblem catch (e) {
-    home();
     snack(
       e.message,
       actionLabel: e.fix == LocationFix.none ? null : 'Settings',
@@ -67,7 +61,6 @@ Future<bool> goOnlineOrExplain(BuildContext context, WidgetRef ref, {bool toHome
       snack(e.message);
       return false;
     }
-    home();
     if (route != null) {
       router.push(route);
     } else {
@@ -75,10 +68,8 @@ Future<bool> goOnlineOrExplain(BuildContext context, WidgetRef ref, {bool toHome
     }
     return false;
   } catch (e) {
-    home();
     snack(userMessage(e));
     return false;
   }
-  home();
   return true;
 }

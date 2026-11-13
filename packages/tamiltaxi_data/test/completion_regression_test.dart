@@ -98,16 +98,8 @@ void main() {
     },
   );
   test(
-    'missing payment period does not break history; update dates are real',
+    'ticket update dates are real',
     () {
-      expect(
-        paymentFromJson({
-          'subscription': {
-            'plan': {'period': ''},
-          },
-        }).label,
-        'Plan payment',
-      );
       final ticket = ticketFromJson({
         'id': 't1',
         'createdAt': '2026-10-01T10:00:00Z',

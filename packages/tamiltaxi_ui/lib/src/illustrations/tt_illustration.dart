@@ -26,7 +26,6 @@ enum IllustrationKind {
   emptyEarnings,
   waiting,
   happyDriver,
-  planActive,
   support,
 }
 
@@ -150,8 +149,6 @@ class TtIllustration extends StatelessWidget {
             second: Symbols.two_wheeler_rounded, secondColor: TtColors.navy900),
         IllustrationKind.happyDriver => const _Spec('A happy driver', Symbols.sentiment_very_satisfied_rounded,
             mainColor: TtColors.navy900, second: Symbols.two_wheeler_rounded, badge: Symbols.currency_rupee_rounded),
-        IllustrationKind.planActive => const _Spec('Plan activated', Symbols.workspace_premium_rounded,
-            badge: Symbols.check_rounded, badgeBg: TtColors.success),
         IllustrationKind.support => const _Spec('Help and support', Symbols.support_agent_rounded,
             mainColor: TtColors.navy900, badge: Symbols.chat_rounded),
       };

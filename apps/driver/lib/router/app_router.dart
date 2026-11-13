@@ -40,11 +40,7 @@ import '../features/onboarding/d06_personal_details_screen.dart';
 import '../features/onboarding/d07_documents_screen.dart';
 import '../features/onboarding/d08_upload_document_screen.dart';
 import '../features/onboarding/profile_photo_screen.dart';
-import '../features/onboarding/d11_choose_plan_screen.dart';
-import '../features/onboarding/d12_autopay_screen.dart';
-import '../features/onboarding/d12b_autopay_success_screen.dart';
 import '../features/onboarding/legal_screen.dart';
-import '../features/plan/d24_plan_screen.dart';
 import '../features/states/s10_account_on_hold_screen.dart';
 import 'routes.dart';
 
@@ -66,7 +62,6 @@ GoRoute _full(
 );
 
 bool _signup(GoRouterState s) => s.uri.queryParameters['mode'] != 'login';
-String _purpose(GoRouterState s) => s.uri.queryParameters['purpose'] ?? 'setup';
 
 /// Every driver route is defined here and nowhere else.
 GoRouter createDriverRouter({
@@ -103,12 +98,6 @@ GoRouter createDriverRouter({
       ),
     ),
     _full(Routes.profilePhoto, (_) => const ProfilePhotoScreen()),
-    _full(Routes.choosePlan, (_) => const D11ChoosePlanScreen()),
-    _full('/autopay', (s) => D12AutopayScreen(purpose: _purpose(s))),
-    _full(
-      '/autopay/success',
-      (s) => D12bAutopaySuccessScreen(purpose: _purpose(s)),
-    ),
     _full(Routes.accountOnHold, (_) => const S10AccountOnHoldScreen()),
     _full(
       Routes.accountPausedPath,
@@ -175,14 +164,6 @@ GoRouter createDriverRouter({
             GoRoute(
               path: Routes.earnings,
               builder: (_, _) => const D23EarningsScreen(),
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: Routes.plan,
-              builder: (_, _) => const D24PlanScreen(),
             ),
           ],
         ),

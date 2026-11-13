@@ -127,11 +127,11 @@ void main() {
   );
 
   test(
-    'an API refusal (plan expired) keeps the driver offline with the message',
+    'an API refusal (photo still being checked) keeps the driver offline with the message',
     () async {
       jobs.onlineError = const ApiException(
         403,
-        'Plan expired. Renew to go online again',
+        "Your profile photo is being checked. You can go online once it's approved",
       );
       await expectLater(
         session().goOnline(),
@@ -139,7 +139,7 @@ void main() {
           isA<ApiException>().having(
             (e) => e.message,
             'message',
-            'Plan expired. Renew to go online again',
+            "Your profile photo is being checked. You can go online once it's approved",
           ),
         ),
       );
