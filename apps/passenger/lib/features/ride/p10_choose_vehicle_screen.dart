@@ -1,4 +1,6 @@
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,7 +19,8 @@ import 'widgets/outstation_offer_sheet.dart';
 /// P-10 Choose vehicle: route map, a slim "Choose a ride · For me" row, Pink Taxi for women riders (a woman driver,
 /// first or only; the list turns pink), one 60 dp row per tier ("3 min away · Drop 9:24 PM", Fastest; only the
 /// selected one outlined, its ⓘ opens fare details), then "Cash / UPI" and "Book Bike · ₹38" pinned at the bottom.
-/// The map fills the screen; the sheet opens half way with the route fitted above it and drags up to show every ride.
+/// The map fills the screen; the sheet opens low with the route fitted above it and drags up to show more rides.
+/// Wherever the sheet settles, the route re-fits in the map left above it (like Namma Yatri's).
 class P10ChooseVehicleScreen extends ConsumerStatefulWidget {
   const P10ChooseVehicleScreen({super.key, this.showcase = false});
 
@@ -29,14 +32,38 @@ class P10ChooseVehicleScreen extends ConsumerStatefulWidget {
 }
 
 class _P10ChooseVehicleScreenState extends ConsumerState<P10ChooseVehicleScreen> {
-  /// Sheet stops (fractions of the screen), like Ola's and Rapido's: it opens at [_half] with the route filling the
-  /// map above it; drag up to [_full] to see every ride.
-  static const _half = 0.5;
-  static const _full = 0.86;
+  /// Sheet stops (fractions of the screen), like Namma Yatri's: it opens at [_low] with the route filling the map
+  /// above it; drag up to [_high] for more rides, and the route still fits in the strip left above.
+  static const _low = 0.42;
+  static const _high = 0.72;
+
+  final _sheet = DraggableScrollableController();
+
+  /// Sheet size the map is padded by, updated once a drag settles: the route then re-fits above the sheet
+  /// (re-padding the platform map on every drag frame would stutter, see P-07).
+  final ValueNotifier<double> _paddedExtent = ValueNotifier(_low);
+  Timer? _padTimer;
+
+  void _sheetMoved() {
+    // Rested at a stop for a moment (after the drag and the snap): re-pad the map.
+    _padTimer?.cancel();
+    _padTimer = Timer(const Duration(milliseconds: 200), () {
+      if (mounted && _sheet.isAttached) _paddedExtent.value = (_sheet.size * 100).round() / 100;
+    });
+  }
+
+  @override
+  void dispose() {
+    _padTimer?.cancel();
+    _sheet.dispose();
+    _paddedExtent.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
     super.initState();
+    _sheet.addListener(_sheetMoved);
     // Live API: the fares shown and booked are the server's quotes. P-10 is always a local ride (rentals and
     // outstation have their own screens).
     if (!widget.showcase) {
@@ -109,12 +136,11 @@ class _P10ChooseVehicleScreenState extends ConsumerState<P10ChooseVehicleScreen>
             fit: StackFit.expand,
             children: [
               Positioned.fill(
-                child: Builder(
-                  builder: (context) {
-                    // The map is padded by the half-open sheet whatever its height: dragging the sheet up over the
-                    // map never moves it, and the route stays fitted above the half sheet (re-padding to the open
-                    // sheet re-centred the map in the strip left above it, sliding the route up out of view).
-                    final sheetPx = c.maxHeight * _half;
+                child: ValueListenableBuilder<double>(
+                  valueListenable: _paddedExtent,
+                  builder: (context, padded, _) {
+                    // Padded by the sheet where it settled: the camera animates to fit the route above it.
+                    final sheetPx = c.maxHeight * padded;
                     return TtMap(
                       center: noPickup ? state.drop.location : null,
                       pickup: noPickup ? null : state.pickup.location,
@@ -123,7 +149,7 @@ class _P10ChooseVehicleScreenState extends ConsumerState<P10ChooseVehicleScreen>
                       // The free vehicles that could take the selected tier (bikes and scooters for Bike, autos for
                       // Auto Priority), like Rapido.
                       vehicles: noPickup ? const [] : nearbyMarkers(ref, state.pickup.location, kinds: state.vehicle.servedBy),
-                      // The route fills the map above the half-open sheet, like RedTaxi's.
+                      // The route fills the map above the sheet, like RedTaxi's.
                       fitPoints: noPickup ? null : route,
                       // Below the back button and the distance chip. The Google map is padded by the sheet
                       // ([TtMap.mapPadding]); flutter_map has no such padding, so the sheet is in the fit padding there.
@@ -180,9 +206,10 @@ class _P10ChooseVehicleScreenState extends ConsumerState<P10ChooseVehicleScreen>
                 ),
               ),
               DraggableScrollableSheet(
-                initialChildSize: _half,
-                minChildSize: _half,
-                maxChildSize: _full,
+                controller: _sheet,
+                initialChildSize: _low,
+                minChildSize: _low,
+                maxChildSize: _high,
                 snap: true,
                 snapAnimationDuration: const Duration(milliseconds: 240),
                 builder: (context, scroll) => DecoratedBox(

@@ -44,8 +44,9 @@ pre-releases on GitHub.
 - Home banners: with two or more, each banner is a little narrower (90% of the width) and shorter, and the start of the
   next one shows at the edge, so riders can see there is more to swipe. A single banner stays full width. The × that
   closes a banner is smaller and lighter.
-- Choose a ride: the map no longer slides up when the ride list is dragged up or down; the route stays framed above
-  the list. The route is a dark, slightly thicker line that is easy to see on the map, and the pickup and drop name
+- Choose a ride: the ride list opens lower, so the route gets more of the screen, and drags up to show more rides.
+  Wherever the list stops, the map smoothly re-frames the whole route in the space left above it (like Namma Yatri);
+  the map stays still while the list is being dragged. The route is a dark, slightly thicker line that is easy to see on the map, and the pickup and drop name
   chips are smaller.
 - New riders see popular places on Home (stations, bus stands, the airport, malls and big hospitals in their city,
   nearest first) where their recent places will be, so the first ride is one tap away. Their own places take over
