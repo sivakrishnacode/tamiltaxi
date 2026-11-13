@@ -277,7 +277,12 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Nothing yet: staging runs `5ec22ea` (API and admin).
+Staging runs `5ec22ea` (API and admin).
+
+- **No driver plans in the admin (admin):** Setup › Driver plans (Plans and Payments) is gone, with the Paid driver
+  plans, Free trial and Grace period settings, the plan column in driver lists, the Subscriptions and Payments cards
+  on a driver's page, the dashboard's Driver plans tile and the payments CSV export. The Finance permission is now
+  "Cancellation fees".
 
 ### 12 Nov 2026 (second) · API and admin at `5ec22ea`
 

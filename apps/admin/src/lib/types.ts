@@ -75,9 +75,6 @@ export type TripStatus =
   | "CANCELLED";
 export type PaymentMode = "CASH" | "UPI";
 export type ParcelPayer = "SENDER" | "RECEIVER";
-export type PlanPeriod = "DAILY" | "WEEKLY" | "MONTHLY";
-export type SubscriptionStatus = "TRIAL" | "ACTIVE" | "GRACE" | "EXPIRED" | "PAUSED" | "CANCELLED";
-export type PaymentStatus = "PENDING" | "PAID" | "FAILED" | "REFUNDED";
 export type TicketStatus = "OPEN" | "IN_PROGRESS" | "RESOLVED";
 export type ZoneKind = "SURGE" | "DEMAND" | "NO_SERVICE" | "PICKUP_POINT";
 export type AnnouncementAudience = "ALL" | "PASSENGER" | "DRIVER";
@@ -120,10 +117,8 @@ export const DRIVER_VEHICLE_KINDS: readonly VehicleKind[] = VEHICLE_KINDS.filter
 export const ROLES: readonly Role[] = ["PASSENGER", "DRIVER", "ADMIN"];
 export const WORK_TYPES: readonly WorkType[] = ["RIDES", "DELIVERIES"];
 export const KYC_STATUSES: readonly KycStatus[] = ["UNDER_REVIEW", "REJECTED", "NOT_UPLOADED", "VERIFIED"];
-export const PAYMENT_STATUSES: readonly PaymentStatus[] = ["PENDING", "PAID", "FAILED", "REFUNDED"];
 export const ZONE_KINDS: readonly ZoneKind[] = ["SURGE", "DEMAND", "NO_SERVICE", "PICKUP_POINT"];
 export const AUDIENCES: readonly AnnouncementAudience[] = ["ALL", "PASSENGER", "DRIVER"];
-export const PLAN_PERIODS: readonly PlanPeriod[] = ["DAILY", "WEEKLY", "MONTHLY"];
 /** Documents an admin reviews: RC and insurance from every driver, the licence and Aadhaar of the identity check by hand. */
 export const KYC_DOC_TYPES: readonly KycDocType[] = ["VEHICLE_RC", "INSURANCE", "DRIVING_LICENCE", "AADHAAR"];
 /** Always listed on a driver's page, uploaded or not. */
@@ -178,39 +173,6 @@ export interface KycDocument {
   readonly updatedAt: string;
 }
 
-export interface Plan {
-  readonly id: string;
-  readonly vehicleKind: VehicleKind;
-  readonly period: PlanPeriod;
-  readonly price: number;
-  readonly isActive: boolean;
-}
-
-export interface Payment {
-  readonly id: string;
-  readonly subscriptionId: string;
-  readonly amount: number;
-  readonly status: PaymentStatus;
-  readonly provider: string;
-  readonly providerRef: string | null;
-  readonly createdAt: string;
-}
-
-export interface Subscription {
-  readonly id: string;
-  readonly driverId: string;
-  readonly planId: string;
-  readonly status: SubscriptionStatus;
-  readonly startsAt: string;
-  readonly endsAt: string;
-  readonly upiApp: string | null;
-  readonly autopay: boolean;
-  readonly createdAt: string;
-  readonly updatedAt: string;
-  readonly plan: Plan;
-  readonly payments?: Payment[];
-}
-
 export interface DriverBase {
   readonly id: string;
   readonly userId: string;
@@ -238,23 +200,20 @@ export interface DriverBase {
   readonly bookingPrefs?: { readonly shifting?: boolean; readonly helpers?: number; readonly parcels?: boolean } | null;
 }
 
-/** GET /admin/drivers item: latest subscription only. */
+/** A driver with their user and documents. */
 export interface Driver extends DriverBase {
   readonly user: User;
   readonly documents: KycDocument[];
-  readonly subscriptions: Subscription[];
 }
 
-/** GET /admin/drivers item: no UPI id; the user's name, phone, gender, identity and block flag; latest plan. */
+/** GET /admin/drivers item: no UPI id; the user's name, phone, gender, identity and block flag. */
 export interface DriverListItem extends Omit<DriverBase, "upiId"> {
   readonly ratingCount?: number;
   readonly blockedUntil?: string | null;
   readonly user: Pick<User, "id" | "name" | "phone" | "gender" | "identityStatus" | "isBlocked">;
   readonly documents: Pick<KycDocument, "id" | "type" | "status">[];
-  readonly subscriptions: (Pick<Subscription, "id" | "status" | "endsAt"> & { readonly plan: Pick<Plan, "period" | "vehicleKind" | "price"> })[];
 }
 
-/** GET /admin/drivers/:id: all subscriptions with payments, last 20 trips. */
 /** Why a driver was paused (API `DriverBlockReason`). */
 export type DriverBlockReason = "CANCELLATION_RATE";
 
@@ -569,11 +528,6 @@ export interface AdminStats {
     /** Booked today and got no driver (older APIs: absent). */
     readonly missedToday?: number;
     readonly faresToday: number;
-  };
-  readonly revenue: {
-    readonly paidThisMonth: number;
-    readonly activeSubscriptions: number;
-    readonly trialSubscriptions: number;
   };
   readonly openTickets: number;
   readonly tripsLast7Days: { readonly date: string; readonly count: number }[];
@@ -972,13 +926,6 @@ export interface LiveData {
   readonly trips: LiveTrip[];
 }
 
-/** GET /admin/payments item. */
-export interface PaymentRow extends Payment {
-  readonly subscription: Omit<Subscription, "payments"> & {
-    readonly driver: DriverBase & { readonly user: { readonly name: string | null; readonly phone: string } };
-  };
-}
-
 export interface Announcement {
   readonly id: string;
   readonly audience: AnnouncementAudience;
@@ -1171,8 +1118,6 @@ export interface Settings {
   readonly stuckTripMinMin: number;
   readonly stuckDurationFactor: number;
   readonly pickupHardCapMin: number;
-  readonly trialDays: number;
-  readonly graceDays: number;
   /** Bookings are collected this long, then assigned together (dispatch batching). */
   readonly batchWindowMs: number;
   /** Rank candidate drivers by road ETA (Google Routes) instead of a straight-line estimate. */
@@ -1198,8 +1143,6 @@ export interface Settings {
   readonly nightStartHour: number;
   readonly nightEndHour: number;
   readonly supportPhone: string;
-  /** Off = free app: no plan screens and no plan check when going online. */
-  readonly driverPlansEnabled: boolean;
   /** On: approved as soon as every check passes. Off: ready drivers wait in Drivers › Approvals. */
   readonly driverAutoApprove: boolean;
 }

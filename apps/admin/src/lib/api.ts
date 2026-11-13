@@ -50,7 +50,6 @@ import type {
   StaffRoleInput,
   CityStats,
   SystemHealth,
-  PaymentRow,
   Role,
   ServiceArea,
   UserDetail,
@@ -67,7 +66,6 @@ import type {
   LoginResult,
   Paged,
   Passenger,
-  Plan,
   SupportTicket,
   TicketStatus,
   TripDetail,
@@ -303,10 +301,6 @@ export const adminApi = {
 
   passengers: (q: ListQuery = {}) => apiFetch<Paged<Passenger>>("/admin/passengers", { query: listQuery(q) }),
 
-  plans: () => apiFetch<Plan[]>("/admin/plans"),
-  updatePlan: (id: string, data: { price?: number; isActive?: boolean }) =>
-    apiFetch<Plan>(`/admin/plans/${encodeURIComponent(id)}`, { method: "PATCH", body: data }),
-
   tickets: (q: ListQuery = {}) => apiFetch<Paged<SupportTicket>>("/admin/tickets", { query: listQuery(q) }),
 
   /** SOS queue (open first); ?status=OPEN|ACKNOWLEDGED|RESOLVED|FALSE_ALARM|active. */
@@ -373,7 +367,6 @@ export const adminApi = {
 
   // Operations
   live: () => apiFetch<LiveData>("/admin/live"),
-  payments: (q: ListQuery = {}) => apiFetch<Paged<PaymentRow>>("/admin/payments", { query: listQuery(q) }),
   cancellationDues: (q: ListQuery = {}) =>
     apiFetch<Paged<CancellationDue> & { totals: { pending: number; applied: number } }>("/admin/cancellation-dues", { query: listQuery(q) }),
   announcements: () => apiFetch<Announcement[]>("/admin/announcements"),

@@ -11,7 +11,7 @@ const poppins = Poppins({ variable: "--font-poppins", subsets: ["latin", "latin-
 
 export const metadata: Metadata = {
   title: { default: "Tamil Taxi Admin", template: "%s · Tamil Taxi Admin" },
-  description: "Tamil Taxi admin panel: drivers, KYC, trips, plans and support.",
+  description: "Tamil Taxi admin panel: drivers, KYC, trips, cities and support.",
   robots: { index: false, follow: false },
 };
 

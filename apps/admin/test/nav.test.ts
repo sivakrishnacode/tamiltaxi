@@ -49,8 +49,6 @@ describe("activeNav", () => {
       "/cities": "Cities & zones",
       "/cities/coimbatore": "Cities & zones",
       "/settings": "Settings",
-      "/plans": "Driver plans",
-      "/payments": "Driver plans",
       "/audit": "System",
       "/travel-speeds": "System",
     };
@@ -62,7 +60,7 @@ describe("activeNav", () => {
     expect(groupOf(activeNav("/users/abc")).label).toBe("People");
     expect(groupOf(activeNav("/safety")).label).toBe("Operations");
     expect(groupOf(activeNav("/engage/campaigns")).label).toBe("Engage");
-    expect(groupOf(activeNav("/payments")).label).toBe("Setup");
+    expect(groupOf(activeNav("/team/roles")).label).toBe("Setup");
   });
 });
 

@@ -12,7 +12,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
   const [settings, sp] = await Promise.all([adminApi.settings(), searchParams]);
   return (
     <>
-      <PageHeader title="Settings" description="Platform-wide values used by fares, dispatch, plans and the apps. Changes apply within ~15 seconds." />
+      <PageHeader title="Settings" description="Platform-wide values used by fares, dispatch and the apps. Changes apply within ~15 seconds." />
       <SettingsForm initial={settings} section={param(sp.section)} />
     </>
   );

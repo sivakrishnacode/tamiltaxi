@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  BadgeIndianRupeeIcon,
   HourglassIcon,
   LifeBuoyIcon,
   ListOrderedIcon,
@@ -156,15 +155,6 @@ const GROUPS: readonly Group[] = [
     ],
   },
   {
-    group: "Driver plans",
-    description: "Off = Tamil Taxi is free: drivers see no plans and can always go online. Trial and grace apply to new subscriptions when plans are on.",
-    fields: [
-      { key: "driverPlansEnabled", label: "Paid driver plans", hint: "Off = free app, no subscription" },
-      { key: "trialDays", label: "Free trial", hint: "Days for new drivers", step: "1", suffix: "days" },
-      { key: "graceDays", label: "Grace period", hint: "Days a lapsed plan can still go online", step: "1", suffix: "days" },
-    ],
-  },
-  {
     group: "Support",
     description: "Shown on the Help screens in both apps.",
     fields: [{ key: "supportPhone", label: "Support phone", hint: "Include the country code" }],
@@ -183,7 +173,6 @@ const ICONS: Record<string, LucideIcon> = {
   "Driver cancellations": UserXIcon,
   "Driver ranking": ListOrderedIcon,
   Safety: ShieldCheckIcon,
-  "Driver plans": BadgeIndianRupeeIcon,
   Support: LifeBuoyIcon,
   Other: PuzzleIcon,
 };

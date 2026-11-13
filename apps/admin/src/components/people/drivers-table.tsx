@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { docFileHref } from "@/lib/api";
-import { displayName, formatCount, formatDate, formatPhone, humanize, initials, kycProgress, vehicleLabel } from "@/lib/format";
+import { displayName, formatCount, formatDate, formatPhone, initials, kycProgress, vehicleLabel } from "@/lib/format";
 import type { DriverListItem } from "@/lib/types";
 
 /** Paused for too many cancellations right now. */
@@ -16,15 +16,13 @@ function isPausedNow(until: string | null | undefined): boolean {
 
 /**
  * The drivers table of All drivers and a city's Drivers tab: one row per driver, linking to their page.
- * [showPlans]: the plan column (only while paid plans are on); [cityNames]: a City column (id → name).
+ * [cityNames]: a City column (id → name).
  */
 export function DriversTable({
   items,
-  showPlans,
   cityNames,
 }: {
   items: readonly DriverListItem[];
-  showPlans: boolean;
   cityNames?: Readonly<Record<string, string>>;
 }) {
   return (
@@ -37,7 +35,6 @@ export function DriversTable({
             <TableHead>Status</TableHead>
             <TableHead>KYC</TableHead>
             <TableHead>Rating</TableHead>
-            {showPlans && <TableHead>Plan</TableHead>}
             {cityNames && <TableHead>City</TableHead>}
             <TableHead className="text-center">Online</TableHead>
             <TableHead className="pr-4">Joined</TableHead>
@@ -46,7 +43,6 @@ export function DriversTable({
         <TableBody>
           {items.map((d) => {
             const kyc = kycProgress(d.documents, d.user.identityStatus ?? "NOT_STARTED");
-            const sub = d.subscriptions[0];
             const isPaused = isPausedNow(d.blockedUntil);
             return (
               <TableRow key={d.id} className="relative">
@@ -104,18 +100,6 @@ export function DriversTable({
                     {formatCount(d.ridesCount)} {d.ridesCount === 1 ? "trip" : "trips"}
                   </span>
                 </TableCell>
-                {showPlans && (
-                  <TableCell>
-                    {sub ? (
-                      <span className="flex flex-col items-start gap-1">
-                        <StatusBadge status={sub.status} />
-                        <span className="text-xs text-muted-foreground">{humanize(sub.plan.period)}</span>
-                      </span>
-                    ) : (
-                      <span className="text-xs text-muted-foreground">No plan</span>
-                    )}
-                  </TableCell>
-                )}
                 {cityNames && (
                   <TableCell className="text-navy-700">{d.cityId ? (cityNames[d.cityId] ?? d.cityId) : <span className="text-muted-foreground">–</span>}</TableCell>
                 )}

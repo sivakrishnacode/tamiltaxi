@@ -23,7 +23,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
             Drivers keep 100% of every fare. You keep the city moving.
           </h1>
           <p className="text-navy-300">
-            Review KYC, watch trips live, tune daily, weekly and monthly plans, and close support tickets.
+            Review KYC, watch trips live, set fares for each city, and close support tickets.
           </p>
         </div>
         <p className="text-xs text-navy-300">Tamil Taxi admin panel</p>

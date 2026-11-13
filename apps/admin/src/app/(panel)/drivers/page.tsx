@@ -46,15 +46,12 @@ export default async function DriversPage({ searchParams }: PageProps<"/drivers"
     sort: param(sp.sort),
   };
   const page = parsePage(sp.page);
-  const [data, settings, cities] = await Promise.all([
+  const [data, cities] = await Promise.all([
     adminApi.drivers({ ...query, page, pageSize }),
-    adminApi.settings().catch(() => null),
     adminApi.cities().catch(() => []),
   ]);
   const isFiltered = !!(query.q || query.status || query.vehicle || query.online || query.gender || query.city);
   const cityNames = Object.fromEntries(cities.map((c) => [c.id, c.name]));
-  // The plan column only matters while paid plans are on.
-  const showPlans = settings?.driverPlansEnabled ?? true;
   const counts = data.counts;
   const allCount = counts ? Object.values(counts).reduce((a, b) => a + b, 0) : undefined;
 
@@ -99,7 +96,7 @@ export default async function DriversPage({ searchParams }: PageProps<"/drivers"
             description={isFiltered ? "Try another name, phone number, tab or filter." : "Drivers appear here once they register in the Tamil Taxi Driver app."}
           />
         ) : (
-          <DriversTable items={data.items} showPlans={showPlans} cityNames={cityNames} />
+          <DriversTable items={data.items} cityNames={cityNames} />
         )}
         <Pager
           path="/drivers"

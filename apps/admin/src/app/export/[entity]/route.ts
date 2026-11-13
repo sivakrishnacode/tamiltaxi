@@ -4,9 +4,9 @@ import { apiBaseUrl, apiUrl } from "@/lib/api-core";
 import { getToken } from "@/lib/session";
 import { publicUrl } from "@/lib/public-url";
 
-const ENTITIES = new Set(["trips", "drivers", "payments"]);
+const ENTITIES = new Set(["trips", "drivers"]);
 
-/** Streams GET /admin/export/{trips|drivers|payments}.csv from the API with the admin's token. */
+/** Streams GET /admin/export/{trips|drivers}.csv from the API with the admin's token. */
 export async function GET(request: NextRequest, ctx: RouteContext<"/export/[entity]">) {
   const { entity } = await ctx.params;
   if (!ENTITIES.has(entity)) return NextResponse.json({ message: "Unknown export" }, { status: 404 });

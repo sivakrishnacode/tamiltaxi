@@ -8,14 +8,14 @@ export const PERMISSION_AREAS = [
   { key: "support", label: "Support & SOS", hint: "Tickets and SOS alerts" },
   { key: "cities", label: "Cities & zones", hint: "Service areas, zones, fares, rentals, Surge now" },
   { key: "engage", label: "Engage", hint: "Reminders, campaigns, announcements, splash & banners" },
-  { key: "finance", label: "Plans & payments", hint: "Driver plans, payments, cancellation fees" },
+  { key: "finance", label: "Cancellation fees", hint: "Fees riders owe drivers for late cancels" },
   { key: "settings", label: "Settings", hint: "Pricing, dispatch and app settings" },
   { key: "system", label: "System", hint: "Server health, audit log, travel speeds" },
 ] as const;
 export type PermissionArea = (typeof PERMISSION_AREAS)[number]["key"];
 
 export const EXTRA_PERMISSIONS = [
-  { key: "exports", label: "Download CSV exports", hint: "Trips, drivers and payments, with phone numbers" },
+  { key: "exports", label: "Download CSV exports", hint: "Trips and drivers, with phone numbers" },
   { key: "accounts.delete", label: "Delete accounts", hint: "Wipes a person's details for good" },
 ] as const;
 export type Permission = `${PermissionArea}.view` | `${PermissionArea}.manage` | (typeof EXTRA_PERMISSIONS)[number]["key"];

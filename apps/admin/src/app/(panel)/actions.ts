@@ -127,14 +127,6 @@ export async function reviewPhoto(driverId: string, isApproved: boolean, reason?
   ));
 }
 
-export async function updatePlan(planId: string, data: { price?: number; isActive?: boolean }): Promise<ActionResult> {
-  if (data.price !== undefined && (!Number.isInteger(data.price) || data.price < 0 || data.price > 100_000)) {
-    return { ok: false, error: "Price must be a whole number between ₹0 and ₹1,00,000" };
-  }
-  const message = data.price !== undefined ? "Price updated" : data.isActive ? "Plan activated" : "Plan deactivated";
-  return plain(await run(() => adminApi.updatePlan(planId, data), message, ["/plans"]));
-}
-
 export async function clearTripReview(tripId: string, note?: string): Promise<ActionResult> {
   const trimmed = note?.trim() || undefined;
   if (trimmed && trimmed.length > 300) return { ok: false, error: "Keep the note under 300 characters" };

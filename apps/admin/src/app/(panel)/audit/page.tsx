@@ -23,7 +23,6 @@ const ENTITIES: readonly { value: string; label: string }[] = [
   { value: "sos", label: "SOS" },
   { value: "cities", label: "Cities" },
   { value: "zones", label: "Zones" },
-  { value: "plans", label: "Plans" },
   { value: "tickets", label: "Tickets" },
   { value: "announcements", label: "Announcements" },
   { value: "settings", label: "Settings" },

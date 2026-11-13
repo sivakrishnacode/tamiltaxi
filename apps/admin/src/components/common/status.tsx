@@ -39,25 +39,15 @@ const TONES: Record<string, Tone> = {
   COMPLETED: "success",
   DELIVERED: "success",
   CANCELLED: "error",
-  // Subscription
-  TRIAL: "brand",
-  ACTIVE: "success",
-  GRACE: "warning",
-  EXPIRED: "error",
-  PAUSED: "neutral",
   // Ticket
   OPEN: "warning",
   RESOLVED: "success",
   // SOS (OPEN / RESOLVED as tickets)
   ACKNOWLEDGED: "brand",
   FALSE_ALARM: "neutral",
-  // Payment
-  PAID: "success",
-  FAILED: "error",
-  REFUNDED: "neutral",
 };
 
-/** Coloured pill for any API status enum (driver, KYC, trip, plan, ticket, payment). */
+/** Coloured pill for any API status enum (driver, KYC, trip, ticket, SOS). */
 export function StatusBadge({ status, label, className }: { status: string; label?: string; className?: string }) {
   const tone = TONES[status] ?? "neutral";
   return (

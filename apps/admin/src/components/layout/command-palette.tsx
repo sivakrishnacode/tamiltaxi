@@ -17,7 +17,7 @@ function placeOf(item: NavItem, group: NavGroup): string {
   return hasTabs(item) ? `${group.label} › ${item.label}` : group.label;
 }
 
-// Every page, each tab included, so "approvals" or "payments" still finds its page.
+// Every page, each tab included, so "approvals" or "zones" still finds its page.
 const PAGES: readonly PalettePage[] = NAV_PAGES.map(({ page, item, group }) => ({ href: page.href, label: page.label, group: placeOf(item, group), searchHint: page.searchHint }));
 
 const GROUP_ICON: Record<PaletteGroup, typeof SearchIcon> = {

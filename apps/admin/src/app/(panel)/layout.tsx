@@ -52,16 +52,6 @@ async function DriversBadge() {
   return <CountBadge count={approvals + kyc} />;
 }
 
-/** One settings read per render for the badges below. */
-const settingsOnce = cache(() => adminApi.settings().catch(() => null));
-
-/** "Off" next to Driver plans while paid driver plans are switched off (the free app). */
-async function PlansOffBadge() {
-  const settings = await settingsOnce();
-  if (!settings || settings.driverPlansEnabled) return null;
-  return <span className="rounded-full bg-muted px-1.5 py-px text-[10px] font-semibold tracking-wide text-muted-foreground uppercase">Off</span>;
-}
-
 const sosOpen = cache(() =>
   adminApi
     .sos({ status: "OPEN", pageSize: 1 })
@@ -116,13 +106,6 @@ export default async function PanelLayout({ children }: LayoutProps<"/">) {
         "/safety": (
           <Suspense fallback={null}>
             <SosBadge />
-          </Suspense>
-        ),
-      }}
-      tags={{
-        "/plans": (
-          <Suspense fallback={null}>
-            <PlansOffBadge />
           </Suspense>
         ),
       }}

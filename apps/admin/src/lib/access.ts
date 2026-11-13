@@ -25,8 +25,6 @@ const PAGE_NEEDS: readonly [prefix: string, needs: Permission | "owner"][] = [
   ["/support", "support.view"],
   ["/cities", "cities.view"],
   ["/engage", "engage.view"],
-  ["/plans", "finance.view"],
-  ["/payments", "finance.view"],
   ["/settings", "settings.view"],
   ["/system", "system.view"],
   ["/audit", "system.view"],

@@ -1,5 +1,4 @@
 import {
-  BadgeIndianRupeeIcon,
   BanIcon,
   CalendarClockIcon,
   CameraIcon,
@@ -20,7 +19,6 @@ import {
   UserCheckIcon,
   UserXIcon,
   UsersIcon,
-  WalletCardsIcon,
   type LucideIcon,
 } from "lucide-react";
 import type { Metadata } from "next";
@@ -112,7 +110,7 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 }
 
 export default async function DashboardPage() {
-  const [stats, approvals, sos, flagged, blocked, cities, live, settings, demand, heat, expiring] = await Promise.all([
+  const [stats, approvals, sos, flagged, blocked, cities, live, demand, heat, expiring] = await Promise.all([
     adminApi.stats(),
     // Optional extras: never let one count take the dashboard down.
     adminApi.approvals({ stage: "ready", pageSize: 5 }).catch(() => null),
@@ -122,7 +120,6 @@ export default async function DashboardPage() {
     adminApi.cities(),
     // A role without Trips can't see the live map.
     adminApi.live().catch(() => null),
-    adminApi.settings().catch(() => null),
     adminApi.demand().catch(() => null),
     adminApi.heatmap({ metric: "pickups", ...presetRange("30d") }).catch(() => null),
     adminApi.kyc({ status: "EXPIRING", pageSize: 1 }).catch(() => null),
@@ -150,14 +147,13 @@ export default async function DashboardPage() {
     { label: "Documents expiring", count: expiring?.total ?? 0, href: "/kyc?status=EXPIRING", icon: CalendarClockIcon },
     { label: "Open tickets", count: stats.openTickets, href: "/support", icon: LifeBuoyIcon },
   ].filter((a) => a.count > 0);
-  const showPlans = settings?.driverPlansEnabled ?? true;
   const now = new Date();
   const surging = demand?.cells.filter((c) => c.multiplier > 1) ?? [];
   const topSurge = surging.reduce((m, c) => Math.max(m, c.multiplier), 1);
   const activeCities = cities.filter((c) => c.isActive);
   const { center: c0 } = cityView(activeCities);
   const mapCenter: [number, number] = [c0.lat, c0.lng];
-  const { drivers, trips, revenue } = stats;
+  const { drivers, trips } = stats;
   const weekTotal = stats.tripsLast7Days.reduce((a, d) => a + d.count, 0);
 
   return (
@@ -208,7 +204,7 @@ export default async function DashboardPage() {
       </div>
 
       <SectionTitle>People &amp; places</SectionTitle>
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Kpi
           label="Drivers"
           value={formatCount(drivers.total)}
@@ -231,17 +227,6 @@ export default async function DashboardPage() {
           icon={HexagonIcon}
           href="/cities"
         />
-        {showPlans ? (
-          <Kpi
-            label="Plan revenue"
-            value={formatInr(revenue.paidThisMonth)}
-            hint={`This month · ${formatCount(revenue.activeSubscriptions)} active, ${formatCount(revenue.trialSubscriptions)} on trial`}
-            icon={BadgeIndianRupeeIcon}
-            href="/plans"
-          />
-        ) : (
-          <Kpi label="Driver plans" value="Off" hint="Free app: 0% commission, no subscription" icon={WalletCardsIcon} href="/settings" />
-        )}
       </div>
 
       {live && (

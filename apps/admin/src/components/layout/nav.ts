@@ -1,5 +1,4 @@
 import {
-  BadgeIndianRupeeIcon,
   BellRingIcon,
   FlameIcon,
   HexagonIcon,
@@ -129,14 +128,6 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         pages: [
           { href: "/team", label: "Staff" },
           { href: "/team/roles", label: "Roles" },
-        ],
-      },
-      {
-        label: "Driver plans",
-        icon: BadgeIndianRupeeIcon,
-        pages: [
-          { href: "/plans", label: "Plans" },
-          { href: "/payments", label: "Payments" },
         ],
       },
       {

@@ -1,4 +1,4 @@
-import { ArrowLeftIcon, ExternalLinkIcon, FileTextIcon, RouteIcon, ScanFaceIcon, StarIcon, WalletCardsIcon } from "lucide-react";
+import { ArrowLeftIcon, ExternalLinkIcon, FileTextIcon, RouteIcon, ScanFaceIcon, StarIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -70,7 +70,6 @@ export default async function DriverPage({ params }: PageProps<"/drivers/[id]">)
     ),
     ...d.documents.filter((doc) => KYC_DOC_TYPES.includes(doc.type) && !REQUIRED_DOC_TYPES.includes(doc.type)),
   ];
-  const payments = d.subscriptions.flatMap((s) => (s.payments ?? []).map((p) => ({ ...p, plan: s.plan })));
   const rate = d.cancelRate;
   const blocks = d.blocks ?? [];
   const pausedUntil = rate?.blockedUntil ?? null;
@@ -250,15 +249,6 @@ export default async function DriverPage({ params }: PageProps<"/drivers/[id]">)
                   "–"
                 )}
               </Field>
-              <Field label="Current plan">
-                {d.subscriptions[0] ? (
-                  <span className="flex items-center gap-2">
-                    <StatusBadge status={d.subscriptions[0].status} /> {humanize(d.subscriptions[0].plan.period)}
-                  </span>
-                ) : (
-                  "No plan"
-                )}
-              </Field>
             </dl>
           </CardContent>
         </Card>
@@ -402,85 +392,6 @@ export default async function DriverPage({ params }: PageProps<"/drivers/[id]">)
           ))}
         </ul>
       </Card>
-
-      <div className="mt-4 grid gap-4 xl:grid-cols-2">
-        <Card className="gap-0 pb-0">
-          <CardHeader className="border-b">
-            <CardTitle className="font-semibold">Subscriptions</CardTitle>
-            <CardDescription>Daily, weekly or monthly plans. Tamil Taxi takes no commission on fares.</CardDescription>
-          </CardHeader>
-          {d.subscriptions.length === 0 ? (
-            <EmptyState icon={WalletCardsIcon} title="No subscriptions" description="The driver hasn't started a plan yet." />
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="pl-4">Plan</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Period</TableHead>
-                  <TableHead className="pr-4 text-right">Price</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {d.subscriptions.map((s) => (
-                  <TableRow key={s.id}>
-                    <TableCell className="pl-4">
-                      {vehicleLabel(s.plan.vehicleKind)} · {humanize(s.plan.period)}
-                      <span className="block text-xs text-muted-foreground">
-                        {s.autopay ? "UPI Autopay" : "Manual"}
-                        {s.upiApp ? ` · ${s.upiApp}` : ""}
-                      </span>
-                    </TableCell>
-                    <TableCell>
-                      <StatusBadge status={s.status} />
-                    </TableCell>
-                    <TableCell className="text-navy-700">
-                      {formatDate(s.startsAt)} – {formatDate(s.endsAt)}
-                    </TableCell>
-                    <TableCell className="pr-4 text-right tabular-nums">{formatInr(s.plan.price)}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </Card>
-
-        <Card className="gap-0 pb-0">
-          <CardHeader className="border-b">
-            <CardTitle className="font-semibold">Payments</CardTitle>
-            <CardDescription>Plan payments collected from this driver.</CardDescription>
-          </CardHeader>
-          {payments.length === 0 ? (
-            <EmptyState icon={WalletCardsIcon} title="No payments yet" description="Payments appear after the free trial ends." />
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="pl-4">Date</TableHead>
-                  <TableHead>Plan</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="pr-4 text-right">Amount</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {payments.map((p) => (
-                  <TableRow key={p.id}>
-                    <TableCell className="pl-4">
-                      {formatDateTime(p.createdAt)}
-                      {p.providerRef && <span className="block font-mono text-xs text-muted-foreground">{p.providerRef}</span>}
-                    </TableCell>
-                    <TableCell>{humanize(p.plan.period)}</TableCell>
-                    <TableCell>
-                      <StatusBadge status={p.status} />
-                    </TableCell>
-                    <TableCell className="pr-4 text-right tabular-nums">{formatInr(p.amount)}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </Card>
-      </div>
 
       <Card className="mt-4 gap-0 pb-0">
         <CardHeader className="border-b">

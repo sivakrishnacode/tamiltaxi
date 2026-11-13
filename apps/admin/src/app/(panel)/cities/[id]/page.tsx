@@ -174,9 +174,8 @@ async function CityDrivers({ city, sp }: { city: CityDetail; sp: Awaited<PagePro
     online: param(sp.online),
     sort: param(sp.sort),
   };
-  const [data, settings, unassigned] = await Promise.all([
+  const [data, unassigned] = await Promise.all([
     adminApi.drivers({ ...query, city: city.id, page: parsePage(sp.page), pageSize }),
-    adminApi.settings().catch(() => null),
     adminApi.drivers({ city: "none", pageSize: 1 }).catch(() => null),
   ]);
   const counts = data.counts;
@@ -235,7 +234,7 @@ async function CityDrivers({ city, sp }: { city: CityDetail; sp: Awaited<PagePro
             description={isFiltered ? "Try another name, tab or filter." : "Drivers get a home city when they first go online inside its service area."}
           />
         ) : (
-          <DriversTable items={data.items} showPlans={settings?.driverPlansEnabled ?? true} />
+          <DriversTable items={data.items} />
         )}
         <Pager path={`/cities/${city.id}`} query={base} page={data.page} pageSize={data.pageSize} total={data.total} noun="drivers" canResize />
       </Card>
