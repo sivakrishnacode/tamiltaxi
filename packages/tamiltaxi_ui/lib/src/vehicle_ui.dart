@@ -7,7 +7,7 @@ extension VehicleKindUi on VehicleKind {
   /// Material Symbols Rounded icon used on chips, small tiles and as the fallback art.
   IconData get icon => switch (this) {
         VehicleKind.bike || VehicleKind.scooty || VehicleKind.goodsBike || VehicleKind.scootyParcel => Symbols.two_wheeler_rounded,
-        VehicleKind.auto || VehicleKind.autoPriority || VehicleKind.autoParcel => Symbols.electric_rickshaw_rounded,
+        VehicleKind.auto || VehicleKind.autoParcel => Symbols.electric_rickshaw_rounded,
         VehicleKind.cab || VehicleKind.sedan => Symbols.local_taxi_rounded,
         VehicleKind.suv => Symbols.airport_shuttle_rounded,
         VehicleKind.threeWheeler => Symbols.electric_rickshaw_rounded,
@@ -16,12 +16,11 @@ extension VehicleKindUi on VehicleKind {
         VehicleKind.truck => Symbols.local_shipping_rounded,
       };
 
-  /// "Bike", "Scooty", "Auto", "Auto Priority", "Mini", "Sedan", "SUV", "3-wheeler", "Mini truck", "Pickup", "Truck".
+  /// "Bike", "Scooty", "Auto", "Mini", "Sedan", "SUV", "3-wheeler", "Mini truck", "Pickup", "Truck".
   String get label => switch (this) {
         VehicleKind.bike || VehicleKind.goodsBike => 'Bike',
         VehicleKind.scooty || VehicleKind.scootyParcel => 'Scooty',
         VehicleKind.auto || VehicleKind.autoParcel => 'Auto',
-        VehicleKind.autoPriority => 'Auto Priority',
         VehicleKind.cab => 'Mini',
         VehicleKind.sedan => 'Sedan',
         VehicleKind.suv => 'SUV',
@@ -42,7 +41,6 @@ extension VehicleKindUi on VehicleKind {
         VehicleKind.scooty => 'packages/tamiltaxi_ui/assets/vehicles/scooty.webp',
         VehicleKind.scootyParcel => 'packages/tamiltaxi_ui/assets/vehicles/goods_scooty.webp',
         VehicleKind.auto || VehicleKind.autoParcel => 'packages/tamiltaxi_ui/assets/vehicles/auto.webp',
-        VehicleKind.autoPriority => 'packages/tamiltaxi_ui/assets/vehicles/auto_priority.webp',
         VehicleKind.cab => 'packages/tamiltaxi_ui/assets/vehicles/mini.webp',
         VehicleKind.sedan => 'packages/tamiltaxi_ui/assets/vehicles/sedan.webp',
         VehicleKind.suv => 'packages/tamiltaxi_ui/assets/vehicles/suv.webp',
@@ -57,7 +55,6 @@ extension VehicleKindUi on VehicleKind {
         VehicleKind.bike => 'packages/tamiltaxi_ui/assets/vehicles/bike_pink.webp',
         VehicleKind.scooty => 'packages/tamiltaxi_ui/assets/vehicles/scooty_pink.webp',
         VehicleKind.auto => 'packages/tamiltaxi_ui/assets/vehicles/auto_pink.webp',
-        VehicleKind.autoPriority => 'packages/tamiltaxi_ui/assets/vehicles/auto_priority_pink.webp',
         VehicleKind.cab => 'packages/tamiltaxi_ui/assets/vehicles/mini_pink.webp',
         VehicleKind.sedan => 'packages/tamiltaxi_ui/assets/vehicles/sedan_pink.webp',
         VehicleKind.suv => 'packages/tamiltaxi_ui/assets/vehicles/suv_pink.webp',
@@ -67,7 +64,7 @@ extension VehicleKindUi on VehicleKind {
   /// Marker glyph class for the map.
   MapVehicleType get mapType => switch (this) {
         VehicleKind.bike || VehicleKind.scooty || VehicleKind.goodsBike || VehicleKind.scootyParcel => MapVehicleType.bike,
-        VehicleKind.auto || VehicleKind.autoPriority || VehicleKind.autoParcel || VehicleKind.threeWheeler => MapVehicleType.auto,
+        VehicleKind.auto || VehicleKind.autoParcel || VehicleKind.threeWheeler => MapVehicleType.auto,
         VehicleKind.cab || VehicleKind.sedan || VehicleKind.suv => MapVehicleType.car,
         VehicleKind.miniTruck || VehicleKind.pickup || VehicleKind.truck => MapVehicleType.truck,
       };

@@ -1,5 +1,4 @@
-// D-04 / D-05: rides offer Bike, Scooty, Auto, Mini, Sedan and SUV (Auto Priority is a booking tier autos serve,
-// never a vehicle to register).
+// D-04 / D-05: rides offer Bike, Scooty, Auto, Mini, Sedan and SUV.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 import 'package:tamiltaxi_driver/features/onboarding/d05_choose_vehicle_screen.dart';
@@ -9,12 +8,11 @@ import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
 import 'support/harness.dart';
 
 void main() {
-  testWidgets('D-05 lists the six ride vehicles, not Auto Priority', (tester) async {
+  testWidgets('D-05 lists the six ride vehicles', (tester) async {
     await pumpRoute(tester, Routes.chooseVehicle);
     for (final name in ['Bike', 'Scooty', 'Auto', 'Mini', 'Sedan', 'SUV']) {
       expect(find.text(name, skipOffstage: false), findsOneWidget, reason: name);
     }
-    expect(find.text('Auto Priority', skipOffstage: false), findsNothing);
     expect(find.byType(VehicleArt, skipOffstage: false), findsNWidgets(6));
     // What each carries, not the commission line on every card.
     expect(find.text('1 passenger', skipOffstage: false), findsNWidgets(2));

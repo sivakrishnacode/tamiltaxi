@@ -52,7 +52,7 @@ WHY TAMIL TAXI
 • No ads, and we never sell your data
 
 RIDES
-• Bike, Scooty, Auto, Auto Priority, Mini, Sedan and SUV
+• Bike, Scooty, Auto, Mini, Sedan and SUV
 • Book Any: whichever auto or cab is nearest, for a quick pickup
 • Pink Taxi: women riders can ask for a woman driver
 • Rentals by the hour, and outstation trips one way or round trip

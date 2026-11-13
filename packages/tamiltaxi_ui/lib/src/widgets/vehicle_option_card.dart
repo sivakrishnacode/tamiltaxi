@@ -127,7 +127,7 @@ class VehicleOptionCard extends StatelessWidget {
                                 child: Text(name,
                                     style: t.listTitle.copyWith(color: fg), maxLines: 1, overflow: TextOverflow.ellipsis),
                               ),
-                              // Seats as "👤 3" (like Rapido) so a long name ("Auto Priority") keeps its room; other
+                              // Seats as "👤 3" (like Rapido) so a long name keeps its room; other
                               // capacities ("Up to 500 kg") shrink with ellipsis. Screen readers get the full label.
                               if (capacity != null) ...[
                                 const SizedBox(width: 6),

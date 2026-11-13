@@ -204,16 +204,6 @@ abstract final class Seed {
     seats: 3,
   );
 
-  /// Auto drivers serve it at the higher fare and it is offered first (API `vehicle-match.ts`, `batch-assign.ts`). No
-  /// badge: the long name needs the room, and its picture carries the bolt. 1.2 × the government fare.
-  static const autoPriority = VehicleType(
-    kind: VehicleKind.autoPriority,
-    name: 'Auto Priority',
-    fareRule: FareRule(base: 6, perKm: 30, perMin: 0, minFare: 60, waitPerMin: 1),
-    etaMin: 3,
-    seats: 3,
-  );
-
   /// "Mini": the hatchback (the API's `CAB`).
   static const cab = VehicleType(
     kind: VehicleKind.cab,
@@ -294,7 +284,7 @@ abstract final class Seed {
     capacityKg: 4000,
   );
 
-  static const List<VehicleType> rideVehicles = [bike, scooty, auto, autoPriority, cab, sedan, suv];
+  static const List<VehicleType> rideVehicles = [bike, scooty, auto, cab, sedan, suv];
   /// The parcel list in town, like Porter's: no [truck] (Packers & Movers and goods to another town only).
   static const List<VehicleType> goodsVehicles = [goodsBike, scootyParcel, autoParcel, threeWheeler, miniTruck, pickupTruck];
   static const List<VehicleType> allVehicles = [...rideVehicles, ...goodsVehicles, truck];
@@ -380,7 +370,7 @@ abstract final class Seed {
   /// The driver assigned when a vehicle of [kind] is booked.
   static DriverProfile driverFor(VehicleKind kind) => switch (kind) {
         VehicleKind.bike || VehicleKind.scooty || VehicleKind.scootyParcel => karthik,
-        VehicleKind.auto || VehicleKind.autoPriority || VehicleKind.autoParcel => murugan,
+        VehicleKind.auto || VehicleKind.autoParcel => murugan,
         VehicleKind.cab || VehicleKind.sedan || VehicleKind.suv => arun,
         VehicleKind.goodsBike => vignesh,
         VehicleKind.threeWheeler => selvam,

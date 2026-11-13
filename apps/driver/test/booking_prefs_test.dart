@@ -216,15 +216,11 @@ void main() {
     await tester.pump(const Duration(seconds: 5)); // snack
   });
 
-  testWidgets('Rate card: an auto driver sees Auto, Auto Priority and Parcels rates', (tester) async {
+  testWidgets('Rate card: an auto driver sees Auto and Parcels rates', (tester) async {
     await pumpRoute(tester, '/account/rate-card', overrides: [driverProfileProvider.overrideWith(_AutoDriver.new)]);
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Auto Priority'), findsOneWidget);
     expect(find.text('Base fare'), findsOneWidget);
     expect(find.text('₹25'), findsOneWidget);
-    await tester.tap(find.text('Auto Priority'));
-    await tester.pump();
-    expect(find.text('₹30'), findsOneWidget);
     await tester.tap(find.text('Parcels'));
     await tester.pump();
     expect(find.text('₹55'), findsOneWidget, reason: 'Parcel on Auto minimum fare');

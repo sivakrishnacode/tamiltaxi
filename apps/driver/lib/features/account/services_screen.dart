@@ -160,7 +160,6 @@ ServiceCopy mainServiceCopy(VehicleKind kind) {
   final kg = Seed.vehicle(kind).capacityKg;
   return switch (kind) {
     VehicleKind.scooty => (icon: kind.icon, title: 'Scooty rides', subtitle: 'Scooty rides, and Bike rides at the Bike fare'),
-    VehicleKind.auto => (icon: kind.icon, title: 'Auto rides', subtitle: 'Including Auto Priority: riders pay more to be picked first'),
     VehicleKind.threeWheeler => (
         icon: Symbols.package_2_rounded,
         title: 'Parcels',

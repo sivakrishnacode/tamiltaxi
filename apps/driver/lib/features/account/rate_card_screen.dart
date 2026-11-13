@@ -7,7 +7,7 @@ import '../../state/driver_account.dart';
 import '../../state/rate_card.dart';
 
 /// Account › Rate card: what each of the driver's services pays in the city they are in, one tab per service (an
-/// auto: Auto, Auto Priority, Parcels). In town: base fare, per km, per minute, minimum fare, then the extras
+/// auto: Auto, Parcels). In town: base fare, per km, per minute, minimum fare, then the extras
 /// (waiting at the pickup, peak, the rider's extra, the cancellation fee while it is on). Cabs also show rentals and
 /// outstation; goods trucks goods to another town. Same rates the rider app quotes.
 class RateCardScreen extends ConsumerStatefulWidget {
@@ -39,7 +39,6 @@ List<_Tab> _tabsFor(VehicleKind k) => switch (k) {
         ],
       VehicleKind.auto => [
           (label: 'Auto', kind: _Kind.inTown, vehicle: k),
-          (label: 'Auto Priority', kind: _Kind.inTown, vehicle: VehicleKind.autoPriority),
           (label: 'Parcels', kind: _Kind.inTown, vehicle: VehicleKind.autoParcel),
         ],
       VehicleKind.cab || VehicleKind.sedan || VehicleKind.suv => [
@@ -117,7 +116,7 @@ class _RateCardScreenState extends ConsumerState<RateCardScreen> {
     final r = rc.ruleFor(v);
     final t = context.type;
     // The government night fare: autos only (the API's NIGHT_FARE_KINDS).
-    final night = const {VehicleKind.auto, VehicleKind.autoPriority, VehicleKind.autoParcel}.contains(v) ? rc.autoNight : null;
+    final night = const {VehicleKind.auto, VehicleKind.autoParcel}.contains(v) ? rc.autoNight : null;
     return [
       _Section(title: 'Trip fare', lines: [
         _Line('Base fare', 'To start the trip', formatInr(r.base)),

@@ -41,7 +41,7 @@ ROWS = 2
 ONE_ROW = {'Tamil Taxi travel modes (ChatGPT).png'}
 
 # Pink Taxi copies of the vehicles a rider can book.
-PINK = ['bike', 'scooty', 'auto', 'auto_priority', 'mini', 'sedan', 'suv']
+PINK = ['bike', 'scooty', 'auto', 'mini', 'sedan', 'suv']
 PINK_HUE = 241  # #E91E63 on PIL's 0-255 hue scale (340°)
 
 CW, CH, BASE = 336, 240, 220  # canvas and the line the wheels stand on, px
@@ -89,20 +89,6 @@ def place(v, max_w, max_h):
     canvas.alpha_composite(shadow)
     canvas.alpha_composite(v, ((CW - v.width) // 2, BASE - v.height + 6))
     return canvas
-
-
-def with_bolt(auto):
-    """Auto Priority: the auto with a small navy bolt badge at its top left."""
-    im = auto.copy()
-    k = 4  # drawn large and scaled down for smooth edges
-    badge = Image.new('RGBA', (32 * k, 32 * k), (0, 0, 0, 0))
-    d = ImageDraw.Draw(badge)
-    d.ellipse((0, 0, 32 * k - 1, 32 * k - 1), fill=(30, 41, 59, 255))
-    bolt = [(18, 5), (8, 18), (15, 18), (13, 27), (24, 13), (17, 13), (19, 5)]
-    d.polygon([(x * k, y * k) for x, y in bolt], fill=(255, 255, 255, 255))
-    badge = badge.resize((32 * 2, 32 * 2), Image.LANCZOS)
-    im.alpha_composite(badge, (28, 12))
-    return im
 
 
 def with_box(scooty, goods_bike):
@@ -162,7 +148,6 @@ def main():
             sys.exit(f'{file}: found {len(found)} vehicles, expected {len(names)}')
         for name, v in zip(names, found):
             built[name] = place(v, *FIT[name])
-    built['auto_priority'] = with_bolt(built['auto'])
     built['goods_scooty'] = with_box(built['scooty'], built['goods_bike'])
     for name in PINK:
         built[f'{name}_pink'] = pink(built[name])

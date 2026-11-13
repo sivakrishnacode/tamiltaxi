@@ -1,4 +1,4 @@
-// P-10 lists every ride tier (Bike, Scooty, Auto, Auto Priority, Mini, Sedan, SUV) with its picture and the demo
+// P-10 lists every ride tier (Bike, Scooty, Auto, Mini, Sedan, SUV) with its picture and the demo
 // fares, the same numbers the API quotes for the demo route.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,12 +17,12 @@ Future<void> _openSheet(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('P-10 shows the seven ride tiers with their pictures and fares', (tester) async {
+  testWidgets('P-10 shows the six ride tiers with their pictures and fares', (tester) async {
     await pumpRoute(tester, Routes.chooseVehicle);
     await tester.pump(const Duration(seconds: 1));
     await _openSheet(tester);
 
-    const tiers = {'Bike': 35, 'Scooty': 39, 'Auto': 110, 'Auto Priority': 132, 'Mini': 132, 'Sedan': 158, 'SUV': 210};
+    const tiers = {'Bike': 35, 'Scooty': 39, 'Auto': 110, 'Mini': 132, 'Sedan': 158, 'SUV': 210};
     for (final MapEntry(key: name, value: fare) in tiers.entries) {
       expect(find.text(name, skipOffstage: false), findsWidgets, reason: name);
       expect(find.text(formatInr(fare), skipOffstage: false), findsWidgets, reason: '$name $fare');
@@ -33,13 +33,12 @@ void main() {
         of: find.byType(VehicleOptionCard, skipOffstage: false),
         matching: find.byType(VehicleArt, skipOffstage: false),
       ),
-      findsNWidgets(9),
+      findsNWidgets(8),
     );
     expect(Seed.rideVehicles.map((v) => v.kind), [
       VehicleKind.bike,
       VehicleKind.scooty,
       VehicleKind.auto,
-      VehicleKind.autoPriority,
       VehicleKind.cab,
       VehicleKind.sedan,
       VehicleKind.suv,
@@ -57,9 +56,9 @@ void main() {
     expect(markers(MapVehicleType.auto), 0);
     expect(markers(MapVehicleType.car), 0);
     await _openSheet(tester);
-    await tester.ensureVisible(find.text('Auto Priority'));
+    await tester.ensureVisible(find.text('Auto').first);
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.text('Auto Priority'));
+    await tester.tap(find.text('Auto').first);
     await tester.pump(const Duration(milliseconds: 300));
     expect(markers(MapVehicleType.auto), 2);
     expect(markers(MapVehicleType.bike), 0);
@@ -98,16 +97,16 @@ void main() {
     expect(markers(MapVehicleType.car), findsNWidgets(3));
   });
 
-  test('every ride tier has a render; Auto Priority is not a driver vehicle', () {
+  test('every ride tier has a render; parcel tiers are not driver vehicles', () {
     for (final v in Seed.rideVehicles) {
       expect(v.kind.artAsset, isNotNull, reason: v.name);
     }
-    expect(VehicleKind.autoPriority.isDriverVehicle, isFalse);
+    expect(VehicleKind.autoParcel.isDriverVehicle, isFalse);
     expect(VehicleKind.scooty.isTwoWheeler, isTrue);
     expect(VehicleKind.suv.isRide, isTrue);
     expect(VehicleKind.goodsBike.isGoods, isTrue);
     expect(VehicleKind.bike.servedBy, [VehicleKind.bike, VehicleKind.scooty]);
-    expect(VehicleKind.autoPriority.servedBy, [VehicleKind.auto]);
+    expect(VehicleKind.autoParcel.servedBy, [VehicleKind.auto, VehicleKind.threeWheeler]);
     expect(VehicleKind.sedan.servedBy, [VehicleKind.sedan]);
   });
 }

@@ -412,25 +412,6 @@
       }
     },
     {
-      "name": "Auto Priority, same route, no peak",
-      "input": {
-        "vehicleKind": "AUTO_PRIORITY",
-        "distanceKm": 4.2,
-        "durationMin": 14,
-        "multiplier": 1
-      },
-      "expected": {
-        "base": 6,
-        "distanceCharge": 126,
-        "timeCharge": 0,
-        "minFareTopUp": 0,
-        "subtotal": 132,
-        "multiplier": 1,
-        "peakCharge": 0,
-        "total": 132
-      }
-    },
-    {
       "name": "Sedan, same route, peak 1.2x",
       "input": {
         "vehicleKind": "SEDAN",

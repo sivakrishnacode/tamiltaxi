@@ -53,6 +53,8 @@ pre-releases on GitHub.
   as they ride. Needs the API's `GET /places/popular`.
 - A new map look: warm sand-coloured land, highways in a soft coral with their road numbers, and landmarks shown (the
   airport, railway and bus stations, hospitals, temples, parks), so the map is easier to read. Was a plain grey map.
+- No Auto Priority: Choose a ride lists Bike, Scooty, Auto, Mini, Sedan and SUV. (The API stops quoting it, so
+  installed versions already stop showing it.)
 
 ### 0.1.2 (code 3) · 4 Nov 2026
 
@@ -127,6 +129,8 @@ Release: `passenger-v0.1.0+1` at `42008b6`
 - No driver plans in the app: the Plan tab, Choose a plan, UPI Autopay, "Payment failed" and the plan states on Home
   (grace, expired, paused) are removed, along with the plan prices on Choose vehicle and the "Plan & Autopay" help
   topic. Plans were already switched off, so drivers see no change.
+- No Auto Priority: an auto driver's Rate card shows Auto and Parcels, and Services says "Passengers, in town" for
+  auto rides.
 
 ### 0.1.3 (code 5) · 10 Nov 2026
 

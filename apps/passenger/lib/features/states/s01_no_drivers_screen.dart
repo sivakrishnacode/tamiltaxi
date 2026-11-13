@@ -48,14 +48,14 @@ class S01NoDriversScreen extends ConsumerWidget {
     final ride = ref.watch(rideFlowProvider);
     // Suggest an auto for two-wheelers and cars, a Mini for autos.
     final alt = switch (ride.vehicle) {
-      VehicleKind.auto || VehicleKind.autoPriority => VehicleKind.cab,
+      VehicleKind.auto => VehicleKind.cab,
       _ => VehicleKind.auto,
     };
     final altQuote = ride.quotes.firstWhere((q) => q.vehicle.kind == alt, orElse: () => ride.quote);
     final plural = switch (ride.vehicle) {
       VehicleKind.bike => 'bikes',
       VehicleKind.scooty => 'scooters',
-      VehicleKind.auto || VehicleKind.autoPriority => 'autos',
+      VehicleKind.auto => 'autos',
       VehicleKind.cab || VehicleKind.sedan || VehicleKind.suv => 'cars',
       _ => 'drivers',
     };

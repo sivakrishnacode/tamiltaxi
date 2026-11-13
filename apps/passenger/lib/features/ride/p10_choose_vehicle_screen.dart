@@ -146,8 +146,8 @@ class _P10ChooseVehicleScreenState extends ConsumerState<P10ChooseVehicleScreen>
                       pickup: noPickup ? null : state.pickup.location,
                       drop: state.drop.location,
                       route: route,
-                      // The free vehicles that could take the selected tier (bikes and scooters for Bike, autos for
-                      // Auto Priority), like Rapido.
+                      // The free vehicles that could take the selected tier (bikes and scooters for Bike), like
+                      // Rapido.
                       vehicles: noPickup ? const [] : nearbyMarkers(ref, state.pickup.location, kinds: state.vehicle.servedBy),
                       // The route fills the map above the sheet, like RedTaxi's.
                       fitPoints: noPickup ? null : route,
