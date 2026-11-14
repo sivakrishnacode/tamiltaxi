@@ -30,6 +30,8 @@ pre-releases on GitHub.
 
 ### Next release: 0.1.3 (code 4)
 
+- Home: the Home, Work and + shortcuts under "Where are you going?" use the main coral, like its pin (they were a
+  darker shade).
 - Place searches (Where are you going, Outstation, the place pickers) start from the first letter: no more "Type at
   least 4 letters". Results come a second after you stop typing, so the app asks Google once per pause.
 - After signing in, the app asks for location on Home again. The notification prompt that appears at sign-in used to

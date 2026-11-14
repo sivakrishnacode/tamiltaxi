@@ -661,7 +661,7 @@ class _Pill extends StatelessWidget {
               mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
               mainAxisAlignment: text == null ? MainAxisAlignment.center : MainAxisAlignment.start,
               children: [
-                Icon(icon, size: 20, color: TtColors.coral600, fill: accent ? 0 : 1),
+                Icon(icon, size: 20, color: TtColors.coral500, fill: accent ? 0 : 1),
                 if (title != null) ...[
                   const SizedBox(width: 8),
                   Flexible(
