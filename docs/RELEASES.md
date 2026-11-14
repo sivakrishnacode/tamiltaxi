@@ -28,8 +28,25 @@ pre-releases on GitHub.
 
 ## Tamil Taxi (rider) · `com.tamiltaxi.passenger`
 
-### Next release: 0.1.3 (code 4)
+### Next release: 0.1.4 (code 5)
 
+Nothing yet.
+
+### 0.1.3 (code 4) · 14 Nov 2026
+
+Release: `passenger-v0.1.3+4` at `63888a0`
+
+- **Track:** Production (India). **Status:** bundle built 14 Nov 2026, `dist/tamiltaxi-passenger-0.1.3-4.aab` (upload
+  key, 64.9 MB); to upload in Play Console. No new permissions; Data safety unchanged (Google Play's in-app review
+  sheet sends us nothing). The API it needs (place search from the first letter, popular places) is on staging
+  since 14 Nov. The store screenshots still show the older Choose a ride and map; retake them when convenient.
+- **Built from** `63888a0`.
+- **Release notes:** "Choose a ride, redesigned: your route above every ride, with the distance and time at a glance.
+  Search places from the first letter, and type any town to book an outstation cab. New riders see popular places on
+  Home. Maps in Google's own look. Outstation round trips start as same-day trips, with waiting shown clearly. Home
+  asks for your location again after sign-in."
+
+- Account shows the app's version (it said 0.1.0 since the first release).
 - Home: the Home, Work and + shortcuts under "Where are you going?" use the main coral, like its pin (they were a
   darker shade).
 - Place searches (Where are you going, Outstation, the place pickers) start from the first letter: no more "Type at
@@ -126,7 +143,21 @@ Release: `passenger-v0.1.0+1` at `42008b6`
 
 ## Tamil Taxi Driver · `com.tamiltaxi.driver`
 
-### Next release: 0.1.4 (code 6)
+### Next release: 0.1.5 (code 7)
+
+Nothing yet.
+
+### 0.1.4 (code 6) · 14 Nov 2026
+
+Release: `driver-v0.1.4+6` at `63888a0`
+
+- **Track:** Production (India). **Status:** bundle built 14 Nov 2026, `dist/tamiltaxi-driver-0.1.4-6.aab` (upload key,
+  64.9 MB); to upload in Play Console. No new permissions or plugins since 0.1.3; Data safety unchanged. If 0.1.3
+  was never uploaded, this one carries its changes too: add the 0.1.3 notes.
+- **Built from** `63888a0`.
+- **Release notes:** "Maps in Google's own look, with a darker route that is easier to see on every trip. A cleaner
+  demand map when you zoom in. Add an area searches from the first letter. Tamil Taxi stays free for drivers: the
+  old plan screens are gone from the app."
 
 - Add an area (Go To) searches from the first letter, a second after you stop typing, like the rider app; no more
   "Keep typing to search".
@@ -299,8 +330,17 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Staging runs `5ec22ea` (API and admin).
+Staging runs `63888a0` (API and admin).
 
+Nothing yet.
+
+### 14 Nov 2026 · API and admin at `63888a0`
+
+Release: `staging-2026-11-14` at `63888a0`
+
+- Deployed before the rider 0.1.3 and driver 0.1.4 uploads, which search places from the first letter. Migrations
+  `20261113180000_remove_driver_plans` and `20261113190000_remove_auto_priority` applied at start. Backup
+  `/opt/tamiltaxi/backups/20261114-63888a0`; full record in [using.tech.md](tech-docs/using.tech.md) §9b.
 - **No driver plans in the admin (admin):** Setup › Driver plans (Plans and Payments) is gone, with the Paid driver
   plans, Free trial and Grace period settings, the plan column in driver lists, the Subscriptions and Payments cards
   on a driver's page, the dashboard's Driver plans tile and the payments CSV export. The Finance permission is now

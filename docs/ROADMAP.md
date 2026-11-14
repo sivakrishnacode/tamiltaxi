@@ -112,6 +112,48 @@ sheet.
 
 ---
 
+## Rider 0.1.3
+
+> The next Tamil Taxi (rider) upload to Google Play
+
+### Ship Tamil Taxi (rider) 0.1.3 to Google Play
+
+Labels: passenger, release
+
+What goes in it is listed under **Tamil Taxi (rider) › 0.1.3** in [RELEASES.md](RELEASES.md): Choose a ride like
+Namma Yatri's, place search from the first letter with other towns offering outstation, popular places for new
+riders, Google's own map look, same-day outstation round trips and the location prompt after sign-in.
+
+- [x] Raise `version:` in `apps/passenger/pubspec.yaml` to `0.1.3+4` (and the Account version line)
+- [x] Build the bundle: `cd apps/passenger && ../../scripts/flutter.sh build appbundle` (upload key)
+- [x] Deploy the API it needs to staging first (place search from the first letter): `63888a0`, 14 Nov 2026
+- [ ] Upload it to Production (India) with the release notes in RELEASES.md
+- [ ] On a Play install: "Ooty" in Where are you going offers outstation; one letter searches after a pause; maps
+  are not blank
+- [ ] Retake the store screenshots that show Choose a ride or the map (both changed since 10 Nov)
+- [x] In RELEASES.md, turn "Next release" into the 0.1.3 entry with its `Release:` line
+
+---
+
+## Driver 0.1.4
+
+> The next Tamil Taxi Driver upload to Google Play
+
+### Ship Tamil Taxi Driver 0.1.4 to Google Play
+
+Labels: driver, release
+
+What goes in it is listed under **Tamil Taxi Driver › 0.1.4** in [RELEASES.md](RELEASES.md): Google's own map look,
+the darker trip route, the clean demand honeycomb, Add an area from the first letter and no plan screens.
+
+- [x] Raise `version:` in `apps/driver/pubspec.yaml` to `0.1.4+6` (and `kDriverAppVersion`)
+- [x] Build the bundle: `cd apps/driver && ../../scripts/flutter.sh build appbundle` (upload key)
+- [ ] Upload it to Production (India) with the release notes in RELEASES.md (with 0.1.3's if 0.1.3 never went up)
+- [ ] On a Play install: the Home map's demand hexes, a trip route, and Add an area from one letter
+- [x] In RELEASES.md, turn "Next release" into the 0.1.4 entry with its `Release:` line
+
+---
+
 ## Production launch
 
 > Both apps on Google Play production in India, with launch-grade operations
