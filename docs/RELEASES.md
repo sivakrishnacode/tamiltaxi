@@ -314,6 +314,11 @@ Staging runs `5ec22ea` (API and admin).
   **Migration** `20261113190000_remove_auto_priority` turns its trips into Auto trips (fares kept), drops it from
   "Book any" lists and surge zones (a surge for it alone becomes an Auto surge), deletes its per-city fares and
   removes the enum value. Installed rider apps show the API's quotes, so they stop offering it at once.
+- **Other towns in the drop search (API):** `GET /places/autocomplete` with the pickup (`lat` / `lng`, sent by the
+  rider app's "Where are you going?" drop field) no longer stops at the city's edge: results lean towards the pickup,
+  so Ooty or Palakkad are listed from Coimbatore and the app's "Book outstation instead?" sheet opens for them, like
+  Rapido. Searches without the pickup (the pickup field, place pickers, the admin map) stay inside one city.
+  Installed rider apps get it at once.
 
 ### 12 Nov 2026 (second) · API and admin at `5ec22ea`
 

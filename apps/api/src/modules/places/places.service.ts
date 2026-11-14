@@ -8,6 +8,7 @@ import { parseLastLocation, riderLastPinKey } from '../drivers/last-location.js'
 import { estimateRoute, haversineMeters } from '../fares/fare-engine.js';
 import type { PlaceSuggestion, ResolvedPlace } from '../maps/google-maps.client.js';
 import { GeoService, type PopularPlace } from '../geo/geo.service.js';
+import type { LatLngBounds } from '../geo/h3.util.js';
 import { AUTOCOMPLETE_MIN_CHARS, MapsService } from '../maps/maps.service.js';
 
 /** A popular outstation drop near a pickup ([PlacesService.outstationDestinations]). */
@@ -48,17 +49,20 @@ export class PlacesService {
   }
 
   /**
-   * Google Places Autocomplete inside one city's service area, with each suggestion's road distance from [origin]
-   * (the pickup) when given; falls back to seeded search (ids prefixed "local:", straight-line × 1.3 distance). The
-   * city is the one [origin] is in, else the one around [userId]'s last map position (the apps send no origin while
-   * the pickup itself is searched), else the nearest ([GeoService.serviceBounds]). Under [AUTOCOMPLETE_MIN_CHARS]
-   * characters: no results, no lookup.
+   * Google Places Autocomplete, with each suggestion's road distance from [origin] (the pickup) when given; falls
+   * back to seeded search (ids prefixed "local:", straight-line × 1.3 distance). A drop search (the app sends the
+   * pickup as [origin]) and an outstation one ([anywhere]) list other towns too, leaning towards the pickup: the app
+   * offers outstation for a drop beyond the city, like Rapido. Without an origin (the pickup itself, place pickers,
+   * the admin map) only one city's service area: the one around [userId]'s last map position, else the nearest
+   * ([GeoService.serviceBounds]). Under [AUTOCOMPLETE_MIN_CHARS] characters: no results, no lookup.
    */
   async autocomplete(params: { input: string; sessionToken: string; origin?: { lat: number; lng: number }; anywhere?: boolean; userId?: string }): Promise<{ source: 'google' | 'local'; results: PlaceSuggestion[] }> {
     if (MapsService.normaliseInput(params.input).length < AUTOCOMPLETE_MIN_CHARS) return { source: this.maps.isGoogleEnabled ? 'google' : 'local', results: [] };
-    // Outstation drops are other towns: no service-area restriction, results lean towards the pickup.
-    const near = params.origin ?? (params.userId ? parseLastLocation(await this.redis.get(riderLastPinKey(params.userId))) : null);
-    const restriction = params.anywhere ? null : await this.geo.serviceBounds(near);
+    let restriction: LatLngBounds | null = null;
+    if (!params.anywhere && !params.origin) {
+      const near = params.userId ? parseLastLocation(await this.redis.get(riderLastPinKey(params.userId))) : null;
+      restriction = await this.geo.serviceBounds(near);
+    }
     const google = await this.maps.autocomplete({ input: params.input, sessionToken: params.sessionToken, origin: params.origin, restriction });
     if (google) return { source: 'google', results: google };
     const local = await this.search(params.input);

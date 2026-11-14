@@ -195,6 +195,10 @@ doorstep."; another app pushed "Native Poga Plan Ah? Just tap. Book One-Way Drop
 | Festival pushes | Marketing pushes to everyone | Admin › Automations › Campaigns: scheduled topic push that opens Outstation, Rentals, Parcel or Home |
 | Not annoying | Unknown | Quiet hours (22:00–08:00 IST), at most 2 reminders a rider a day, one per place a day, own Android channel |
 
+14 Nov 2026: the sheet never opened from typing. P-08's search was limited to the city's rectangle (28 Sep), so
+Ooty was never listed; only recents and map pins reached it. The drop search now leans towards the pickup instead of
+stopping at the city edge (the pickup field and place pickers stay inside the city).
+
 Learned: reminders only pay off if they are rare and right; we log each one (`Reminder`) and show "booked within an
 hour" per kind in the admin, so we can switch off what doesn't convert. Gaps: no in-app opt-out (only the Android
 channel, SD-18); campaigns go to every rider, not per city (SD-19).
