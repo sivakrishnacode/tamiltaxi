@@ -47,7 +47,7 @@ void main() {
     expect(calls, ['GET /v1/me', 'POST /v1/me/saved-places']);
   });
 
-  test('search waits for 4 letters (no API call before), then keeps one session until a place is picked', () async {
+  test('search asks from the first letter (blank lists the recents), and keeps one session until a place is picked', () async {
     final calls = <String>[];
     final client = MockClient((req) async {
       calls.add('${req.url.path} ${req.url.queryParameters['q'] ?? ''} ${req.url.queryParameters['session'] ?? ''}');
@@ -57,13 +57,12 @@ void main() {
     });
     SharedPreferences.setMockInitialValues({});
     final repo = ApiPlacesRepository(ApiClient(baseUrl: 'http://api.test/v1', session: await ApiSession.load(), client: client));
-    expect(await repo.search('  bro '), isEmpty);
-    expect(calls, isEmpty, reason: 'under 4 letters: Google is not asked');
-    expect(await repo.search(''), isEmpty, reason: 'empty: the recent drops');
+    expect(await repo.search('  '), isEmpty, reason: 'blank: the recent drops');
     expect(calls.single, startsWith('/v1/trips'));
     calls.clear();
 
-    expect((await repo.search('broo')).single.name, 'Brookefields Mall');
+    expect((await repo.search(' b ')).single.name, 'Brookefields Mall');
+    expect(calls.single, startsWith('/v1/places/autocomplete b '), reason: 'one letter is enough, trimmed');
     await repo.search('brook');
     final sessions = {for (final c in calls) c.split(' ').last};
     expect(sessions, hasLength(1), reason: 'one session token per search session');
