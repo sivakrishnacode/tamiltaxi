@@ -18,8 +18,6 @@ const DAY_S = 86_400;
  */
 const TTL = { geocode: 30 * DAY_S, route: 6 * 3600, travel: 15 * 60, autocomplete: DAY_S, place: 30 * DAY_S, session: 300 } as const;
 
-/** Autocomplete needs this many characters (trimmed) before any lookup: shorter input answers [] at no cost. */
-export const AUTOCOMPLETE_MIN_CHARS = 4;
 /**
  * A search session's autocomplete calls are free when Place Details (≈ the price of 1.8 autocomplete calls) ends it,
  * else billed one by one. So a cached place is served only while the session made at most this many billed calls;
@@ -64,12 +62,12 @@ export class MapsService {
   }
 
   /**
-   * Places Autocomplete: [] under [AUTOCOMPLETE_MIN_CHARS] (no call), then the cached answer (a day), then Google
+   * Places Autocomplete: [] for blank input (no call), then the cached answer (a day), then Google
    * with the client's session token. Null without Google or when it fails (callers fall back to seeded places).
    */
   async autocomplete(params: { input: string; sessionToken: string; restriction?: LatLngBounds | null; origin?: LatLngLiteral }): Promise<PlaceSuggestion[] | null> {
     const input = MapsService.normaliseInput(params.input);
-    if (input.length < AUTOCOMPLETE_MIN_CHARS) return [];
+    if (!input) return [];
     if (!this.isGoogleEnabled) return null;
     const key = MapsService.autocompleteKey(params);
     const hit = await this.redis.get(key);

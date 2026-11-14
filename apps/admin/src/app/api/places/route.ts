@@ -9,7 +9,7 @@ export async function GET(request: NextRequest) {
   if (!token) return NextResponse.json({ message: "Signed out" }, { status: 401 });
   const q = request.nextUrl.searchParams.get("q")?.trim() ?? "";
   const session = request.nextUrl.searchParams.get("session") ?? "";
-  // The API looks nothing up below 4 characters.
+  // The admin map searches from 4 characters (each Google call costs).
   if (q.length < 4) return NextResponse.json({ source: "local", results: [] });
   try {
     const res = await fetch(apiUrl(apiBaseUrl(), "/places/autocomplete", { q: q.slice(0, 80), session }), {

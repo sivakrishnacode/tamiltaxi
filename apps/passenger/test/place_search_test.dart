@@ -1,5 +1,5 @@
-// Live place search: nothing is asked under 4 letters (recents stay with a hint), one request after a pause, and a
-// failed search shows Retry rather than loading rows.
+// Live place search: from the first letter, one request once typing pauses for a second ([kPlaceSearchDebounce]), and
+// a failed search shows Retry rather than loading rows.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -10,7 +10,7 @@ import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
 
 import 'support/harness.dart';
 
-/// Answers like [ApiPlacesRepository] (nothing under 4 letters) and records every query it gets.
+/// Answers like [ApiPlacesRepository] and records every query it gets.
 class _LivePlaces extends MockPlacesRepository {
   _LivePlaces(super.db, super.settings, this.asked, {this.fail = false});
   final List<String> asked;
@@ -21,7 +21,6 @@ class _LivePlaces extends MockPlacesRepository {
     asked.add(query);
     final q = query.trim();
     if (q.isEmpty) return anywhere ? const [] : Seed.recentDestinations;
-    if (q.length < kMinPlaceQuery) return const [];
     if (fail) throw const OfflineException();
     return super.search(query, origin: origin, anywhere: anywhere);
   }
@@ -41,7 +40,7 @@ Future<List<Override>> _live(WidgetTester tester, List<String> asked, {bool fail
 }
 
 void main() {
-  testWidgets('P-08: under 4 letters the recents stay with a hint; the search starts at 4, after a pause', (tester) async {
+  testWidgets('P-08: the search starts from the first letter, once typing pauses for a second', (tester) async {
     final asked = <String>[];
     await pumpRoute(tester, Routes.search, overrides: await _live(tester, asked));
     expect(asked, ['']);
@@ -49,46 +48,41 @@ void main() {
     final drop = find.byType(TextField).last;
     for (final text in ['B', 'Br', 'Bro']) {
       await tester.enterText(drop, text);
-      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 300));
     }
     await tester.pump(const Duration(milliseconds: 500));
-    expect(asked, [''], reason: 'nothing searched below 4 letters; the recents were kept');
-    expect(find.text('Type at least 4 letters to search'), findsOneWidget);
-    expect(find.text(Seed.recentDestinations.first.name), findsOneWidget);
-
-    await tester.enterText(drop, 'Broo');
-    await tester.pump(const Duration(milliseconds: 200));
-    await tester.enterText(drop, 'Brook');
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(asked, ['', 'Brook'], reason: 'one request once typing pauses');
-    expect(find.text('Type at least 4 letters to search'), findsNothing);
+    expect(asked, [''], reason: 'still waiting for the pause');
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(asked, ['', 'Bro'], reason: 'one request once typing pauses');
     await tester.pump(const Duration(seconds: 2));
   });
 
-  testWidgets('place sheet (parcel, saved places): short text lists the recents with the hint', (tester) async {
+  testWidgets('place sheet (parcel, saved places): one letter searches; cleared text lists the recents again', (tester) async {
     final asked = <String>[];
     await pumpRoute(tester, Routes.savedPlaceEditor(), overrides: await _live(tester, asked));
     await tester.tap(find.text('Choose'));
     await tester.pump(const Duration(milliseconds: 600));
-    await tester.enterText(find.byType(TextField).last, 'Gan');
-    await tester.pump(const Duration(milliseconds: 600));
-    expect(asked, ['']);
-    expect(find.text('Type at least 4 letters to search'), findsOneWidget);
+    final field = find.byType(TextField).last;
+    await tester.enterText(field, 'G');
+    await tester.pump(const Duration(milliseconds: 1100));
+    expect(asked, ['', 'G']);
+
+    await tester.enterText(field, '');
+    await tester.pump();
+    expect(asked, ['', 'G'], reason: 'the recents are kept, not asked again');
     expect(find.text(Seed.recentDestinations.first.name), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
   });
 
   testWidgets('P-35b: a failed search shows why and Retry, no loading rows under it', (tester) async {
     final asked = <String>[];
     await pumpRoute(tester, Routes.outstationSearch, overrides: await _live(tester, asked, fail: true));
-    await tester.enterText(find.byType(TextField).last, 'Oo');
+    await tester.enterText(find.byType(TextField).last, 'O');
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('Type at least 4 letters to search'), findsOneWidget);
-    expect(asked, isEmpty);
-
-    await tester.enterText(find.byType(TextField).last, 'Ooty');
-    await tester.pump(const Duration(milliseconds: 500));
+    expect(asked, isEmpty, reason: 'still waiting for the pause');
+    await tester.pump(const Duration(milliseconds: 600));
     await tester.pump();
-    expect(asked, ['Ooty']);
+    expect(asked, ['O']);
     expect(find.textContaining("You're offline"), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
     expect(find.byType(SkeletonBox), findsNothing);

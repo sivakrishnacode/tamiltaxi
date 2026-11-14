@@ -28,9 +28,6 @@ class P08SearchScreen extends ConsumerStatefulWidget {
 }
 
 class _P08SearchScreenState extends ConsumerState<P08SearchScreen> {
-  /// ~350 ms so Google autocomplete is not called on every keystroke.
-  static const _debounce = Duration(milliseconds: 350);
-
   late final TextEditingController _drop = TextEditingController(text: widget.showcase ? 'Brook' : '');
   final TextEditingController _pickup = TextEditingController();
   final FocusNode _pickupFocus = FocusNode();
@@ -47,13 +44,8 @@ class _P08SearchScreenState extends ConsumerState<P08SearchScreen> {
   /// The text being searched (drop or pickup field).
   String _query = '';
 
-  /// Live: the text is shorter than [kMinPlaceQuery]: the recent places stay listed, with a hint.
-  bool _tooShort = false;
-
-  /// What an empty search lists (recent drops), kept so short text doesn't ask again on every keystroke.
+  /// What an empty search lists (recent drops), kept so clearing the text doesn't ask again.
   List<Place>? _recents;
-
-  bool get _live => ref.read(isLiveApiProvider);
 
   @override
   void initState() {
@@ -80,33 +72,22 @@ class _P08SearchScreenState extends ConsumerState<P08SearchScreen> {
     super.dispose();
   }
 
-  /// Live text under [kMinPlaceQuery] characters (but not empty): too short to search.
-  bool _isShort(String q) => _live && q.trim().isNotEmpty && q.trim().length < kMinPlaceQuery;
-
   void _onChanged(String q) {
     _timer?.cancel();
-    if (_isShort(q)) {
-      // Nothing is searched yet: the recent places, then the hint.
-      _search(q);
-      return;
-    }
     // An answer still on its way is for older text: drop it.
     _request++;
     setState(() {
       _query = q;
-      _tooShort = false;
       _loading = true;
     });
-    _timer = Timer(_debounce, () => _search(q));
+    _timer = Timer(kPlaceSearchDebounce, () => _search(q));
   }
 
   Future<void> _search(String q) async {
     final id = ++_request;
-    final short = _isShort(q);
-    final cached = q.trim().isEmpty || short ? _recents : null;
+    final cached = q.trim().isEmpty ? _recents : null;
     setState(() {
       _query = q;
-      _tooShort = short;
       _loading = cached == null;
       _offline = false;
       if (cached != null) _results = _withoutPickup(cached);
@@ -114,11 +95,11 @@ class _P08SearchScreenState extends ConsumerState<P08SearchScreen> {
     if (cached != null) return;
     try {
       final pickup = ref.read(rideFlowProvider).pickup.location;
-      // Searching the pickup itself: no distance from it. Short text lists the recents (the empty search).
-      final results = await ref.read(placesRepositoryProvider).search(short ? '' : q, origin: _editingPickup ? null : pickup);
+      // Searching the pickup itself: no distance from it.
+      final results = await ref.read(placesRepositoryProvider).search(q, origin: _editingPickup ? null : pickup);
       if (!mounted || id != _request) return;
       setState(() {
-        if (short || q.trim().isEmpty) _recents = results;
+        if (q.trim().isEmpty) _recents = results;
         _results = _withoutPickup(results);
         _loading = false;
       });
@@ -354,12 +335,7 @@ class _P08SearchScreenState extends ConsumerState<P08SearchScreen> {
         ),
       );
     }
-    const hint = Padding(
-      padding: EdgeInsets.symmetric(horizontal: TtSpacing.l),
-      child: SearchMinLengthHint(),
-    );
     if (_results.isEmpty) {
-      if (_tooShort) return const Align(alignment: Alignment.topCenter, child: hint);
       final q = _query.trim();
       return Padding(
         padding: const EdgeInsets.all(TtSpacing.xl),
@@ -371,14 +347,12 @@ class _P08SearchScreenState extends ConsumerState<P08SearchScreen> {
       );
     }
     final pickup = ref.read(rideFlowProvider).pickup;
-    final lead = _tooShort ? 1 : 0;
     return ListView.separated(
       padding: EdgeInsets.zero,
-      itemCount: _results.length + lead,
-      separatorBuilder: (_, i) => i < lead ? const SizedBox.shrink() : const Divider(height: 1, indent: 68),
+      itemCount: _results.length,
+      separatorBuilder: (_, _) => const Divider(height: 1, indent: 68),
       itemBuilder: (context, index) {
-        if (index < lead) return hint;
-        final p = _results[index - lead];
+        final p = _results[index];
         final icon = _iconFor(p);
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: TtSpacing.l),

@@ -37,9 +37,6 @@ class _P35bOutstationSearchScreenState extends ConsumerState<P35bOutstationSearc
   String? _pickError;
   String? _resolving;
 
-  /// Live search starts at [kMinPlaceQuery] letters (each autocomplete request costs); the seed search at 2.
-  int get _minLength => ref.read(isLiveApiProvider) ? kMinPlaceQuery : 2;
-
   @override
   void dispose() {
     _debounce?.cancel();
@@ -55,8 +52,8 @@ class _P35bOutstationSearchScreenState extends ConsumerState<P35bOutstationSearc
       _searchError = null;
       _pickError = null;
     });
-    if (q.trim().length < _minLength) return;
-    _debounce = Timer(const Duration(milliseconds: 350), () => _search(q));
+    if (q.trim().isEmpty) return;
+    _debounce = Timer(kPlaceSearchDebounce, () => _search(q));
   }
 
   Future<void> _search(String q) async {
@@ -107,7 +104,7 @@ class _P35bOutstationSearchScreenState extends ConsumerState<P35bOutstationSearc
             double.parse(pickup.longitude.toStringAsFixed(2)),
           )));
     final typed = _query.trim();
-    final searching = typed.length >= _minLength;
+    final searching = typed.isNotEmpty;
     final list = searching ? (_results ?? const <Place>[]) : (popular.value ?? const <Place>[]);
 
     return Scaffold(
@@ -128,7 +125,6 @@ class _P35bOutstationSearchScreenState extends ConsumerState<P35bOutstationSearc
               child: Text(_pickError!, style: t.bodySmall.copyWith(color: TtColors.error)),
             ),
           if (!searching) ...[
-            if (typed.isNotEmpty) const SearchMinLengthHint(padding: EdgeInsets.only(bottom: TtSpacing.m)),
             Text('POPULAR FROM HERE', style: t.overline),
             const SizedBox(height: TtSpacing.s),
             if (popular.isLoading)

@@ -48,15 +48,16 @@ abstract interface class AuthRepository {
   Future<PassengerProfile> updateProfile(PassengerProfile profile);
 }
 
-/// Live place search asks the API from this many characters (trimmed); the apps show recents and a hint below it.
-const int kMinPlaceQuery = 4;
+/// How long a place search waits after the last key before it asks: once the rider pauses, not every few letters
+/// (each Google autocomplete request costs). Searches start from the first letter.
+const Duration kPlaceSearchDebounce = Duration(seconds: 1);
 
 /// Search, saved places and reverse geocoding.
 abstract interface class PlacesRepository {
   Place get currentLocation;
 
   /// Places matching [query]. [origin] (the pickup): live suggestions then carry [Place.distanceKm]. [anywhere]:
-  /// outstation search, beyond the service area (other towns). Live: nothing under [kMinPlaceQuery] characters.
+  /// outstation search, beyond the service area (other towns).
   Future<List<Place>> search(String query, {LatLng? origin, bool anywhere = false});
 
   /// Completes a [search] result before it is used as a pickup / drop: Google suggestions

@@ -30,6 +30,8 @@ pre-releases on GitHub.
 
 ### Next release: 0.1.3 (code 4)
 
+- Place searches (Where are you going, Outstation, the place pickers) start from the first letter: no more "Type at
+  least 4 letters". Results come a second after you stop typing, so the app asks Google once per pause.
 - After signing in, the app asks for location on Home again. The notification prompt that appears at sign-in used to
   cancel it, so location was only asked when the locate button was tapped. Now the location prompt follows right after.
 - Maps: the ETA bubble on "Driver on the way" and the labels on "Not in your area yet" stay on their place while the
@@ -124,6 +126,8 @@ Release: `passenger-v0.1.0+1` at `42008b6`
 
 ### Next release: 0.1.4 (code 6)
 
+- Add an area (Go To) searches from the first letter, a second after you stop typing, like the rider app; no more
+  "Keep typing to search".
 - Home map: zoomed in, a busy area's small hexagons replace the big one instead of sitting on top of it, so
   the demand map is a clean honeycomb (the two outlines no longer cross).
 - Trip maps (to the pickup, the ride, deliveries, the Meter's route): the route is a dark, slightly thicker line,
@@ -319,6 +323,8 @@ Staging runs `5ec22ea` (API and admin).
   so Ooty or Palakkad are listed from Coimbatore and the app's "Book outstation instead?" sheet opens for them, like
   Rapido. Searches without the pickup (the pickup field, place pickers, the admin map) stay inside one city.
   Installed rider apps get it at once.
+- **Place search from the first letter (API):** `GET /places/autocomplete` answers from one character (it was four);
+  only blank text looks nothing up. Installed apps still wait for four letters until their next release.
 
 ### 12 Nov 2026 (second) · API and admin at `5ec22ea`
 

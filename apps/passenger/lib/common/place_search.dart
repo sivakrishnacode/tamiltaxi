@@ -45,9 +45,6 @@ class _PlaceSearchSheet extends ConsumerStatefulWidget {
 }
 
 class _PlaceSearchSheetState extends ConsumerState<_PlaceSearchSheet> {
-  /// ~350 ms so Google autocomplete is not called on every keystroke.
-  static const _debounce = Duration(milliseconds: 350);
-
   Timer? _timer;
   int _request = 0;
   String _query = '';
@@ -56,10 +53,8 @@ class _PlaceSearchSheetState extends ConsumerState<_PlaceSearchSheet> {
   String? _resolving;
   List<Place> _results = const [];
 
-  /// What the empty search lists (recent places), shown again while the text is too short to search.
+  /// What the empty search lists (recent places), shown again when the text is cleared.
   List<Place> _recents = const [];
-
-  bool get _live => ref.read(isLiveApiProvider);
 
   @override
   void initState() {
@@ -73,14 +68,10 @@ class _PlaceSearchSheetState extends ConsumerState<_PlaceSearchSheet> {
     super.dispose();
   }
 
-  /// Live text under [kMinPlaceQuery] characters (but not empty): too short to search (live search starts there).
-  bool _isShort(String q) => _live && q.trim().isNotEmpty && q.trim().length < kMinPlaceQuery;
-
   void _onChanged(String q) {
     _timer?.cancel();
-    final empty = q.trim().isEmpty;
-    if (empty || _isShort(q)) {
-      // Nothing to search yet: the recent places again (with the hint while typing).
+    if (q.trim().isEmpty) {
+      // Nothing to search: the recent places again.
       _request++;
       setState(() {
         _query = q;
@@ -96,7 +87,7 @@ class _PlaceSearchSheetState extends ConsumerState<_PlaceSearchSheet> {
       _query = q;
       _loading = true;
     });
-    _timer = Timer(_debounce, () => _search(q));
+    _timer = Timer(kPlaceSearchDebounce, () => _search(q));
   }
 
   Future<void> _search(String q) async {
@@ -145,7 +136,6 @@ class _PlaceSearchSheetState extends ConsumerState<_PlaceSearchSheet> {
   Widget build(BuildContext context) {
     final t = context.type;
     final q = _query.trim();
-    final tooShort = _isShort(_query);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -185,8 +175,6 @@ class _PlaceSearchSheetState extends ConsumerState<_PlaceSearchSheet> {
             padding: EdgeInsets.symmetric(vertical: 24),
             child: Center(child: SizedBox.square(dimension: 28, child: CircularProgressIndicator(strokeWidth: 3))),
           )
-        else if (tooShort && _results.isEmpty)
-          const SearchMinLengthHint()
         else if (_results.isEmpty && _error == null)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 24),
@@ -197,10 +185,9 @@ class _PlaceSearchSheetState extends ConsumerState<_PlaceSearchSheet> {
             ),
           )
         else ...[
-          if (tooShort) const SearchMinLengthHint(),
           for (final p in _results.take(8))
             LocationRow(
-              kind: q.isEmpty || tooShort ? LocationRowKind.recent : LocationRowKind.search,
+              kind: q.isEmpty ? LocationRowKind.recent : LocationRowKind.search,
               title: p.name,
               subtitle: p.address,
               trailingText: _resolving == p.id

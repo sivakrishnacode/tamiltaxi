@@ -90,12 +90,13 @@ describe('MapsService', () => {
     expect(route).toHaveBeenCalledTimes(1);
   });
 
-  it('answers [] to fewer than 4 characters without asking Google', async () => {
+  it('answers [] to blank input without asking Google, and searches from the first letter', async () => {
     const autocomplete = vi.fn(async () => []);
     const maps = new MapsService({ isEnabled: true, autocomplete } as unknown as GoogleMapsClient, fakeRedis());
-    expect(await maps.autocomplete({ input: '  Ukk  ', sessionToken: 's', restriction: AREA })).toEqual([]);
-    expect(await maps.autocomplete({ input: 'gan', sessionToken: 's' })).toEqual([]);
+    expect(await maps.autocomplete({ input: '   ', sessionToken: 's', restriction: AREA })).toEqual([]);
     expect(autocomplete).not.toHaveBeenCalled();
+    await maps.autocomplete({ input: ' g ', sessionToken: 's' });
+    expect(autocomplete).toHaveBeenCalledWith(expect.objectContaining({ input: 'g' }));
   });
 
   it('keys autocomplete by normalised input, area and a ~1 km origin, never by user or session', () => {

@@ -116,13 +116,11 @@ class ApiPlacesRepository implements PlacesRepository {
   /// Remembers the device location (used as the default pickup).
   set currentLocation(Place place) => _current = place;
 
-  /// Empty: recent drops (none for an outstation search). Under [kMinPlaceQuery] characters: nothing, without asking
-  /// the API (Google autocomplete is billed per request, and the server answers [] below that anyway).
+  /// Empty: recent drops (none for an outstation search).
   @override
   Future<List<Place>> search(String query, {LatLng? origin, bool anywhere = false}) async {
     final q = query.trim();
     if (q.isEmpty) return anywhere ? const [] : recentDestinations();
-    if (q.length < kMinPlaceQuery) return const [];
     // The same session token for every keystroke until [resolve]; the pickup as origin adds each distance.
     final res = _map(await api.get('/places/autocomplete', query: {
       'q': q,

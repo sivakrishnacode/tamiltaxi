@@ -491,12 +491,6 @@ class _AddAreaSheet extends ConsumerStatefulWidget {
 }
 
 class _AddAreaSheetState extends ConsumerState<_AddAreaSheet> {
-  /// ≥ 300 ms so Google autocomplete is not called on every keystroke.
-  static const _debounce = Duration(milliseconds: 300);
-
-  /// Live API: autocomplete starts at 3 characters (tech doc cost rules).
-  static const _minLiveQuery = 3;
-
   Timer? _timer;
   int _request = 0;
   String _query = '';
@@ -506,8 +500,6 @@ class _AddAreaSheetState extends ConsumerState<_AddAreaSheet> {
   /// The row being resolved ('home', 'here' or a place id).
   String? _resolving;
   List<Place> _results = const [];
-
-  bool get _live => ref.read(isLiveApiProvider);
 
   @override
   void dispose() {
@@ -522,9 +514,9 @@ class _AddAreaSheetState extends ConsumerState<_AddAreaSheet> {
       _query = q;
       _error = null;
       _results = const [];
-      _loading = trimmed.isNotEmpty && !(_live && trimmed.length < _minLiveQuery);
+      _loading = trimmed.isNotEmpty;
     });
-    if (_loading) _timer = Timer(_debounce, () => _search(trimmed));
+    if (_loading) _timer = Timer(kPlaceSearchDebounce, () => _search(trimmed));
   }
 
   Future<void> _search(String q) async {
@@ -593,7 +585,6 @@ class _AddAreaSheetState extends ConsumerState<_AddAreaSheet> {
   Widget build(BuildContext context) {
     final t = context.type;
     final q = _query.trim();
-    final tooShort = _live && q.isNotEmpty && q.length < _minLiveQuery;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       Text('Add an area', style: t.h2),
       const SizedBox(height: TtSpacing.m),
@@ -626,11 +617,6 @@ class _AddAreaSheetState extends ConsumerState<_AddAreaSheet> {
         const Padding(
           padding: EdgeInsets.symmetric(vertical: TtSpacing.xl),
           child: Center(child: SizedBox.square(dimension: 28, child: CircularProgressIndicator(strokeWidth: 3))),
-        )
-      else if (tooShort)
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: TtSpacing.xl),
-          child: Text('Keep typing to search', style: t.bodySmall, textAlign: TextAlign.center),
         )
       else if (q.isNotEmpty && _results.isEmpty && _error == null)
         Padding(
