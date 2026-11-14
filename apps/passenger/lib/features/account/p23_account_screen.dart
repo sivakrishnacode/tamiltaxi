@@ -19,7 +19,8 @@ class P23AccountScreen extends ConsumerWidget {
   /// Opened on its own from the Design gallery: render seed state, start no timers.
   final bool showcase;
 
-  static const version = '0.1.0';
+  /// Shown at the foot of Account. Keep in step with `version:` in pubspec.yaml.
+  static const version = '0.1.3';
 
   Future<void> _logout(BuildContext context, WidgetRef ref) async {
     final ok = await showTtConfirm(
