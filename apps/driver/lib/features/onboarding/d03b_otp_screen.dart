@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
-import 'package:tamiltaxi_whatsapp_otp/tamiltaxi_whatsapp_otp.dart';
+import 'package:tamiltaxi_sms_otp/tamiltaxi_sms_otp.dart';
 
 import '../../common/showcase.dart';
 import '../../common/start_route.dart';
@@ -15,7 +15,7 @@ import '../../state/live_helpers.dart';
 import 'widgets/signup_widgets.dart';
 
 /// D-03b OTP verification: 6 boxes, a 30 s resend countdown and "Verify".
-/// 000000 → "Incorrect OTP" + shake. A code WhatsApp hands over (zero-tap / one-tap templates) fills the boxes and verifies. Sign-up → D-04; log-in → Home as Karthik.
+/// 000000 → "Incorrect OTP" + shake. A code from the SMS (the user taps Allow on Play services' sheet) fills the boxes and verifies. Sign-up → D-04; log-in → Home as Karthik.
 /// Live API: a phone that is already a driver goes where the application stands (Home or D-07) from either entry; a new phone continues to Registration (D-07).
 class D03bOtpScreen extends ConsumerStatefulWidget {
   const D03bOtpScreen({
@@ -39,13 +39,13 @@ class _D03bOtpScreenState extends ConsumerState<D03bOtpScreen> {
   static const _resendAfter = 30;
 
   Timer? _timer;
-  StreamSubscription<String>? _whatsApp;
+  StreamSubscription<String>? _smsCodes;
   late int _secondsLeft = widget.showcase ? 24 : _resendAfter;
   late String _code = widget.showcase ? '6103' : '';
   bool _error = false;
   int _shake = 0;
   bool _verifying = false;
-  /// Bumped when WhatsApp fills the code, so [OtpInput] starts again from it.
+  /// Bumped when the SMS fills the code, so [OtpInput] starts again from it.
   int _autofills = 0;
 
   @override
@@ -53,10 +53,10 @@ class _D03bOtpScreenState extends ConsumerState<D03bOtpScreen> {
     super.initState();
     if (widget.showcase) return;
     _startCountdown();
-    _whatsApp = WhatsAppOtp.codes.listen(_onWhatsAppCode);
+    _smsCodes = SmsOtp.codes.listen(_onSmsCode);
   }
 
-  void _onWhatsAppCode(String code) {
+  void _onSmsCode(String code) {
     if (!RegExp(r'^\d{6}$').hasMatch(code) || _verifying) return;
     setState(() {
       _code = code;
@@ -79,7 +79,7 @@ class _D03bOtpScreenState extends ConsumerState<D03bOtpScreen> {
   @override
   void dispose() {
     _timer?.cancel();
-    _whatsApp?.cancel();
+    _smsCodes?.cancel();
     super.dispose();
   }
 
@@ -90,9 +90,9 @@ class _D03bOtpScreenState extends ConsumerState<D03bOtpScreen> {
     if (widget.showcase) return showTtSnack(context, kPreviewNote);
     _startCountdown();
     try {
-      await WhatsAppOtp.expectCode();
+      await SmsOtp.expectCode();
       await ref.read(driverRepositoryProvider).sendOtp(_apiPhone);
-      if (mounted) showTtSnack(context, 'OTP resent on WhatsApp');
+      if (mounted) showTtSnack(context, 'OTP resent by SMS');
     } catch (e) {
       if (mounted) {
         showTtSnack(
@@ -172,7 +172,7 @@ class _D03bOtpScreenState extends ConsumerState<D03bOtpScreen> {
             subtitle: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('We sent a 6-digit OTP on WhatsApp to', style: t.body.copyWith(color: TtColors.navy300)),
+                Text('We sent a 6-digit OTP by SMS to', style: t.body.copyWith(color: TtColors.navy300)),
                 Wrap(
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [

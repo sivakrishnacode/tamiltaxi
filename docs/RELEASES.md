@@ -30,7 +30,11 @@ pre-releases on GitHub.
 
 ### Next release: 0.1.4 (code 5)
 
-Nothing yet.
+- **Login codes by SMS:** P-03 asks for your mobile number (was "WhatsApp number") and says the 6-digit OTP comes by
+  SMS; P-04 says "We sent a 6-digit OTP by SMS" and Resend "OTP resent by SMS". When the SMS arrives, Android asks
+  "Allow Tamil Taxi to read this message?" and one tap fills the code and signs in (Google's SMS User Consent, no SMS
+  permission; plugin `packages/tamiltaxi_sms_otp`, was `tamiltaxi_whatsapp_otp`). The privacy text names
+  StartMessaging for sign-in codes instead of WATX.
 
 ### 0.1.3 (code 4) · 14 Nov 2026
 
@@ -145,7 +149,11 @@ Release: `passenger-v0.1.0+1` at `42008b6`
 
 ### Next release: 0.1.5 (code 7)
 
-Nothing yet.
+- **Login codes by SMS:** D-03 asks for your mobile number (was "WhatsApp number"; logging in: "your registered mobile number") and says the 6-digit OTP comes by
+  SMS; D-03b says "We sent a 6-digit OTP by SMS" and Resend "OTP resent by SMS". When the SMS arrives, Android asks
+  "Allow Tamil Taxi Driver to read this message?" and one tap fills the code and signs in (Google's SMS User Consent, no SMS
+  permission; plugin `packages/tamiltaxi_sms_otp`, was `tamiltaxi_whatsapp_otp`). The privacy text names
+  StartMessaging for sign-in codes instead of WATX.
 
 ### 0.1.4 (code 6) · 14 Nov 2026
 

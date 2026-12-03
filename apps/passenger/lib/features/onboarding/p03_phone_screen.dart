@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 import 'package:tamiltaxi_ui/tamiltaxi_ui.dart';
-import 'package:tamiltaxi_whatsapp_otp/tamiltaxi_whatsapp_otp.dart';
+import 'package:tamiltaxi_sms_otp/tamiltaxi_sms_otp.dart';
 
 import '../../router/routes.dart';
 import '../../state/live_trip.dart';
@@ -44,8 +44,8 @@ class _P03PhoneScreenState extends ConsumerState<P03PhoneScreen> {
     setState(() => _sending = true);
     final formatted = '${_digits.substring(0, 5)} ${_digits.substring(5)}';
     try {
-      // WhatsApp hands the code straight to P-04 once it knows the app is waiting for one.
-      await WhatsAppOtp.expectCode();
+      // Play services offers P-04 the code from the SMS (one tap on Allow).
+      await SmsOtp.expectCode();
       // The API takes digits only; the OTP screen shows the formatted number.
       await ref.read(authRepositoryProvider).sendOtp(_digits);
     } catch (e) {
@@ -77,15 +77,15 @@ class _P03PhoneScreenState extends ConsumerState<P03PhoneScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Enter your WhatsApp number', style: t.display),
+                    Text('Enter your mobile number', style: t.display),
                     const SizedBox(height: TtSpacing.s),
-                    Text("We'll send you a 6-digit OTP on WhatsApp", style: t.body.copyWith(color: TtColors.navy700)),
+                    Text("We'll send you a 6-digit OTP by SMS", style: t.body.copyWith(color: TtColors.navy700)),
                     const SizedBox(height: TtSpacing.xxl),
                     ValueListenableBuilder(
                       valueListenable: _controller,
                       builder: (context, _, _) => PhoneInput(
                         controller: _controller,
-                        label: 'WhatsApp number',
+                        label: 'Mobile number',
                         autofocus: !widget.showcase,
                         onSubmitted: (_) => _send(),
                       ),

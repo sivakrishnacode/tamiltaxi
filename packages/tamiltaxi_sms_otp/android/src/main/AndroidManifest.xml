@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Android 11+: lets the plugin check that the consent screen belongs to Google Play services. -->
+    <queries>
+        <package android:name="com.google.android.gms" />
+    </queries>
+</manifest>

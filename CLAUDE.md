@@ -182,7 +182,7 @@ packages/
   tamiltaxi_ui/      @tamiltaxi/ui         theme, widgets (TtMap, TtButton…), illustrations, fonts
   tamiltaxi_data/    @tamiltaxi/data       models, seed, fare engine, repositories (mock + api), simulator
   flutter_overlay_window/        vendored plugin for the driver floating bubble
-  tamiltaxi_whatsapp_otp/        Android plugin: WhatsApp OTP autofill (zero-tap / one-tap login codes) in both apps
+  tamiltaxi_sms_otp/             Android plugin: SMS OTP autofill (Google's SMS User Consent, one tap on Allow) in both apps
 docs/tech-docs/using.tech.md     technical reference (source of truth)
 docs/COST_AND_SCALING.md         running cost per trip, free tiers, P-10 ETA + OSRM plans, scaling stages
 docs/tech-docs/system-design-notes.md  design learnings vs our system + optimization backlog (SD-n)
@@ -293,3 +293,4 @@ Flutter SDK comes from `$FLUTTER`, `PATH` or `~/development/flutter`. `scripts/f
 | 13 Nov 2026 | Intro and API modules: driver plans and the `subscriptions` module removed |
 | 13 Nov 2026 | Key facts: no Auto Priority in the demo quotes (the tier is removed) |
 | 3 Dec 2026 | API modules: `whatsapp` removed (login codes by SMS in `auth`, WATX and welcome messages gone) |
+| 3 Dec 2026 | Repo map: `packages/tamiltaxi_whatsapp_otp` → `tamiltaxi_sms_otp` (SMS code autofill) |

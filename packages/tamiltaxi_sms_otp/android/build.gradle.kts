@@ -1,4 +1,4 @@
-group = "com.tamiltaxi.whatsapp_otp"
+group = "com.tamiltaxi.sms_otp"
 version = "1.0"
 
 buildscript {
@@ -24,7 +24,7 @@ plugins {
 }
 
 android {
-    namespace = "com.tamiltaxi.whatsapp_otp"
+    namespace = "com.tamiltaxi.sms_otp"
 
     compileSdk = 36
 
@@ -36,4 +36,9 @@ android {
     defaultConfig {
         minSdk = 24
     }
+}
+
+dependencies {
+    // SMS User Consent API (SmsRetriever.startSmsUserConsent).
+    implementation("com.google.android.gms:play-services-auth-api-phone:18.1.0")
 }

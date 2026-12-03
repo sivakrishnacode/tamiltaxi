@@ -203,7 +203,9 @@ Issue: #6 · Labels: launch, rider, driver
 
 ### WhatsApp code autofill for installs from Google Play
 
-Issue: #7 · Labels: launch, rider, driver, infra
+Issue: #7 · Labels: launch, rider, driver, infra · Status: done
+
+Not needed: login codes go by SMS since 3 Dec 2026, filled in with Google's SMS User Consent (no signing hashes).
 
 The WATX templates need Play's signing hashes next to the debug ones (hashes in
 [using.tech.md](tech-docs/using.tech.md), "Login codes on WhatsApp").

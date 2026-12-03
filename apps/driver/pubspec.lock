@@ -1107,17 +1107,17 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  tamiltaxi_sms_otp:
+    dependency: "direct main"
+    description:
+      path: "../../packages/tamiltaxi_sms_otp"
+      relative: true
+    source: path
+    version: "0.1.0"
   tamiltaxi_ui:
     dependency: "direct main"
     description:
       path: "../../packages/tamiltaxi_ui"
-      relative: true
-    source: path
-    version: "0.1.0"
-  tamiltaxi_whatsapp_otp:
-    dependency: "direct main"
-    description:
-      path: "../../packages/tamiltaxi_whatsapp_otp"
       relative: true
     source: path
     version: "0.1.0"
