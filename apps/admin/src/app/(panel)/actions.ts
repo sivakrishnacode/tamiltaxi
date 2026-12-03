@@ -9,7 +9,6 @@ import { campaignInputError, isReminderKey, reminderMessageError, type CampaignI
 import { formatDate } from "@/lib/format";
 import { promoInputError } from "@/lib/promos";
 import { validateSettings, type SettingsInput } from "@/lib/validation";
-import { isTemplateName, isWelcomeKey, WELCOME_TRIGGERS } from "@/lib/whatsapp";
 import {
   AUDIENCES,
   DRIVER_STATUSES,
@@ -33,7 +32,6 @@ import {
   type TicketStatus,
   type VehicleKind,
   type ReminderMessageKind,
-  type WelcomeTrigger,
 } from "@/lib/types";
 
 export type ActionResult<T = undefined> = { ok: true; message: string; data?: T } | { ok: false; error: string };
@@ -515,21 +513,13 @@ export async function saveSettings(input: SettingsInput): Promise<ActionResult> 
 
 // Automations (reminders) and campaigns ------------------------------------------------------------------------------
 
-/** Only the reminder and WhatsApp welcome keys of the settings (Engage › Automations); the Settings page saves the rest. */
+/** Only the reminder keys of the settings (Engage › Automations); the Settings page saves the rest. */
 export async function saveAutomationSettings(input: SettingsInput): Promise<ActionResult> {
-  if (Object.keys(input).some((k) => !isReminderKey(k) && !isWelcomeKey(k))) return { ok: false, error: "Only automation settings can be saved here" };
+  if (Object.keys(input).some((k) => !isReminderKey(k))) return { ok: false, error: "Only automation settings can be saved here" };
   const errors = validateSettings(input);
   const first = Object.values(errors)[0];
   if (first) return { ok: false, error: first };
   return plain(await run(() => adminApi.updateSettings(input), "Automations saved", ["/engage/automations", "/engage"]));
-}
-
-/** A trigger's template ([template] as typed) to the signed-in admin's own WhatsApp. */
-export async function sendWelcomeTest(trigger: WelcomeTrigger, template: string): Promise<ActionResult> {
-  if (!WELCOME_TRIGGERS.some((t) => t.trigger === trigger)) return { ok: false, error: "Unknown trigger" };
-  const name = template.trim();
-  if (!isTemplateName(name)) return { ok: false, error: "Use the template's name in WATX: lowercase letters, digits and _" };
-  return plain(await run(() => adminApi.testWelcome(trigger, name), "Test sent: check WhatsApp on your phone", []));
 }
 
 /** One more wording for a reminder; each send picks one of the active ones at random. */

@@ -11,11 +11,10 @@ import { cn } from "@/lib/utils";
 
 // Building blocks of Engage › Automations: each automation is a card with its flow (trigger → wait → channel).
 
-export type Channel = "PUSH" | "WHATSAPP";
+export type Channel = "PUSH";
 
 const CHANNEL: Record<Channel, { label: string; className: string }> = {
   PUSH: { label: "Push", className: "border-coral-100 bg-coral-50 text-coral-700" },
-  WHATSAPP: { label: "WhatsApp", className: "border-success/30 bg-success-tint text-success-text" },
 };
 
 export function ChannelBadge({ channel }: { channel: Channel }) {

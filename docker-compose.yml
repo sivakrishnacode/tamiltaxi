@@ -80,8 +80,6 @@ services:
       FIREBASE_SERVICE_ACCOUNT_B64: ${FIREBASE_SERVICE_ACCOUNT_B64:-}
       # Login codes by SMS through StartMessaging (app.startmessaging.com). Empty key = not sent (OTP_DEV_MODE logs them).
       STARTMESSAGING_API_KEY: ${STARTMESSAGING_API_KEY:-}
-      # WhatsApp welcome messages through WATX (app.watx.in). Empty key = not sent.
-      WATX_API_KEY: ${WATX_API_KEY:-}
     volumes:
       - uploads:/data/uploads
     ports:

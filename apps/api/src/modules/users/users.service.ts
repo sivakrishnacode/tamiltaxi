@@ -26,7 +26,7 @@ export class UsersService {
     });
   }
 
-  /** A rider's first name (P-05) finishes their sign-up: emits `rider.signed-up` (the WhatsApp welcome listens). */
+  /** A rider's first name (P-05) finishes their sign-up: emits `rider.signed-up`. */
   async update(userId: string, dto: UpdateProfileDto): Promise<User> {
     const before = dto.name ? await this.prisma.user.findUnique({ where: { id: userId }, select: { name: true } }) : null;
     const user = await this.prisma.user.update({ where: { id: userId }, data: dto });

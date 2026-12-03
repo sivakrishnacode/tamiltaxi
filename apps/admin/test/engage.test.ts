@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { reminderMessageError, samplePreview } from "@/lib/automations";
 import { announcementStatus, filterHistory, historyItems } from "@/lib/engage";
-import type { Announcement, Campaign, ReminderLog, WelcomeLog } from "@/lib/types";
+import type { Announcement, Campaign, ReminderLog } from "@/lib/types";
 
 const reminder: ReminderLog = {
   id: "r1",
@@ -14,18 +14,6 @@ const reminder: ReminderLog = {
   body: "Drivers are available.",
   sentAt: "2026-11-09T10:00:00Z",
   booked: true,
-};
-const welcome: WelcomeLog = {
-  id: "w1",
-  trigger: "DRIVER_APPROVED",
-  template: "welcome_driver_approved",
-  userId: "u2",
-  userName: "Kavin",
-  phone: "+919000000102",
-  driverId: "d2",
-  createdAt: "2026-11-09T11:00:00Z",
-  sentAt: null,
-  error: "Template not found",
 };
 const campaign = (status: Campaign["status"]): Campaign => ({
   id: `c-${status}`,
@@ -50,23 +38,21 @@ const announcement: Announcement = {
 };
 
 describe("history", () => {
-  const items = historyItems({ reminders: [reminder], welcomes: [welcome], campaigns: [campaign("SENT"), campaign("SCHEDULED")], announcements: [announcement] });
+  const items = historyItems({ reminders: [reminder], campaigns: [campaign("SENT"), campaign("SCHEDULED")], announcements: [announcement] });
 
   it("merges every message newest first, leaving out campaigns not sent yet", () => {
-    expect(items.map((i) => i.id)).toEqual(["w-w1", "r-r1", "c-c-SENT", "a-a1"]);
+    expect(items.map((i) => i.id)).toEqual(["r-r1", "c-c-SENT", "a-a1"]);
   });
 
   it("links each person to the right page and shows the result", () => {
-    expect(items[0]).toMatchObject({ channel: "WHATSAPP", who: { href: "/drivers/d2" }, result: { label: "Not sent", tone: "bad", detail: "Template not found" } });
-    expect(items[1]).toMatchObject({ channel: "PUSH", label: "Didn't book", who: { href: "/users/u1" }, result: { label: "Booked", tone: "good" } });
-    expect(items[3].who.name).toBe("All drivers");
+    expect(items[0]).toMatchObject({ channel: "PUSH", label: "Didn't book", who: { href: "/users/u1" }, result: { label: "Booked", tone: "good" } });
+    expect(items[2].who.name).toBe("All drivers");
   });
 
   it("filters by kind", () => {
     expect(filterHistory(items, "reminders").map((i) => i.id)).toEqual(["r-r1"]);
-    expect(filterHistory(items, "whatsapp").map((i) => i.id)).toEqual(["w-w1"]);
     expect(filterHistory(items, "broadcasts").map((i) => i.id)).toEqual(["c-c-SENT", "a-a1"]);
-    expect(filterHistory(items, "all")).toHaveLength(4);
+    expect(filterHistory(items, "all")).toHaveLength(3);
   });
 
   it("tells live, hidden and ended announcements apart", () => {

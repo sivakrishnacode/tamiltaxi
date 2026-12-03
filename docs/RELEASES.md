@@ -336,6 +336,10 @@ Staging runs `63888a0` (API and admin).
   ("Your verification code is 123456. Valid for 5 minutes.") instead of WhatsApp. Needs `STARTMESSAGING_API_KEY` on
   the server; `WATX_OTP_TEMPLATE_PASSENGER` / `WATX_OTP_TEMPLATE_DRIVER` are gone. Apps up to rider 0.1.3 and driver
   0.1.4 still say "OTP on WhatsApp" until their next release.
+- **WATX removed (API, admin):** no WhatsApp welcome messages: Engage › Automations keeps only the push reminders,
+  Engage's overview loses the WhatsApp welcomes tile and History its WhatsApp filter. Migration
+  `20261203120000_remove_welcome_messages` drops the `WelcomeMessage` table and the `welcome*` settings;
+  `WATX_API_KEY` is no longer read.
 
 ### 14 Nov 2026 · API and admin at `63888a0`
 

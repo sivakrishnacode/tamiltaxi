@@ -1,7 +1,6 @@
 // Engage: shared helpers of the hub's tabs (Overview, Automations, Campaigns, In-app, History). Pure, so tested.
 import { TARGET_LABEL } from "./automations";
-import type { Announcement, Campaign, ReminderLog, WelcomeLog } from "./types";
-import { personHref, TRIGGER_LABEL, welcomeStatus } from "./whatsapp";
+import type { Announcement, Campaign, ReminderLog } from "./types";
 
 /** Live, Ended (its end date passed) or Hidden. */
 export function announcementStatus(a: Pick<Announcement, "isActive" | "endsAt">, now = Date.now()): "Live" | "Ended" | "Hidden" {
@@ -16,8 +15,8 @@ export function campaignsSentWithin(campaigns: readonly Campaign[], days: number
   return campaigns.filter((c) => c.status === "SENT" && c.sentAt && now - new Date(c.sentAt).getTime() <= days * DAY_MS).length;
 }
 
-export type HistoryType = "SEARCH" | "ROUTINE" | "WELCOME" | "CAMPAIGN" | "ANNOUNCEMENT";
-export type HistoryChannel = "PUSH" | "WHATSAPP";
+export type HistoryType = "SEARCH" | "ROUTINE" | "CAMPAIGN" | "ANNOUNCEMENT";
+export type HistoryChannel = "PUSH";
 
 /** One message that went out, whatever sent it. */
 export interface HistoryItem {
@@ -25,7 +24,7 @@ export interface HistoryItem {
   readonly at: string;
   readonly type: HistoryType;
   readonly channel: HistoryChannel;
-  /** "Didn't book", "Driver approved welcome", "Campaign"… */
+  /** "Didn't book", "Usual trip", "Campaign"… */
   readonly label: string;
   /** A person (with their page), or the audience of a broadcast. */
   readonly who: { readonly name: string; readonly phone?: string; readonly href?: string };
@@ -36,10 +35,9 @@ export interface HistoryItem {
 
 const AUDIENCE = { ALL: "Riders and drivers", PASSENGER: "All riders", DRIVER: "All drivers" } as const;
 
-/** Reminders, WhatsApp welcomes, sent campaigns and published announcements, newest first. */
+/** Reminders, sent campaigns and published announcements, newest first. */
 export function historyItems(src: {
   reminders?: readonly ReminderLog[] | null;
-  welcomes?: readonly WelcomeLog[] | null;
   campaigns?: readonly Campaign[] | null;
   announcements?: readonly Announcement[] | null;
 }): HistoryItem[] {
@@ -57,25 +55,6 @@ export function historyItems(src: {
         result: r.booked ? { label: "Booked", tone: "good" } : { label: "Sent", tone: "neutral" },
       }),
     ),
-    ...(src.welcomes ?? []).map((w): HistoryItem => {
-      const status = welcomeStatus(w);
-      return {
-        id: `w-${w.id}`,
-        at: w.sentAt ?? w.createdAt,
-        type: "WELCOME",
-        channel: "WHATSAPP",
-        label: `${TRIGGER_LABEL[w.trigger] ?? w.trigger} welcome`,
-        who: { name: w.userName ?? w.phone, phone: w.userName ? w.phone : undefined, href: personHref(w) },
-        title: "WhatsApp template",
-        body: w.template,
-        result:
-          status === "SENT"
-            ? { label: "Sent", tone: "neutral" }
-            : status === "FAILED"
-              ? { label: "Not sent", tone: "bad", detail: w.error ?? undefined }
-              : { label: "Sending", tone: "neutral" },
-      };
-    }),
     ...(src.campaigns ?? [])
       .filter((c) => c.status === "SENT")
       .map(
@@ -111,7 +90,6 @@ export function historyItems(src: {
 export const HISTORY_FILTERS = [
   { key: "all", label: "All" },
   { key: "reminders", label: "Reminders" },
-  { key: "whatsapp", label: "WhatsApp" },
   { key: "broadcasts", label: "Campaigns & announcements" },
 ] as const;
 
@@ -123,7 +101,6 @@ export function isHistoryFilter(v: unknown): v is HistoryFilter {
 
 export function filterHistory(items: readonly HistoryItem[], filter: HistoryFilter): HistoryItem[] {
   if (filter === "reminders") return items.filter((i) => i.type === "SEARCH" || i.type === "ROUTINE");
-  if (filter === "whatsapp") return items.filter((i) => i.channel === "WHATSAPP");
   if (filter === "broadcasts") return items.filter((i) => i.type === "CAMPAIGN" || i.type === "ANNOUNCEMENT");
   return [...items];
 }

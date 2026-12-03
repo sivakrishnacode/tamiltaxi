@@ -42,8 +42,6 @@ export interface Env {
   readonly firebaseServiceAccount: string;
   /** StartMessaging API key (STARTMESSAGING_API_KEY): login codes by SMS. Empty = not sent (dev mode logs them). */
   readonly smsApiKey: string;
-  /** WATX (WhatsApp Business API) for welcome messages. Empty key = not sent. */
-  readonly watx: { readonly apiKey: string };
 }
 
 function required(name: string): string {
@@ -110,6 +108,5 @@ export function loadEnv(): Env {
       ? Buffer.from(process.env.FIREBASE_SERVICE_ACCOUNT_B64, 'base64').toString('utf8')
       : '',
     smsApiKey,
-    watx: { apiKey: process.env.WATX_API_KEY ?? '' },
   };
 }

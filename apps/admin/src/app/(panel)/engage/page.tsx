@@ -1,17 +1,13 @@
 import {
   ArrowRightIcon,
-  BadgeCheckIcon,
   BellRingIcon,
   CalendarClockIcon,
   CheckIcon,
   GalleryHorizontalIcon,
   MegaphoneIcon,
-  MessageCircleIcon,
   RepeatIcon,
   SearchXIcon,
   SmartphoneIcon,
-  UserPlusIcon,
-  UserRoundCheckIcon,
   ZapIcon,
   type LucideIcon,
 } from "lucide-react";
@@ -27,7 +23,6 @@ import { announcementStatus, campaignsSentWithin, historyItems } from "@/lib/eng
 import { formatCount, formatDateTime, formatPhone } from "@/lib/format";
 import { promoStatus } from "@/lib/promos";
 import { cn } from "@/lib/utils";
-import { readWelcomeSettings } from "@/lib/whatsapp";
 
 import { ChannelBadge, type Channel } from "./automations/flow";
 
@@ -88,27 +83,24 @@ function StatusRow({ icon: Icon, label, channel, isOn, detail }: { icon: LucideI
 }
 
 export default async function EngageOverviewPage() {
-  const [settings, automations, welcome, campaigns, announcements, promos] = await Promise.all([
+  const [settings, automations, campaigns, announcements, promos] = await Promise.all([
     adminApi.settings(),
     orNull(adminApi.automations()),
-    orNull(adminApi.welcomeMessages()),
     adminApi.campaigns(),
     adminApi.announcements(),
     adminApi.promos(),
   ]);
   const r = readReminderSettings(settings).values;
-  const w = readWelcomeSettings(settings);
 
   const reminderSent = (automations?.search.sent7d ?? 0) + (automations?.routine.sent7d ?? 0);
   const reminderBooked = (automations?.search.booked7d ?? 0) + (automations?.routine.booked7d ?? 0);
-  const welcomeTotals = welcome ? Object.values(welcome.triggers).reduce((t, x) => ({ sent: t.sent + x.sent7d, failed: t.failed + x.failed7d }), { sent: 0, failed: 0 }) : null;
   const campaignsSent30 = campaignsSentWithin(campaigns, 30);
   const scheduled = campaigns.filter((c) => c.status === "SCHEDULED").sort((a, b) => new Date(a.sendAt).getTime() - new Date(b.sendAt).getTime());
   const liveAnnouncements = announcements.filter((a) => announcementStatus(a) === "Live");
   const liveSplash = promos.find((p) => p.placement === "SPLASH" && promoStatus(p) === "Live");
   const liveBanners = promos.filter((p) => p.placement === "BANNER" && promoStatus(p) === "Live");
-  const recent = historyItems({ reminders: automations?.recent, welcomes: welcome?.recent, campaigns, announcements }).slice(0, 6);
-  const automationsOn = [r.searchReminderEnabled, r.routineReminderEnabled, ...(w.isSupported ? [w.values.welcomeRiderEnabled, w.values.welcomeDriverRegisteredEnabled, w.values.welcomeDriverApprovedEnabled] : [])].filter(Boolean).length;
+  const recent = historyItems({ reminders: automations?.recent, campaigns, announcements }).slice(0, 6);
+  const automationsOn = [r.searchReminderEnabled, r.routineReminderEnabled].filter(Boolean).length;
 
   return (
     <>
@@ -131,19 +123,13 @@ export default async function EngageOverviewPage() {
         }
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 md:grid-cols-3">
         <Kpi icon={BellRingIcon} label="Reminders sent · 7 days" value={automations ? formatCount(reminderSent) : "–"} detail="Didn't book and usual trip pushes" />
         <Kpi
           icon={CheckIcon}
           label="Rides booked after one"
           value={automations ? formatCount(reminderBooked) : "–"}
           detail={automations ? `${conversionLabel(reminderSent, reminderBooked)} booked within an hour` : "–"}
-        />
-        <Kpi
-          icon={MessageCircleIcon}
-          label="WhatsApp welcomes · 7 days"
-          value={welcomeTotals ? formatCount(welcomeTotals.sent) : "–"}
-          detail={welcomeTotals ? (welcomeTotals.failed ? `${formatCount(welcomeTotals.failed)} not sent` : "None failed") : "Arrives with the next API update"}
         />
         <Kpi
           icon={CalendarClockIcon}
@@ -158,13 +144,6 @@ export default async function EngageOverviewPage() {
           <ul className="divide-y">
             <StatusRow icon={SearchXIcon} label="Didn't book" channel="PUSH" isOn={r.searchReminderEnabled} detail={`${r.searchReminderDelayMin} min after a fare check`} />
             <StatusRow icon={RepeatIcon} label="Usual trip" channel="PUSH" isOn={r.routineReminderEnabled} detail={`${r.routineLeadMin} min before their usual time`} />
-            {w.isSupported && (
-              <>
-                <StatusRow icon={UserPlusIcon} label="New rider" channel="WHATSAPP" isOn={w.values.welcomeRiderEnabled} detail="Welcome after sign-up" />
-                <StatusRow icon={UserRoundCheckIcon} label="Driver registered" channel="WHATSAPP" isOn={w.values.welcomeDriverRegisteredEnabled} detail="Welcome after registering" />
-                <StatusRow icon={BadgeCheckIcon} label="Driver approved" channel="WHATSAPP" isOn={w.values.welcomeDriverApprovedEnabled} detail="Welcome on approval" />
-              </>
-            )}
           </ul>
         </Panel>
 

@@ -20,7 +20,6 @@ import { SupportModule } from './modules/support/support.module.js';
 import { TripsModule } from './modules/trips/trips.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
-import { WhatsAppModule } from './modules/whatsapp/whatsapp.module.js';
 
 /** Root module: one module per domain. */
 @Module({
@@ -45,7 +44,6 @@ import { WhatsAppModule } from './modules/whatsapp/whatsapp.module.js';
     AdminModule,
     AutomationsModule,
     NotificationsModule,
-    WhatsAppModule,
   ],
 })
 export class AppModule {}

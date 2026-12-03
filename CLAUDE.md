@@ -202,8 +202,8 @@ Flutter app layout: `lib/router` (go_router 17, **pinned**: 18 needs `material_u
 controllers), `lib/features/<feature>/` (one file per screen, named after its frame ID, e.g. `P10ChooseVehicleScreen`),
 `lib/features/design_gallery/` (frame registry + demo controls).
 
-API modules: admin, app-config, auth, automations (reminder pushes and campaigns), drivers, fares, geo (H3), health, kyc (identity checks by hand, document expiry), maps, notifications (FCM), places, promos (splash and Home banners), realtime, settings,
-support, trips, users, whatsapp (WATX: login codes, welcome messages).
+API modules: admin, app-config, auth (login codes by SMS), automations (reminder pushes and campaigns), drivers, fares, geo (H3), health, kyc (identity checks by hand, document expiry), maps, notifications (FCM), places, promos (splash and Home banners), realtime, settings,
+support, trips, users.
 
 ---
 
@@ -292,3 +292,4 @@ Flutter SDK comes from `$FLUTTER`, `PATH` or `~/development/flutter`. `scripts/f
 | 10 Nov 2026 | Commands: `seed:zones` (a city's starting zones from OpenStreetMap) |
 | 13 Nov 2026 | Intro and API modules: driver plans and the `subscriptions` module removed |
 | 13 Nov 2026 | Key facts: no Auto Priority in the demo quotes (the tier is removed) |
+| 3 Dec 2026 | API modules: `whatsapp` removed (login codes by SMS in `auth`, WATX and welcome messages gone) |

@@ -42,18 +42,17 @@ function Result({ result }: { result: HistoryItem["result"] }) {
 export default async function EngageHistoryPage({ searchParams }: PageProps<"/engage/history">) {
   const sp = await searchParams;
   const filter = isHistoryFilter(sp.type) ? sp.type : "all";
-  const [automations, welcome, campaigns, announcements] = await Promise.all([
+  const [automations, campaigns, announcements] = await Promise.all([
     orNull(adminApi.automations()),
-    orNull(adminApi.welcomeMessages()),
     adminApi.campaigns(),
     adminApi.announcements(),
   ]);
-  const all = historyItems({ reminders: automations?.recent, welcomes: welcome?.recent, campaigns, announcements });
+  const all = historyItems({ reminders: automations?.recent, campaigns, announcements });
   const items = filterHistory(all, filter);
 
   return (
     <>
-      <PageHeader title="History" description="Every message that went out, newest first: reminders, WhatsApp welcomes, campaigns and announcements." />
+      <PageHeader title="History" description="Every message that went out, newest first: reminders, campaigns and announcements." />
       <nav aria-label="Filter history" className="mb-4 flex flex-wrap gap-2">
         {HISTORY_FILTERS.map((f) => (
           <Link
@@ -106,7 +105,7 @@ export default async function EngageHistoryPage({ searchParams }: PageProps<"/en
                   </TableCell>
                   <TableCell className="max-w-md min-w-60 whitespace-normal">
                     <span className="block font-medium text-navy-900">{i.title}</span>
-                    <span className={cn("line-clamp-2 text-xs text-muted-foreground", i.type === "WELCOME" && "font-mono")}>{i.body}</span>
+                    <span className="line-clamp-2 text-xs text-muted-foreground">{i.body}</span>
                   </TableCell>
                   <TableCell className="max-w-xs min-w-32 pr-4 whitespace-normal">
                     <Result result={i.result} />
@@ -117,7 +116,7 @@ export default async function EngageHistoryPage({ searchParams }: PageProps<"/en
           </Table>
         )}
       </Card>
-      <p className="mt-3 text-xs text-muted-foreground">Shows the latest 50 reminders and 30 WhatsApp welcomes, with every sent campaign and announcement.</p>
+      <p className="mt-3 text-xs text-muted-foreground">Shows the latest 50 reminders, with every sent campaign and announcement.</p>
     </>
   );
 }

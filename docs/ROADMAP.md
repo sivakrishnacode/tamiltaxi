@@ -357,7 +357,9 @@ where the new steps say "Pickup truck". Bring both in line with PH-01 / PH-02.
 
 ### WhatsApp welcomes: privacy policy line and Tamil templates
 
-Labels: plan, web, api
+Labels: plan, web, api · Status: done
+
+Not needed: the WhatsApp welcomes were removed with WATX on 3 Dec 2026.
 
 - [ ] Before switching a welcome on: the privacy policy (`apps/web/src/lib/legal.ts`) says WATX sends sign-in codes
   only; add that it also sends account messages (welcome, driver approval) on WhatsApp
