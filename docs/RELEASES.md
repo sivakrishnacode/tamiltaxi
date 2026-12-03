@@ -332,7 +332,10 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 Staging runs `63888a0` (API and admin).
 
-Nothing yet.
+- **Login codes by SMS (API):** sign-in codes for both apps and the admin panel go by SMS through StartMessaging
+  ("Your verification code is 123456. Valid for 5 minutes.") instead of WhatsApp. Needs `STARTMESSAGING_API_KEY` on
+  the server; `WATX_OTP_TEMPLATE_PASSENGER` / `WATX_OTP_TEMPLATE_DRIVER` are gone. Apps up to rider 0.1.3 and driver
+  0.1.4 still say "OTP on WhatsApp" until their next release.
 
 ### 14 Nov 2026 · API and admin at `63888a0`
 

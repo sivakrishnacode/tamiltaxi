@@ -16,7 +16,7 @@ export interface Env {
    */
   readonly devOtpCode: string;
   /**
-   * Store-review logins (OTP_REVIEW_PHONES, +91…): never sent a WhatsApp code, so a reviewer typing a made-up number
+   * Store-review logins (OTP_REVIEW_PHONES, +91…): never sent an SMS code, so a reviewer typing a made-up number
    * texts nobody. They sign in with [reviewOtpCode], in live mode too. Their accounts must hold only test data.
    */
   readonly reviewPhones: readonly string[];
@@ -40,12 +40,10 @@ export interface Env {
   readonly shareBaseUrl: string;
   /** Firebase service-account JSON for FCM (from FIREBASE_SERVICE_ACCOUNT_B64, base64). Empty = push disabled. */
   readonly firebaseServiceAccount: string;
-  /** WATX (WhatsApp Business API) for login codes. Empty key = codes are not sent (dev mode logs them). */
-  readonly watx: {
-    readonly apiKey: string;
-    /** Approved authentication templates, one body parameter (the code). The admin panel uses the passenger one. */
-    readonly otpTemplates: { readonly passenger: string; readonly driver: string };
-  };
+  /** StartMessaging API key (STARTMESSAGING_API_KEY): login codes by SMS. Empty = not sent (dev mode logs them). */
+  readonly smsApiKey: string;
+  /** WATX (WhatsApp Business API) for welcome messages. Empty key = not sent. */
+  readonly watx: { readonly apiKey: string };
 }
 
 function required(name: string): string {
@@ -84,9 +82,9 @@ export function loadEnv(): Env {
     throw new Error('OTP_REVIEW_CODE must be 6 digits, not 000000');
   }
   if (reviewPhones.length > 0 && !reviewOtpCode) throw new Error('OTP_REVIEW_PHONES needs OTP_REVIEW_CODE');
-  const watxApiKey = process.env.WATX_API_KEY ?? '';
-  if (nodeEnv === 'production' && !isOtpDevMode && !watxApiKey) {
-    throw new Error('OTP_DEV_MODE=false in production needs WATX_API_KEY, or no login code is ever sent');
+  const smsApiKey = process.env.STARTMESSAGING_API_KEY ?? '';
+  if (nodeEnv === 'production' && !isOtpDevMode && !smsApiKey) {
+    throw new Error('OTP_DEV_MODE=false in production needs STARTMESSAGING_API_KEY, or no login code is ever sent');
   }
   return {
     nodeEnv,
@@ -111,12 +109,7 @@ export function loadEnv(): Env {
     firebaseServiceAccount: process.env.FIREBASE_SERVICE_ACCOUNT_B64
       ? Buffer.from(process.env.FIREBASE_SERVICE_ACCOUNT_B64, 'base64').toString('utf8')
       : '',
-    watx: {
-      apiKey: watxApiKey,
-      otpTemplates: {
-        passenger: process.env.WATX_OTP_TEMPLATE_PASSENGER || 'login_otp_passenger',
-        driver: process.env.WATX_OTP_TEMPLATE_DRIVER || 'login_otp_driver',
-      },
-    },
+    smsApiKey,
+    watx: { apiKey: process.env.WATX_API_KEY ?? '' },
   };
 }
