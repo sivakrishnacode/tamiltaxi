@@ -340,8 +340,16 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Staging runs `63888a0` (API and admin).
+Staging runs `62f7136` (API and admin).
 
+Nothing yet.
+
+### 3 Dec 2026 · API and admin at `62f7136`
+
+Release: `staging-2026-12-03` at `62f7136`
+
+- Migration `20261203120000_remove_welcome_messages` applied at start (the table was empty). Backup
+  `/opt/tamiltaxi/backups/20261203-62f7136`; full record in [using.tech.md](tech-docs/using.tech.md) §9b.
 - **Login codes by SMS (API):** sign-in codes for both apps and the admin panel go by SMS through StartMessaging
   ("Your verification code is 123456. Valid for 5 minutes.") instead of WhatsApp. Needs `STARTMESSAGING_API_KEY` on
   the server; `WATX_OTP_TEMPLATE_PASSENGER` / `WATX_OTP_TEMPLATE_DRIVER` are gone. Apps up to rider 0.1.3 and driver
