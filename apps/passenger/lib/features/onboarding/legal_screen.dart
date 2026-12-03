@@ -86,7 +86,7 @@ const _privacy = [
     'Sharing',
     'We do not sell your data. We share it only with your driver for the current trip, with your emergency contacts '
         'when you share a trip or use SOS, with the police or emergency services when a safety incident needs it, with '
-        'the services that run the app (AWS, Google Maps, Firebase and WATX for sign-in codes on WhatsApp), '
+        'the services that run the app (AWS, Google Maps, Firebase and StartMessaging for sign-in codes by SMS), '
         'and when the law requires it.',
   ),
   _Section(
@@ -128,7 +128,7 @@ class LegalScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(TtSpacing.l, TtSpacing.s, TtSpacing.l, TtSpacing.xxl),
           children: [
-            Text('Last updated 4 November 2026', style: t.caption),
+            Text('Last updated 3 December 2026', style: t.caption),
             const SizedBox(height: TtSpacing.m),
             Text(
               isPrivacy

@@ -16,7 +16,7 @@ export type LegalSection = {
 export type LegalDoc = { title: string; updated: string; intro: string; sections: readonly LegalSection[] };
 
 /** The date on both documents and on the apps' legal screens. */
-export const legalUpdated = "4 November 2026";
+export const legalUpdated = "3 December 2026";
 
 export const privacy: LegalDoc = {
   title: "Privacy policy",
@@ -30,7 +30,7 @@ export const privacy: LegalDoc = {
       heading: "What we collect from riders",
       paragraphs: [],
       list: [
-        "Your mobile number, used to sign in with a one-time code sent on WhatsApp.",
+        "Your mobile number, used to sign in with a one-time code sent by SMS.",
         "Your name and, if you add them, your email, gender, saved places and emergency contacts.",
         "Your trips, parcels and house moves: pickup, drop, route, fare, payment mode (cash or UPI), ratings and " +
           "cancellations, and the details you give for a parcel or a move.",
@@ -114,7 +114,7 @@ export const privacy: LegalDoc = {
         "Amazon Web Services: our servers and file storage, in Mumbai, India.",
         "Google Maps Platform: maps, address search and routes.",
         "Firebase Cloud Messaging (Google): notifications.",
-        "WATX: sign-in codes, sent on WhatsApp.",
+        "StartMessaging: sign-in codes, sent by SMS.",
       ],
     },
     {

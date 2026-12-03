@@ -110,7 +110,7 @@ https://www.tamiltaxi.co.in/privacy/
 Live today (redirects to www.tamiltaxi.co.in). Fix it before you submit, so it matches the app and the Data safety form
 (both are in [README › Before you submit](README.md#before-you-submit)):
 
-- It names "An SMS provider" for sign-in codes. Codes now go out on WhatsApp through WATX.
+- It names who sends sign-in codes: StartMessaging, by SMS, since 3 Dec 2026 (WATX on WhatsApp from 15 Oct).
 - "How we use it" doesn't mention the reminder and offer notifications (a fare checked but not booked, usual trips,
   festival campaigns).
 
@@ -189,7 +189,7 @@ If the console still shows it: **My app is not a publicly available COVID-19 con
 
 **Data shared with third parties: none.** Everything below is "Collected", none of it "Shared". Google doesn't count
 these as sharing: service providers that process data for us (AWS, Google Maps, Firebase Cloud Messaging,
-WATX), what the rider sends on purpose (the driver sees the rider's name, number and pickup after a booking; trip share
+StartMessaging), what the rider sends on purpose (the driver sees the rider's name, number and pickup after a booking; trip share
 and SOS go to contacts the rider picks), and disclosures the law requires.
 
 **Ephemeral: No** for every type (trip chat is deleted a day after the last message, which is longer than Google's

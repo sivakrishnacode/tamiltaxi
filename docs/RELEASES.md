@@ -314,6 +314,8 @@ so it has no versions: changes wait here until the next push.
 
 ### Next push
 
+- Privacy policy and terms dated 3 December 2026: sign-in codes come by SMS through StartMessaging (it was WATX on
+  WhatsApp), with the same date and wording on the apps' legal screens.
 - `338de20` Home page redesigned after uber.com/in and cumta.tn.gov.in: dark header and hero, service cards with the
   vehicle art, How to ride, Deliver, Safety and Pink Taxi, the Government's vision (the 2026 manifesto's "Tamil Taxi
   app" promise, photo slot empty until the owner supplies an official photo), Drive, FAQ, Get the app, a full footer,
