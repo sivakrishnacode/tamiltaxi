@@ -13,8 +13,8 @@ import { DocumentExpiryService } from '../src/modules/kyc/document-expiry.servic
 import { riderLastPinKey } from '../src/modules/drivers/last-location.js';
 import { NotifierService } from '../src/modules/notifications/notifier.service.js';
 import { TripEventsService } from '../src/modules/realtime/trip-events.service.js';
+import { ADMIN_PHONE, ownerLogin } from './admin-auth.js';
 
-const ADMIN_PHONE = '9000000001';
 /** A stored photo so drivers approved directly in the database may go online (photo required on apps from 0.1.2). */
 const E2E_PHOTO = '00000000-0000-4000-8000-00000000e2e0.jpg';
 /** Smallest valid JPEG header bytes: enough for storage (it only checks the type). */
@@ -66,9 +66,9 @@ describe('Tamil Taxi features (e2e)', () => {
   }
 
   let adminHeaders: Auth | null = null;
-  /** The admin's token, signed in once (OTP sends are limited per phone). */
+  /** The test owner's panel token (email and password), signed in once. */
   async function adminAuth(): Promise<Auth> {
-    adminHeaders ??= (await login(ADMIN_PHONE)).auth;
+    adminHeaders ??= await ownerLogin(http, prisma);
     return adminHeaders;
   }
 

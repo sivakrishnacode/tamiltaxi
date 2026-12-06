@@ -11,10 +11,10 @@ import { RedisService } from '../src/core/redis/redis.service.js';
 import { AutomationsService, type SearchPayload } from '../src/modules/automations/automations.service.js';
 import { CAMPAIGN_JOB } from '../src/modules/automations/campaigns.service.js';
 import { SEARCH_REMINDER_JOB } from '../src/modules/automations/reminders.js';
+import { ADMIN_PHONE, ownerLogin } from './admin-auth.js';
 
 const GANDHIPURAM = { lat: 11.0183, lng: 76.9725, placeId: 'gandhipuram', name: 'Gandhipuram Central Bus Stand' };
 const BROOKEFIELDS = { lat: 11.009, lng: 76.96, placeId: 'brookefields', name: 'Brookefields Mall', address: 'Krishnaswamy Mudaliyar Rd' };
-const ADMIN_PHONE = '9000000001';
 
 type Auth = { Authorization: string };
 
@@ -51,16 +51,16 @@ describe('Tamil Taxi automations (e2e)', () => {
     await app.close();
   });
 
-  async function login(p = phone(), as?: 'admin'): Promise<{ auth: Auth; userId: string }> {
+  async function login(p = phone()): Promise<{ auth: Auth; userId: string }> {
     await http.post('/v1/auth/otp').send({ phone: p }).expect(200);
-    const res = await http.post('/v1/auth/verify').send({ phone: p, code: '123456', app: as }).expect(200);
+    const res = await http.post('/v1/auth/verify').send({ phone: p, code: '123456' }).expect(200);
     const auth = { Authorization: `Bearer ${res.body.accessToken as string}` };
     return { auth, userId: (await http.get('/v1/me').set(auth).expect(200)).body.id as string };
   }
 
   let admin: Auth | null = null;
   async function adminAuth(): Promise<Auth> {
-    admin ??= (await login(ADMIN_PHONE, 'admin')).auth;
+    admin ??= await ownerLogin(http, prisma);
     return admin;
   }
 

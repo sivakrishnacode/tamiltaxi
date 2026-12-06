@@ -29,7 +29,8 @@
     "seed:demo-trips": "tsx prisma/seed-demo-trips.ts",
     "seed:demo-people": "tsx prisma/seed-demo-people.ts",
     "seed:test-drivers": "tsx prisma/seed-test-drivers.ts",
-    "seed:zones": "tsx prisma/seed-zones.ts"
+    "seed:zones": "tsx prisma/seed-zones.ts",
+    "admin:login": "tsx prisma/set-admin-login.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1141.0",

@@ -23,11 +23,10 @@ import { cellAt } from '../src/modules/geo/h3.util.js';
 import { haversineMeters } from '../src/modules/fares/fare-engine.js';
 import { DriverLocationService } from '../src/modules/drivers/driver-location.service.js';
 import { istHourOf } from '../src/modules/safety/night-window.js';
+import { ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_PHONE, ownerLogin, panelLogin, setAdminLogin } from './admin-auth.js';
 
 const GANDHIPURAM = { lat: 11.0183, lng: 76.9725, placeId: 'gandhipuram', name: 'Gandhipuram Central Bus Stand' };
 const BROOKEFIELDS = { lat: 11.009, lng: 76.96, placeId: 'brookefields', name: 'Brookefields Mall' };
-
-const ADMIN_PHONE = '9000000001';
 
 /** Random valid number plate (plates are unique and the test database keeps earlier runs' drivers). */
 function randomPlate(): string {
@@ -85,12 +84,9 @@ describe('Tamil Taxi API (e2e)', () => {
   }
 
   let adminHeaders: { Authorization: string } | null = null;
-  /** The admin's token, signed in once (OTP sends are limited to 5 per 15 min per phone). */
+  /** The test owner's panel token (email and password), signed in once. */
   async function adminAuth(): Promise<{ Authorization: string }> {
-    if (!adminHeaders) {
-      await http.post('/v1/auth/otp').send({ phone: ADMIN_PHONE }).expect(200);
-      adminHeaders = { Authorization: `Bearer ${(await http.post('/v1/auth/verify').send({ phone: ADMIN_PHONE, code: '123456', app: 'admin' }).expect(200)).body.accessToken}` };
-    }
+    adminHeaders ??= await ownerLogin(http, prisma);
     return adminHeaders;
   }
 
@@ -1336,7 +1332,7 @@ describe('Tamil Taxi API (e2e)', () => {
     }
   });
 
-  it('team: owners add staff by phone with a role; staff get what their role allows, at once; city roles set up their cities', async () => {
+  it('team: owners add staff by phone with an email sign-in and a role; staff get what their role allows, at once; city roles set up their cities', async () => {
     const owner = await adminAuth();
     const ownerId = (await http.get('/v1/me').set(owner).expect(200)).body.id as string;
     const tag = Date.now();
@@ -1344,15 +1340,35 @@ describe('Tamil Taxi API (e2e)', () => {
     await http.post('/v1/admin/team/roles').set(owner).send({ name: `KYC reviewer ${tag}`, permissions: [] }).expect(409);
     await http.post('/v1/admin/team/roles').set(owner).send({ name: `Bad ${tag}`, permissions: ['team.manage'] }).expect(400);
 
-    // Added by phone: the account is made now; they sign in with it later.
+    // Added by phone (the account is made now) with the email and password they sign in to the panel with.
     const p = phone();
-    const added = (await http.post('/v1/admin/team/staff').set(owner).send({ phone: p, name: 'Kavya', level: 'SUPPORT', roleId: kyc.id }).expect(201)).body;
-    expect(added).toMatchObject({ name: 'Kavya', adminLevel: 'SUPPORT', staffRole: { id: kyc.id }, lastSignInAt: null });
-    await http.post('/v1/admin/team/staff').set(owner).send({ phone: p, level: 'SUPPORT', roleId: kyc.id }).expect(409);
-    await http.post('/v1/auth/otp').send({ phone: p }).expect(200);
-    const staff = { Authorization: `Bearer ${(await http.post('/v1/auth/verify').send({ phone: p, code: '123456', app: 'admin' }).expect(200)).body.accessToken as string}` };
+    const email = `kavya-${tag}@example.com`;
+    await http.post('/v1/admin/team/staff').set(owner).send({ phone: p, name: 'Kavya', email, password: 'short', level: 'SUPPORT', roleId: kyc.id }).expect(400);
+    const added = (await http.post('/v1/admin/team/staff').set(owner).send({ phone: p, name: 'Kavya', email: email.toUpperCase(), password: 'kavya first pw', level: 'SUPPORT', roleId: kyc.id }).expect(201)).body;
+    expect(added).toMatchObject({ name: 'Kavya', email, adminLevel: 'SUPPORT', staffRole: { id: kyc.id }, lastSignInAt: null });
+    await http.post('/v1/admin/team/staff').set(owner).send({ phone: p, email: `other-${email}`, password: 'kavya first pw', level: 'SUPPORT', roleId: kyc.id }).expect(409);
+    // One email, one admin.
+    expect((await http.post('/v1/admin/team/staff').set(owner).send({ phone: phone(), email, password: 'someone else', level: 'SUPPORT', roleId: kyc.id }).expect(409)).body.message).toBe('Another admin already signs in with this email');
+    let staff = await panelLogin(http, email, 'kavya first pw');
     const me = (await http.get('/v1/admin/me').set(staff).expect(200)).body;
-    expect(me).toMatchObject({ adminLevel: 'SUPPORT', role: { id: kyc.id }, permissions: ['drivers.manage', 'trips.view'], cityScoped: false });
+    expect(me).toMatchObject({ email, adminLevel: 'SUPPORT', role: { id: kyc.id }, permissions: ['drivers.manage', 'trips.view'], cityScoped: false });
+    // Their phone code is a rider's sign-in, never the panel's.
+    await http.post('/v1/auth/otp').send({ phone: p }).expect(200);
+    await http.post('/v1/auth/verify').send({ phone: p, code: '123456', app: 'admin' }).expect(400);
+    const byCode = (await http.post('/v1/auth/verify').send({ phone: p, code: '123456' }).expect(200)).body.accessToken as string;
+    await http.get('/v1/admin/stats').set('Authorization', `Bearer ${byCode}`).expect(403);
+
+    // Their own password, from the account menu: the current one first (a wrong one is a 400, not a dead session).
+    await http.put('/v1/admin/me/login').set(staff).send({ currentPassword: 'not my password', newPassword: 'kavya new pw' }).expect(400);
+    expect((await http.put('/v1/admin/me/login').set(staff).send({ currentPassword: 'kavya first pw', newPassword: 'kavya new pw' }).expect(200)).body).toEqual({ email });
+    await http.post('/v1/auth/admin/login').send({ email, password: 'kavya first pw' }).expect(401);
+    staff = await panelLogin(http, email, 'kavya new pw');
+    // Owners reset it (their own only from the account menu); the audit row never holds a password.
+    await http.patch(`/v1/admin/team/staff/${added.id}`).set(owner).send({ password: 'reset by owner' }).expect(200);
+    await http.patch(`/v1/admin/team/staff/${ownerId}`).set(owner).send({ password: 'my own password' }).expect(400);
+    const reset = await prisma.auditLog.findFirstOrThrow({ where: { actorId: ownerId, action: 'PATCH /v1/admin/team/staff/:userId' }, orderBy: { createdAt: 'desc' } });
+    expect(reset.data).toMatchObject({ body: { password: '[hidden]' } });
+    staff = await panelLogin(http, email, 'reset by owner');
 
     // Exactly what the role allows; the dashboard's shared reads stay open.
     await http.get('/v1/admin/stats').set(staff).expect(200);
@@ -1396,20 +1412,18 @@ describe('Tamil Taxi API (e2e)', () => {
     expect(team.staff.find((m) => m.id === added.id)?.lastSignInAt).not.toBeNull();
     expect(team.staff.find((m) => m.id === ownerId)?.isServerOwner).toBe(true);
 
-    // Off the team: the panel token stops working at once.
+    // Off the team: the panel token stops working at once, and the sign-in is gone.
     await http.delete(`/v1/admin/team/staff/${added.id}`).set(owner).expect(204);
     await http.get('/v1/admin/stats').set(staff).expect(403);
+    await http.post('/v1/auth/admin/login').send({ email, password: 'reset by owner' }).expect(401);
     await http.delete(`/v1/admin/team/roles/${cityRole.id}`).set(owner).expect(204);
     await http.delete(`/v1/admin/team/roles/${kyc.id}`).set(owner).expect(204);
 
-    // An ADMIN_PHONES number signs in as an owner, even if made support by hand.
-    await prisma.user.update({ where: { id: ownerId }, data: { adminLevel: 'SUPPORT' } });
-    const redis = app.get(RedisService);
-    await redis.del(`otp:sends:+91${ADMIN_PHONE}`);
-    await http.post('/v1/auth/otp').send({ phone: ADMIN_PHONE }).expect(200);
-    await redis.del(`otp:sends:+91${ADMIN_PHONE}`);
-    const again = (await http.post('/v1/auth/verify').send({ phone: ADMIN_PHONE, code: '123456', app: 'admin' }).expect(200)).body;
-    expect(again.user.adminLevel).toBe('OWNER');
+    // An ADMIN_PHONES number signs in as an owner, even if made support (or a rider) by hand.
+    await prisma.user.update({ where: { id: ownerId }, data: { role: 'PASSENGER', adminLevel: 'SUPPORT' } });
+    const again = (await http.post('/v1/auth/admin/login').send({ email: ADMIN_EMAIL, password: ADMIN_PASSWORD }).expect(200)).body;
+    expect(again.user).toMatchObject({ role: 'ADMIN', adminLevel: 'OWNER' });
+    expect(again.user).not.toHaveProperty('passwordHash');
   });
 
   it("counts a city's and each zone's trips, missed rides, wait for a driver and drivers online", async () => {
@@ -1861,14 +1875,19 @@ describe('Tamil Taxi API (e2e)', () => {
     for (let i = 0; i < 31; i++) await http.get('/v1/places/reverse').query(GANDHIPURAM).set(admin).expect(200);
   });
 
-  it('lets only ADMIN_PHONES use the admin API', async () => {
+  it('lets only panel sign-ins (email and password) use the admin API', async () => {
     const passenger = await login();
     await http.get('/v1/admin/stats').set('Authorization', `Bearer ${passenger}`).expect(403);
+    const auth = await adminAuth();
+    // The admin's own phone code (an older panel named no app) is a rider's sign-in, not the panel's.
     await http.post('/v1/auth/otp').send({ phone: ADMIN_PHONE }).expect(200);
-    // An older panel names no app: an admin phone without a driver profile still gets ADMIN.
-    const admin = (await http.post('/v1/auth/verify').send({ phone: ADMIN_PHONE, code: '123456' }).expect(200)).body;
-    expect(admin.user.role).toBe('ADMIN');
-    const auth = { Authorization: `Bearer ${admin.accessToken}` };
+    const byCode = (await http.post('/v1/auth/verify').send({ phone: ADMIN_PHONE, code: '123456' }).expect(200)).body.accessToken as string;
+    await http.get('/v1/admin/stats').set('Authorization', `Bearer ${byCode}`).expect(403);
+    // Wrong password or unknown email: the same answer; the email in any case.
+    expect((await http.post('/v1/auth/admin/login').send({ email: ADMIN_EMAIL, password: 'not the password' }).expect(401)).body.message).toBe('Wrong email or password');
+    await http.post('/v1/auth/admin/login').send({ email: 'nobody@example.com', password: ADMIN_PASSWORD }).expect(401);
+    await http.post('/v1/auth/admin/login').send({ email: 'not-an-email', password: ADMIN_PASSWORD }).expect(400);
+    await panelLogin(http, ADMIN_EMAIL.toUpperCase(), ADMIN_PASSWORD);
     const stats = await http.get('/v1/admin/stats').set(auth).expect(200);
     expect(stats.body.tripsLast7Days).toHaveLength(7);
     const drivers = await http.get('/v1/admin/drivers?pageSize=5').set(auth).expect(200);
@@ -1981,7 +2000,7 @@ describe('Tamil Taxi API (e2e)', () => {
     for (const id of [first.id, second.id]) await http.post(`/v1/trips/${id}/cancel`).set(pax).send({}).expect(200);
   });
 
-  it('an admin who also drives: the driver app gets a DRIVER token, the panel an ADMIN one', async () => {
+  it('an admin who also drives: the driver app gets a DRIVER token, the panel (email sign-in) an ADMIN one', async () => {
     // A driver made an admin (same as an ADMIN_PHONES number that registered a vehicle).
     const p = phone();
     await http.post('/v1/auth/otp').send({ phone: p }).expect(200);
@@ -2001,11 +2020,13 @@ describe('Tamil Taxi API (e2e)', () => {
       expect((await http.get('/v1/drivers/me').set('Authorization', `Bearer ${asDriver.accessToken}`).expect(200)).body.id).toBe(reg.driver.id);
       await http.get('/v1/admin/stats').set('Authorization', `Bearer ${asDriver.accessToken}`).expect(403);
     }
-    // The panel (any case: older panels send ADMIN): admin routes work, the account stays an admin.
-    const asAdmin = await signIn('ADMIN');
-    expect(asAdmin.user.role).toBe('ADMIN');
-    await http.get('/v1/admin/stats').set('Authorization', `Bearer ${asAdmin.accessToken}`).expect(200);
-    await http.post('/v1/auth/verify').send({ phone: p, code: '123456', app: 'website' }).expect(400);
+    // The panel signs in by email and password: admin routes work, and the driver profile stays theirs. A phone code
+    // can't ask for the panel (any case).
+    const email = `admin-driver-${Date.now()}@example.com`;
+    await setAdminLogin(prisma, reg.driver.userId, email, 'admin driver pw');
+    const panel = await panelLogin(http, email, 'admin driver pw');
+    await http.get('/v1/admin/stats').set(panel).expect(200);
+    for (const app of ['admin', 'ADMIN', 'website']) await http.post('/v1/auth/verify').send({ phone: p, code: '123456', app }).expect(400);
   });
 
   it('role changes apply to existing tokens at once (the role comes from the account, not the 30-day token)', async () => {
@@ -2019,9 +2040,9 @@ describe('Tamil Taxi API (e2e)', () => {
     const userId = reg.driver.userId as string;
     await prisma.user.update({ where: { id: userId }, data: { role: 'ADMIN' } });
     await app.get(AuthService).invalidateRole(userId);
-    const p = (await prisma.user.findUniqueOrThrow({ where: { id: userId } })).phone.slice(3);
-    await http.post('/v1/auth/otp').send({ phone: p }).expect(200);
-    const panel = { Authorization: `Bearer ${(await http.post('/v1/auth/verify').send({ phone: p, code: '123456', app: 'admin' }).expect(200)).body.accessToken}` };
+    const email = `role-test-${Date.now()}@example.com`;
+    await setAdminLogin(prisma, userId, email, 'role test pw');
+    const panel = await panelLogin(http, email, 'role test pw');
     await http.get('/v1/admin/stats').set(panel).expect(200);
     await prisma.user.update({ where: { id: userId }, data: { role: 'DRIVER' } });
     await app.get(AuthService).invalidateRole(userId);
@@ -2032,8 +2053,7 @@ describe('Tamil Taxi API (e2e)', () => {
 
   it('uses H3 service areas: outside is refused, admins add cities, zones and blocks', async () => {
     const passenger = await login();
-    await http.post('/v1/auth/otp').send({ phone: ADMIN_PHONE }).expect(200);
-    const admin = { Authorization: `Bearer ${(await http.post('/v1/auth/verify').send({ phone: ADMIN_PHONE, code: '123456', app: 'admin' })).body.accessToken}` };
+    const admin = await adminAuth();
 
     // Gandhipuram is inside the seeded Coimbatore hexes; Mettupalayam (~31 km) is not.
     const inside = await http.get('/v1/geo/check?lat=11.0183&lng=76.9725').expect(200);
@@ -2201,8 +2221,7 @@ describe('Tamil Taxi API (e2e)', () => {
   });
 
   it('surges from live H3 demand and learns hex-to-hex speeds', async () => {
-    await http.post('/v1/auth/otp').send({ phone: ADMIN_PHONE }).expect(200);
-    const admin = { Authorization: `Bearer ${(await http.post('/v1/auth/verify').send({ phone: ADMIN_PHONE, code: '123456', app: 'admin' })).body.accessToken}` };
+    const admin = await adminAuth();
     const peelamedu = { lat: 11.029, lng: 77.027, name: 'Peelamedu' };
     const raceCourse = { lat: 10.999, lng: 76.978, name: 'Race Course' };
     const book = (rider: string) => http.post('/v1/trips').set('Authorization', `Bearer ${rider}`)

@@ -47,11 +47,14 @@ export class AuditInterceptor implements NestInterceptor {
     );
   }
 
-  /** Keeps audit rows small (e.g. drops huge cell arrays to a count). */
-  private static trim(body: unknown): unknown {
+  /** Keeps audit rows small (e.g. drops huge cell arrays to a count) and never stores a password. */
+  static trim(body: unknown): unknown {
     if (!body || typeof body !== 'object') return body ?? null;
     return Object.fromEntries(
-      Object.entries(body as Record<string, unknown>).map(([k, v]) => [k, Array.isArray(v) && v.length > 20 ? `[${v.length} items]` : v]),
+      Object.entries(body as Record<string, unknown>).map(([k, v]) => [
+        k,
+        /password/i.test(k) ? '[hidden]' : Array.isArray(v) && v.length > 20 ? `[${v.length} items]` : v,
+      ]),
     );
   }
 }

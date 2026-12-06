@@ -628,6 +628,8 @@ export interface AdminMe {
   readonly id: string;
   readonly name: string | null;
   readonly phone: string;
+  /** Their panel sign-in email (null: none set yet). */
+  readonly email: string | null;
   readonly adminLevel: "OWNER" | "SUPPORT";
   readonly role: { readonly id: string; readonly name: string } | null;
   readonly permissions: readonly string[];
@@ -650,6 +652,8 @@ export interface StaffMember {
   readonly id: string;
   readonly name: string | null;
   readonly phone: string;
+  /** Their panel sign-in email; null = they can't sign in until an owner sets one. */
+  readonly email: string | null;
   readonly adminLevel: "OWNER" | "SUPPORT";
   readonly staffRole: { readonly id: string; readonly name: string; readonly isCityScoped: boolean } | null;
   readonly adminCityIds: readonly string[];
@@ -661,6 +665,9 @@ export interface StaffMember {
 
 export interface StaffInput {
   readonly name?: string;
+  /** Set or reset their panel sign-in (a first one needs both). */
+  readonly email?: string;
+  readonly password?: string;
   readonly level?: "OWNER" | "SUPPORT";
   readonly roleId?: string | null;
   readonly cityIds?: string[];
@@ -673,7 +680,7 @@ export interface StaffRoleInput {
   readonly isCityScoped: boolean;
 }
 
-/** POST /auth/verify. */
+/** POST /auth/admin/login. */
 export interface LoginResult {
   readonly accessToken: string;
   readonly isNewUser: boolean;

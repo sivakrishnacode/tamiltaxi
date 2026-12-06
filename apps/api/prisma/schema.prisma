@@ -283,6 +283,8 @@ model User {
   devices            DeviceToken[]
   cancellationDues   CancellationDue[]
   sosAlerts          Sos[]
+  /// ADMIN: their email and password for the admin panel (none = can't sign in to it yet).
+  adminLogin         AdminLogin?
   /// Admin notes about this person (driver or rider), and the ones this admin wrote.
   adminNotes         AdminNote[]            @relation("AdminNotesAbout")
   notesWritten       AdminNote[]            @relation("AdminNotesBy")
@@ -787,6 +789,20 @@ model AuditLog {
 
   @@index([createdAt])
   @@index([entity, entityId])
+}
+
+/// How an admin signs in to the panel: email and password (the apps use phone codes). Set by an owner in Team › Staff,
+/// changed by the admin from their account menu, or by `npm run admin:login` on the server. Its own table so the
+/// password hash never rides along with a User row. Only ADMIN accounts may use it; deleted when Team › Staff removes
+/// the person or the account is deleted.
+model AdminLogin {
+  userId       String   @id
+  /// Lowercase. Separate from User.email (the profile email riders edit in the app).
+  email        String   @unique
+  /// scrypt (core/auth/password.ts).
+  passwordHash String
+  updatedAt    DateTime @updatedAt
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 /// An internal note an admin keeps on a person ("called, will re-upload RC tomorrow"). Shown on their driver and

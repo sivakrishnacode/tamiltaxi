@@ -28,8 +28,8 @@ export type DeletedBy = { kind: 'self' } | { kind: 'admin'; adminId: string };
  * unfinished trip, as rider or driver; their trips booked for later are cancelled first (free). Then, in one
  * transaction:
  * - the user: name, email, gender null, phone → `deleted:<id>` (the number can sign up again as a new account),
- *   identity status reset, `deletedAt` set; saved places, emergency contacts, push devices and admin notes about them
- *   deleted;
+ *   identity status reset, `deletedAt` set; saved places, emergency contacts, push devices, admin notes about them and
+ *   an admin's panel sign-in (email, password) deleted;
  * - their trips as rider stay (fares, safety, the drivers' records) without who-is-riding names / phones, the parcel's
  *   sender / receiver names, phones and notes, and the parcel and delivery photos;
  * - their support tickets stay (the text, for the records) without the photo;
@@ -104,6 +104,7 @@ export class AccountDeletionService {
       await tx.emergencyContact.deleteMany({ where: { userId } });
       await tx.deviceToken.deleteMany({ where: { userId } });
       await tx.adminNote.deleteMany({ where: { userId } });
+      await tx.adminLogin.deleteMany({ where: { userId } });
       if (driverId) {
         await tx.kycDocument.updateMany({ where: { driverId }, data: { status: KycStatus.NOT_UPLOADED, fileUrl: null, rejectReason: null } });
         await tx.driver.update({

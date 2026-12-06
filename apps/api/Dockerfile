@@ -27,8 +27,9 @@ COPY --from=build /repo/apps/api/dist ./apps/api/dist
 COPY --from=build /repo/apps/api/prisma ./apps/api/prisma
 COPY --from=build /repo/apps/api/prisma.config.ts ./apps/api/prisma.config.ts
 COPY --from=build /repo/apps/api/src/generated ./apps/api/src/generated
-# The seed script (tsx) imports this source file directly.
+# The seed and admin:login scripts (tsx) import these source files directly.
 COPY --from=build /repo/apps/api/src/modules/geo/h3.util.ts ./apps/api/src/modules/geo/h3.util.ts
+COPY --from=build /repo/apps/api/src/core/auth/password.ts ./apps/api/src/core/auth/password.ts
 COPY apps/api/docker-entrypoint.sh ./apps/api/docker-entrypoint.sh
 # KYC uploads (a named volume in docker-compose; the directory must exist so the volume inherits the owner).
 RUN mkdir -p /data/uploads && chown tamiltaxi:tamiltaxi /data/uploads

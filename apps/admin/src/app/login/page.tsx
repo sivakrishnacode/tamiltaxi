@@ -36,7 +36,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           <div className="space-y-2">
             <Wordmark className="mb-4 text-3xl lg:hidden" />
             <h2 className="text-2xl font-semibold text-navy-900">Sign in</h2>
-            <p className="text-sm text-muted-foreground">Use the mobile number registered as a Tamil Taxi admin.</p>
+            <p className="text-sm text-muted-foreground">Use the email and password of your Tamil Taxi admin account.</p>
           </div>
           {isBlocked ? (
             <p role="alert" className="rounded-lg bg-error-tint px-3 py-2 text-sm text-error">

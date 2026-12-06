@@ -342,7 +342,14 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 Staging runs `62f7136` (API and admin).
 
-Nothing yet.
+- Admin panel sign-in by **email and password** instead of a phone code. A phone code never gives admin access, so
+  the sign-in code no longer opens the panel. Owners add staff with an email and password and reset them in Team ›
+  Staff ("Can't sign in yet" marks admins without one); each admin changes their own from the account menu ›
+  Email & password. The audit log never stores a password.
+- API: `POST /auth/admin/login`, `PUT /admin/me/login`, email / password on the Team staff routes; `POST /auth/verify`
+  refuses `app: admin`. Migration `20261206090000_admin_email_login` (new `AdminLogin` table). `npm run admin:login`
+  sets a sign-in on the server (the first owner's, or a forgotten one).
+- After the deploy: set the owner's sign-in with `admin:login`, then the other admins' in Team › Staff.
 
 ### 3 Dec 2026 · API and admin at `62f7136`
 

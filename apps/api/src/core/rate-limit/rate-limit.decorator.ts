@@ -12,11 +12,13 @@ export const RATE_LIMIT_KEY = 'rateLimit';
 
 /**
  * The limits (one place, so they are easy to tune; documented in using.tech.md). Paid Google calls: places, routes
- * and fare quotes (a quote may fetch a route). Sign-in: per IP, on top of the per-phone OTP limits.
+ * and fare quotes (a quote may fetch a route). Sign-in: per IP, on top of the per-phone OTP and per-email password
+ * limits.
  */
 export const LIMITS = {
   authOtp: { name: 'auth-otp', limit: 10, windowS: 900 },
   authVerify: { name: 'auth-verify', limit: 20, windowS: 900 },
+  adminLogin: { name: 'admin-login', limit: 20, windowS: 900 },
   placesAutocomplete: { name: 'places-ac', limit: 60, windowS: 60 },
   placeDetails: { name: 'places-details', limit: 30, windowS: 60 },
   placesReverse: { name: 'places-reverse', limit: 30, windowS: 60 },

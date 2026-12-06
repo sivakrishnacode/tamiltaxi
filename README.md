@@ -77,7 +77,11 @@ docker compose up -d                 # Postgres, Redis, API on :3000, admin on :
 curl localhost:3000/health/ready
 ```
 
-Open http://localhost:3001 and sign in with phone **9000000001** and OTP **123456**.
+Give the admin (phone 9000000001) an email and password, then open http://localhost:3001 and sign in with them:
+
+```bash
+printf '%s' 'choose-a-password' | docker compose exec -T api npx tsx prisma/set-admin-login.ts 9000000001 you@example.com
+```
 
 ### 2. The apps
 

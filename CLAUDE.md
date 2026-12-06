@@ -228,6 +228,7 @@ npm run prisma:seed -w @tamiltaxi/api      # idempotent seed
 npm run seed:demo-trips -w @tamiltaxi/api  # ~2,000 demo trips (then seed:demo-people)
 npm run seed:test-drivers -w @tamiltaxi/api # 11 approved test drivers to sign into (cab, bike, auto, goods bike, truck, …)
 npm run seed:zones -w @tamiltaxi/api -- chennai  # a city's starting zones from OpenStreetMap (prisma/zones/<city>.ts)
+printf '%s' '<password>' | npm run admin:login -w @tamiltaxi/api -- 9000000001 you@example.com  # admin panel sign-in (makes an owner)
 ```
 
 Flutter SDK comes from `$FLUTTER`, `PATH` or `~/development/flutter`. `scripts/flutter.sh` passes
@@ -240,9 +241,12 @@ Flutter SDK comes from `$FLUTTER`, `PATH` or `~/development/flutter`. `scripts/f
 - **Apps use the live API by default.** Mock mode: `--dart-define=TT_LIVE_API=false`.
 - **Dev login:** `OTP_DEV_MODE=true` (no SMS). `DEV_OTP_CODE` is the only code when set (Docker `.env.example`: `123456`;
   staging: a secret in `/opt/tamiltaxi/.env` and `credentials.local.md`); without it (`start:dev`) any 6 digits except
-  `000000`, which production refuses to start with. Admin phone: `9000000001`. Mock-mode ride OTP `4829`,
+  `000000`, which production refuses to start with. Mock-mode ride OTP `4829`,
   delivery OTP `7153`. Live: **one ride OTP per rider** (`User.rideOtp`, Rapido style: speed over a code per ride);
   admins change it when overheard. Parcels and rides for someone else get a one-time code.
+- **Admin panel sign-in: email + password only** (`AdminLogin`, `POST /auth/admin/login`); a phone code never gives
+  an ADMIN token. Owners set staff sign-ins in Team › Staff; set one from the command line with `npm run admin:login`
+  (admin phone `9000000001` locally; see section 3).
 - **Fare engine** (same in the apps and the API): `max(minFare, (base + perKm·km + perMin·min) × multiplier)`,
   multiplier ≤ `maxMultiplier` (1.5) and never applied to the minimum-fare top-up,
   each line rounded down. No peak by default (`currentMultiplier` 1.0): demo quotes Bike ₹35, Scooty ₹39, Auto ₹110,
@@ -294,3 +298,4 @@ Flutter SDK comes from `$FLUTTER`, `PATH` or `~/development/flutter`. `scripts/f
 | 13 Nov 2026 | Key facts: no Auto Priority in the demo quotes (the tier is removed) |
 | 3 Dec 2026 | API modules: `whatsapp` removed (login codes by SMS in `auth`, WATX and welcome messages gone) |
 | 3 Dec 2026 | Repo map: `packages/tamiltaxi_whatsapp_otp` → `tamiltaxi_sms_otp` (SMS code autofill) |
+| 6 Dec 2026 | Key facts + commands: admin panel signs in by email and password (`npm run admin:login`) |

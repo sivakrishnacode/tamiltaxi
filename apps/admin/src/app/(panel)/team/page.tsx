@@ -25,7 +25,7 @@ export default async function StaffPage() {
     <>
       <PageHeader
         title="Staff"
-        description="Everyone who can sign in to this panel. Owners do everything; staff do what their role allows, changed under Roles."
+        description="Everyone who can sign in to this panel, with their email and password. Owners do everything; staff do what their role allows, changed under Roles."
         actions={<AddStaffButton roles={roles} cities={cityList} />}
       />
       <Card className="gap-0 py-0">
@@ -54,8 +54,16 @@ export default async function StaffPage() {
                         {m.name ?? "No name yet"}
                         {isMe && <Badge variant="outline">You</Badge>}
                         {m.isBlocked && <Badge className="bg-error-tint text-error">Blocked</Badge>}
+                        {!m.email && (
+                          <Badge className="bg-warning-tint text-warning-text" title="Set an email and password under Sign-in">
+                            Can&apos;t sign in yet
+                          </Badge>
+                        )}
                       </span>
-                      <span className="block text-xs text-muted-foreground tabular-nums">{formatPhone(m.phone)}</span>
+                      <span className="block text-xs text-muted-foreground tabular-nums">
+                        {formatPhone(m.phone)}
+                        {m.email && <> · {m.email}</>}
+                      </span>
                     </TableCell>
                     <TableCell>
                       {m.adminLevel === "OWNER" ? (

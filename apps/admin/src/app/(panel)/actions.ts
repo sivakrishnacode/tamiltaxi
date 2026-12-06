@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { redirect } from "next/navigation";
 
+import { emailError, newPasswordError } from "@/lib/admin-login";
 import { ApiError, adminApi, type AnnouncementInput, type CityInput, type FareInput, type ZoneInput } from "@/lib/api";
 import { campaignInputError, isReminderKey, reminderMessageError, type CampaignInput, type ReminderMessageInput } from "@/lib/automations";
 import { formatDate } from "@/lib/format";
@@ -277,16 +278,38 @@ export async function setUserRole(userId: string, role: Role): Promise<ActionRes
 
 const STAFF_PHONE = /^(\+91)?[6-9]\d{9}$/;
 
-/** Team › Staff: someone joins by phone (their account is made if they have none). Owners only (the API checks). */
-export async function addStaff(input: { phone: string; name: string; level: "OWNER" | "SUPPORT"; roleId: string | null; cityIds: string[] }): Promise<ActionResult> {
+/**
+ * Team › Staff: someone joins by phone (their account is made if they have none) and signs in to the panel with the
+ * email and password set here. Owners only (the API checks).
+ */
+export async function addStaff(input: {
+  phone: string;
+  name: string;
+  email: string;
+  password: string;
+  level: "OWNER" | "SUPPORT";
+  roleId: string | null;
+  cityIds: string[];
+}): Promise<ActionResult> {
   const phone = input.phone.replace(/[\s-]/g, "");
   if (!STAFF_PHONE.test(phone)) return { ok: false, error: "Enter a 10-digit mobile number" };
+  const loginProblem = emailError(input.email) ?? newPasswordError(input.password);
+  if (loginProblem) return { ok: false, error: loginProblem };
   if (input.level === "SUPPORT" && !input.roleId) return { ok: false, error: "Pick a role" };
   const name = input.name.trim();
   if (name && (name.length < 2 || name.length > 60)) return { ok: false, error: "Name must be 2–60 characters" };
   return plain(
     await run(
-      () => adminApi.addStaff({ phone, name: name || undefined, level: input.level, roleId: input.level === "SUPPORT" ? input.roleId : null, cityIds: input.cityIds }),
+      () =>
+        adminApi.addStaff({
+          phone,
+          name: name || undefined,
+          email: input.email.trim(),
+          password: input.password,
+          level: input.level,
+          roleId: input.level === "SUPPORT" ? input.roleId : null,
+          cityIds: input.cityIds,
+        }),
       (m) => `${m.name ?? m.phone} joined the team`,
       ["/team", "/team/roles"],
     ),
@@ -301,6 +324,34 @@ export async function updateStaff(userId: string, input: { level: "OWNER" | "SUP
       "/team",
       "/team/roles",
     ]),
+  );
+}
+
+/**
+ * Team › Staff: set or reset someone's panel email and/or password (empty = keep). Their first sign-in needs both.
+ * Not your own: that is in your account menu (the API refuses).
+ */
+export async function setStaffLogin(userId: string, input: { email: string; password: string }): Promise<ActionResult> {
+  const email = input.email.trim();
+  if (!email && !input.password) return { ok: false, error: "Enter a new email or password" };
+  const problem = (email ? emailError(email) : null) ?? (input.password ? newPasswordError(input.password) : null);
+  if (problem) return { ok: false, error: problem };
+  return plain(
+    await run(() => adminApi.updateStaff(userId, { email: email || undefined, password: input.password || undefined }), "Sign-in saved", ["/team"]),
+  );
+}
+
+/** Account menu: your own panel email and/or password. Your current password is needed once you have one. */
+export async function saveMyLogin(input: { currentPassword: string; email: string; newPassword: string }): Promise<ActionResult> {
+  const email = input.email.trim();
+  const problem = emailError(email) ?? (input.newPassword ? newPasswordError(input.newPassword) : null);
+  if (problem) return { ok: false, error: problem };
+  return plain(
+    await run(
+      () => adminApi.setMyLogin({ currentPassword: input.currentPassword || undefined, email, newPassword: input.newPassword || undefined }),
+      input.newPassword ? "Password changed" : "Email saved",
+      ["/team"],
+    ),
   );
 }
 

@@ -1,11 +1,25 @@
-import { ArrayMaxSize, IsArray, IsBoolean, IsEnum, IsOptional, IsString, Length, Matches, ValidateIf } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsBoolean, IsEmail, IsEnum, IsOptional, IsString, Length, Matches, MaxLength, ValidateIf } from 'class-validator';
 
+import { PASSWORD_MAX, PASSWORD_MIN } from '../../../core/auth/password.js';
 import { AdminLevel } from '../../../generated/prisma/enums.js';
 
-/** POST /admin/team/staff body: someone joins the team by phone (their account is made if they have none). */
+const PASSWORD_RULE = { message: `Password must be ${PASSWORD_MIN}–${PASSWORD_MAX} characters` };
+
+/**
+ * POST /admin/team/staff body: someone joins the team by phone (their account is made if they have none) and signs
+ * in to the panel with this email and password.
+ */
 export class AddStaffDto {
   @Matches(/^(\+91)?[6-9]\d{9}$/, { message: 'Enter a 10-digit Indian mobile number' })
   phone: string;
+
+  @IsEmail({}, { message: 'Enter a valid email' })
+  @MaxLength(254)
+  email: string;
+
+  @IsString()
+  @Length(PASSWORD_MIN, PASSWORD_MAX, PASSWORD_RULE)
+  password: string;
 
   @IsOptional()
   @IsString()
@@ -30,12 +44,22 @@ export class AddStaffDto {
   cityIds?: string[];
 }
 
-/** PATCH /admin/team/staff/:userId body. */
+/** PATCH /admin/team/staff/:userId body. Email and password set or reset their panel sign-in (the first needs both). */
 export class UpdateStaffDto {
   @IsOptional()
   @IsString()
   @Length(2, 60)
   name?: string;
+
+  @IsOptional()
+  @IsEmail({}, { message: 'Enter a valid email' })
+  @MaxLength(254)
+  email?: string;
+
+  @IsOptional()
+  @IsString()
+  @Length(PASSWORD_MIN, PASSWORD_MAX, PASSWORD_RULE)
+  password?: string;
 
   @IsOptional()
   @IsEnum(AdminLevel)
@@ -99,4 +123,25 @@ export class UpdateStaffRoleDto {
   @IsOptional()
   @IsBoolean()
   isCityScoped?: boolean;
+}
+
+/**
+ * PUT /admin/me/login body: the signed-in admin changes their own email and/or password. [currentPassword] is needed
+ * once they have one; a first sign-in needs both an email and a new password.
+ */
+export class MyLoginDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(PASSWORD_MAX)
+  currentPassword?: string;
+
+  @IsOptional()
+  @IsEmail({}, { message: 'Enter a valid email' })
+  @MaxLength(254)
+  email?: string;
+
+  @IsOptional()
+  @IsString()
+  @Length(PASSWORD_MIN, PASSWORD_MAX, PASSWORD_RULE)
+  newPassword?: string;
 }

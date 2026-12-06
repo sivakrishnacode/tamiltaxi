@@ -399,8 +399,11 @@ export const adminApi = {
   rebuildHexStats: () => apiFetch<{ pairs: number; trips: number }>("/admin/hex-stats/rebuild", { method: "POST" }),
   system: () => apiFetch<SystemHealth>("/admin/system"),
   me: () => apiFetch<AdminMe>("/admin/me"),
+  /** The signed-in admin's own email and/or password (the current password once they have one). */
+  setMyLogin: (data: { currentPassword?: string; email?: string; newPassword?: string }) =>
+    apiFetch<{ email: string }>("/admin/me/login", { method: "PUT", body: data }),
   team: () => apiFetch<{ staff: StaffMember[]; roles: StaffRole[] }>("/admin/team"),
-  addStaff: (data: StaffInput & { phone: string }) => apiFetch<StaffMember>("/admin/team/staff", { method: "POST", body: data }),
+  addStaff: (data: StaffInput & { phone: string; email: string; password: string }) => apiFetch<StaffMember>("/admin/team/staff", { method: "POST", body: data }),
   updateStaff: (userId: string, data: StaffInput) => apiFetch<StaffMember>(`/admin/team/staff/${encodeURIComponent(userId)}`, { method: "PATCH", body: data }),
   removeStaff: (userId: string) => apiFetch<void>(`/admin/team/staff/${encodeURIComponent(userId)}`, { method: "DELETE" }),
   createRole: (data: StaffRoleInput) => apiFetch<StaffRole>("/admin/team/roles", { method: "POST", body: data }),
@@ -441,10 +444,8 @@ export const geoApi = {
 
 /** Unauthenticated auth endpoints (apps/api/src/modules/auth). */
 export const authApi = {
-  sendOtp: (phone: string) =>
-    apiFetch<{ expiresInSeconds: number }>("/auth/otp", { method: "POST", body: { phone }, auth: false }),
-  /** `app: "admin"`: the API gives the ADMIN role only to admin-panel sign-ins. */
-  verify: (phone: string, code: string) =>
-    apiFetch<LoginResult>("/auth/verify", { method: "POST", body: { phone, code, app: "admin" }, auth: false }),
+  /** The panel signs in by email and password; only ADMIN accounts get a token. */
+  adminLogin: (email: string, password: string) =>
+    apiFetch<LoginResult>("/auth/admin/login", { method: "POST", body: { email, password }, auth: false }),
 };
 

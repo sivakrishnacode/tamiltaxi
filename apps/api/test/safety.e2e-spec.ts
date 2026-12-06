@@ -11,10 +11,10 @@ import { RedisService } from '../src/core/redis/redis.service.js';
 import { isNightIst, istHourOf } from '../src/modules/safety/night-window.js';
 import { SettingsService } from '../src/modules/settings/settings.service.js';
 import { encodePolyline } from '../src/modules/trips/trip-path.js';
+import { ADMIN_PHONE, ownerLogin } from './admin-auth.js';
 
 const GANDHIPURAM = { lat: 11.0183, lng: 76.9725, placeId: 'gandhipuram', name: 'Gandhipuram Central Bus Stand' };
 const BROOKEFIELDS = { lat: 11.009, lng: 76.96, placeId: 'brookefields', name: 'Brookefields Mall' };
-const ADMIN_PHONE = '9000000001';
 /** A stored photo so drivers approved directly in the database may go online. */
 const E2E_PHOTO = '00000000-0000-4000-8000-00000000e2e0.jpg';
 
@@ -55,16 +55,16 @@ describe('Tamil Taxi safety (e2e)', () => {
     await app.close();
   });
 
-  async function login(p = phone(), app?: 'admin'): Promise<Auth> {
+  async function login(p = phone()): Promise<Auth> {
     await http.post('/v1/auth/otp').send({ phone: p }).expect(200);
-    const res = await http.post('/v1/auth/verify').send({ phone: p, code: '123456', app }).expect(200);
+    const res = await http.post('/v1/auth/verify').send({ phone: p, code: '123456' }).expect(200);
     return { Authorization: `Bearer ${res.body.accessToken as string}` };
   }
 
   let admin: Auth | null = null;
-  /** The admin's token, signed in once (OTP sends are limited per phone). */
+  /** The test owner's panel token (email and password), signed in once. */
   async function adminAuth(): Promise<Auth> {
-    admin ??= await login(ADMIN_PHONE, 'admin');
+    admin ??= await ownerLogin(http, prisma);
     return admin;
   }
 

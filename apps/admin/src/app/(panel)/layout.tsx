@@ -9,8 +9,8 @@ import { getSessionUser } from "@/lib/session";
 
 /** Reads the session cookie inside its own Suspense boundary so page loading.tsx skeletons still stream. */
 async function SessionUserMenu() {
-  const user = await getSessionUser();
-  return <UserMenu name={user?.name ?? null} phone={user?.phone ?? ""} />;
+  const [user, me] = await Promise.all([getSessionUser(), getAccess()]);
+  return <UserMenu name={user?.name ?? null} phone={user?.phone ?? ""} email={me ? me.email : undefined} />;
 }
 
 // One API read each per render: the sidebar's Drivers counter adds up the two tab counters below. Never break the layout.

@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Put, UseInterceptors } from '@nestjs/common';
 
 import type { AuthUser } from '../../core/auth/auth-user.js';
 import { CurrentUser } from '../../core/auth/current-user.decorator.js';
@@ -7,9 +7,9 @@ import type { StaffRole } from '../../generated/prisma/client.js';
 import { Role } from '../../generated/prisma/enums.js';
 import { AdminTeamService, type AdminMe, type StaffMember, type StaffRoleWithCount } from './admin-team.service.js';
 import { AuditInterceptor } from './audit.interceptor.js';
-import { AddStaffDto, StaffRoleDto, UpdateStaffDto, UpdateStaffRoleDto } from './dto/team.dto.js';
+import { AddStaffDto, MyLoginDto, StaffRoleDto, UpdateStaffDto, UpdateStaffRoleDto } from './dto/team.dto.js';
 
-/** The signed-in admin's own access (any admin): the panel builds its sidebar and buttons from it. */
+/** The signed-in admin's own access (any admin): the panel builds its sidebar and buttons from it; and their sign-in. */
 @Roles(Role.ADMIN)
 @Controller('admin')
 export class AdminMeController {
@@ -18,6 +18,13 @@ export class AdminMeController {
   @Get('me')
   me(@CurrentUser() user: AuthUser): Promise<AdminMe> {
     return this.team.me(user);
+  }
+
+  /** Their own panel email and/or password (account menu). Audited, passwords hidden. */
+  @Put('me/login')
+  @UseInterceptors(AuditInterceptor)
+  setMyLogin(@CurrentUser() user: AuthUser, @Body() body: MyLoginDto): Promise<{ email: string }> {
+    return this.team.setMyLogin(user, body);
   }
 }
 
