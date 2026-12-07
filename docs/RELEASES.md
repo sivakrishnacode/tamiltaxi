@@ -346,12 +346,19 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Staging runs `5d0e4cd` (admin) and `c02bea0` (API).
+Staging runs `6778f14` (admin) and `c02bea0` (API).
+
+Nothing yet.
+
+### 7 Dec 2026 · admin at `6778f14`
+
+Release: `staging-2026-12-07.5` at `6778f14`
 
 - **Live map by city (admin):** the city picker (All cities too) now filters as well as moving the map: the dots,
   counts and Drivers / Trips / Riders / Surge lists show only that city's (in its service area or nearest to it).
   Before, a Chennai rider was listed while Coimbatore was picked. The page opens on the city with the most drivers
   and trips online.
+- Admin only; the API stays at `c02bea0`. Full record in [using.tech.md](tech-docs/using.tech.md) §9b.
 
 ### 7 Dec 2026 · admin at `5d0e4cd`
 
