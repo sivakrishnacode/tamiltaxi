@@ -19,19 +19,29 @@ export function FlyTo({ target, zoom = 14 }: { target: { lat: number; lng: numbe
 /** Closest zoom an automatic fit goes to (a res-8 hexagon is then about 100 px across). */
 const MAX_FIT_ZOOM = 14;
 
-/** Fits the map to a set of cells once (and again when [fitKey] changes). */
-export function FitCells({ cells, fitKey = 0 }: { cells: readonly string[]; fitKey?: number }) {
+/**
+ * Fits the map to a set of cells once (and again when [fitKey] changes). With no cells it moves to [fallback] (a city's
+ * centre) when given.
+ */
+export function FitCells({ cells, fitKey = 0, fallback }: { cells: readonly string[]; fitKey?: number; fallback?: google.maps.LatLngLiteral }) {
   const map = useMap();
-  const latest = useRef(cells);
+  const latest = useRef({ cells, fallback });
   useEffect(() => {
-    latest.current = cells;
+    latest.current = { cells, fallback };
   });
   const isDone = useRef(false);
   useEffect(() => {
     if (!map) return;
     if (isDone.current && fitKey === 0) return;
-    const b = cellsBounds(latest.current, { trim: true });
-    if (!b) return;
+    const b = cellsBounds(latest.current.cells, { trim: true });
+    if (!b) {
+      const centre = latest.current.fallback;
+      if (!centre) return;
+      isDone.current = true;
+      map.setCenter(centre);
+      map.setZoom(12);
+      return;
+    }
     isDone.current = true;
     map.fitBounds(b, 40);
     // A handful of hexagons (one busy cell) would zoom to street level: stop the fit at neighbourhood level.

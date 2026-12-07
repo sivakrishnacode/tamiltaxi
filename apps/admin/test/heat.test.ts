@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { HEAT_STOPS, heatColor, heatLegend, heatQuery, presetRange } from "@/lib/heat";
+import { HEAT_STOPS, heatColor, heatLegend, heatQuery, presetRange, scopeHeat } from "@/lib/heat";
 import { cellAt, toResolution } from "@/lib/hex";
 
 describe("heat colour scale", () => {
@@ -68,5 +68,36 @@ describe("travel speeds", () => {
     const { vsHourAvg } = await import("@/lib/speeds");
     expect(vsHourAvg(9, 8, [{ hour: 8, speed: 12 }])).toBeCloseTo(-25);
     expect(vsHourAvg(9, 3, [{ hour: 8, speed: 12 }])).toBeNull();
+  });
+});
+
+describe("scopeHeat", () => {
+  const heat = {
+    metric: "pickups" as const,
+    resolution: 8,
+    total: 20,
+    max: 10,
+    from: "2026-11-07T00:00:00.000Z",
+    to: "2026-12-07T00:00:00.000Z",
+    cells: [
+      { cell: "chennai-a", value: 10, intensity: 1 },
+      { cell: "kovai-a", value: 6, intensity: 0.6 },
+      { cell: "kovai-b", value: 3, intensity: 0.3 },
+      { cell: "chennai-b", value: 1, intensity: 0.1 },
+    ],
+  };
+
+  it("keeps one city's cells and works out its total, busiest and intensities again", () => {
+    const kovai = scopeHeat(heat, (c) => c.startsWith("kovai"));
+    expect(kovai).toMatchObject({ metric: "pickups", resolution: 8, total: 9, max: 6 });
+    expect(kovai.cells).toEqual([
+      { cell: "kovai-a", value: 6, intensity: 1 },
+      { cell: "kovai-b", value: 3, intensity: 0.5 },
+    ]);
+  });
+
+  it("returns the same data when every cell stays, and nothing for a city without trips", () => {
+    expect(scopeHeat(heat, () => true)).toBe(heat);
+    expect(scopeHeat(heat, () => false)).toMatchObject({ total: 0, max: 0, cells: [] });
   });
 });

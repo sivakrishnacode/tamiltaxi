@@ -1,4 +1,4 @@
-import type { HeatmapMetric, HeatmapQuery } from "./types";
+import type { Heatmap, HeatmapMetric, HeatmapQuery } from "./types";
 
 /**
  * Sequential, colour-blind-safe ramp (light yellow → orange → coral → deep red → navy-plum), close to ColorBrewer
@@ -20,6 +20,22 @@ export function heatColor(intensity: number): string {
   const b = hexToRgb(HEAT_STOPS[i + 1]);
   const c = a.map((v, k) => Math.round(v + (b[k] - v) * f));
   return `#${c.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+}
+
+/**
+ * [heat] with only the cells [keep] accepts (one city's), the total, the busiest and each cell's intensity (value ÷
+ * busiest, as the API computes it) worked out again for them. The same object back when every cell stays.
+ */
+export function scopeHeat(heat: Heatmap, keep: (cell: string) => boolean): Heatmap {
+  const cells = heat.cells.filter((c) => keep(c.cell));
+  if (cells.length === heat.cells.length) return heat;
+  const max = cells.reduce((m, c) => Math.max(m, c.value), 0);
+  return {
+    ...heat,
+    total: cells.reduce((sum, c) => sum + c.value, 0),
+    max,
+    cells: cells.map((c) => ({ ...c, intensity: max ? c.value / max : 0 })),
+  };
 }
 
 /** Legend rows: 5 equal intensity bands with their value ranges. */

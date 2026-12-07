@@ -348,7 +348,10 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 Staging runs `c02bea0` (API and admin).
 
-Nothing yet.
+- **Heatmap by city (admin):** the page uses the full window width and has a city picker (All cities too) that moves
+  the map to the city's service area and counts only that city: totals, colours, legend, Top 10 and the hour chart.
+  It opens on the busiest city instead of a view over every city where the hexagons were too small to see. The legend
+  no longer covers Google's logo; the map and sidebar fill the window height.
 
 ### 7 Dec 2026 · API and admin at `c02bea0`
 
