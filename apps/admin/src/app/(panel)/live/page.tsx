@@ -20,7 +20,7 @@ export default async function LivePage() {
         canSeeRiders={can(access, "riders.view")}
         cities={cities
           .filter((c) => c.isActive)
-          .map((c) => ({ id: c.id, name: c.name, centerLat: c.centerLat, centerLng: c.centerLng, placeId: c.placeId, serviceCells: c.serviceCells }))}
+          .map((c) => ({ id: c.id, name: c.name, centerLat: c.centerLat, centerLng: c.centerLng, placeId: c.placeId, h3Resolution: c.h3Resolution, serviceCells: c.serviceCells }))}
       />
     </>
   );

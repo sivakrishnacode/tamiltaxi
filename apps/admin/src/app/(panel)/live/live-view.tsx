@@ -2,7 +2,7 @@
 
 import { ChevronRightIcon, Loader2Icon, LocateFixedIcon, MapPinIcon, RadarIcon, RefreshCwIcon, UsersIcon } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { EmptyState } from "@/components/common/page";
 import { StatusBadge } from "@/components/common/status";
@@ -17,7 +17,7 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { displayName, formatAgo, formatInr, formatTime, shortId, vehicleLabel } from "@/lib/format";
 import { METRIC_LABEL } from "@/lib/heat";
-import { formatSeen, liveCounts, RIDER_COLOR, RIDER_WINDOW_LABEL, RIDER_WINDOWS, riderFreshness, type RiderWindow } from "@/lib/live";
+import { cityIdAt, formatSeen, liveCounts, RIDER_COLOR, RIDER_WINDOW_LABEL, RIDER_WINDOWS, riderFreshness, type RiderWindow, serviceSets } from "@/lib/live";
 import { NO_CITY_VIEW } from "@/lib/map-view";
 import { HEATMAP_METRICS, type DemandSnapshot, type HeatmapMetric, type LiveData, type LiveRider, type VehicleKind } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -38,13 +38,44 @@ interface LiveCity {
   readonly centerLat: number;
   readonly centerLng: number;
   readonly placeId: string | null;
+  readonly h3Resolution: number;
   readonly serviceCells: string[];
 }
+
+/** The city picker's "every city" value. */
+const ALL = "ALL";
 
 type Tab = "drivers" | "trips" | "riders" | "surge";
 const TAB_OF: Record<LivePick["kind"], Tab> = { driver: "drivers", trip: "trips", rider: "riders" };
 
-const focusOf = (c: LiveCity): CityFocus => ({ center: { lat: c.centerLat, lng: c.centerLng }, cells: c.serviceCells });
+/** Where the map goes for [id]: a city's service area, or every city's for [ALL]. */
+function focusOf(id: string, cities: readonly LiveCity[]): CityFocus | null {
+  const c = cities.find((x) => x.id === id) ?? cities[0];
+  if (!c) return null;
+  return { center: { lat: c.centerLat, lng: c.centerLng }, cells: id === ALL ? cities.flatMap((x) => x.serviceCells) : c.serviceCells };
+}
+
+/** The city with the most online drivers and active trips (the page opens on it), else the first; [ALL] without cities. */
+function busiestCityId(data: LiveData, cities: readonly LiveCity[]): string {
+  if (cities.length <= 1) return cities[0]?.id ?? ALL;
+  const sets = serviceSets(cities);
+  const counts = new Map<string, number>();
+  const add = (lat: number, lng: number) => {
+    const id = cityIdAt(lat, lng, cities, sets);
+    if (id) counts.set(id, (counts.get(id) ?? 0) + 1);
+  };
+  data.drivers.forEach((d) => add(d.lat, d.lng));
+  data.trips.forEach((t) => add(t.pickupLat, t.pickupLng));
+  let best = cities[0].id;
+  let bestCount = 0;
+  for (const [id, n] of counts) {
+    if (n > bestCount) {
+      best = id;
+      bestCount = n;
+    }
+  }
+  return best;
+}
 
 /** Polls /api/live every 10 s (paused while the tab is hidden). */
 export function LiveView({
@@ -62,8 +93,8 @@ export function LiveView({
   const [data, setData] = useState<LiveData>(initial);
   const [riders, setRiders] = useState<LiveRider[] | null>(null);
   const [riderWindow, setRiderWindow] = useState<RiderWindow | "off">(canSeeRiders ? 60 : "off");
-  const [cityId, setCityId] = useState<string | null>(cities[0]?.id ?? null);
-  const [cityFocus, setCityFocus] = useState<CityFocus | null>(() => (cities[0] ? focusOf(cities[0]) : null));
+  const [cityId, setCityId] = useState<string>(() => busiestCityId(initial, cities));
+  const [cityFocus, setCityFocus] = useState<CityFocus | null>(() => focusOf(busiestCityId(initial, cities), cities));
   const [showArea, setShowArea] = useState(true);
   const [updatedAt, setUpdatedAt] = useState<Date>(() => new Date());
   const [error, setError] = useState<string | null>(null);
@@ -145,25 +176,36 @@ export function LiveView({
   };
 
   const city = cities.find((c) => c.id === cityId) ?? null;
-  const counts = liveCounts(data);
-  const surging = (demand?.cells ?? []).filter((c) => c.multiplier > 1).sort((a, b) => b.multiplier - a.multiplier || b.requests - a.requests);
-  const kinds = [...new Set(data.drivers.map((d) => d.vehicleKind))] as VehicleKind[];
+  // The picked city's drivers, trips (by pickup), riders and surge areas: in its service area, or nearest to it.
+  const sets = useMemo(() => serviceSets(cities), [cities]);
+  const isInCity = useCallback((lat: number, lng: number) => !city || cityIdAt(lat, lng, cities, sets) === city.id, [city, cities, sets]);
+  const shown = useMemo<LiveData>(
+    () => ({ drivers: data.drivers.filter((d) => isInCity(d.lat, d.lng)), trips: data.trips.filter((t) => isInCity(t.pickupLat, t.pickupLng)) }),
+    [data, isInCity],
+  );
+  const shownRiders = useMemo(() => riders?.filter((r) => isInCity(r.lat, r.lng)) ?? null, [riders, isInCity]);
+  const demandCells = useMemo(() => (demand?.cells ?? []).filter((c) => isInCity(c.lat, c.lng)), [demand, isInCity]);
+  const allService = useMemo(() => cities.flatMap((c) => c.serviceCells), [cities]);
+  const scopeName = city?.name ?? "any city";
+  const counts = liveCounts(shown);
+  const surging = demandCells.filter((c) => c.multiplier > 1).sort((a, b) => b.multiplier - a.multiplier || b.requests - a.requests);
+  const kinds = [...new Set(shown.drivers.map((d) => d.vehicleKind))] as VehicleKind[];
   const isPicked = (kind: LivePick["kind"], id: string) => picked?.kind === kind && picked.id === id;
-  const center: [number, number] = city ? [city.centerLat, city.centerLng] : [NO_CITY_VIEW.center.lat, NO_CITY_VIEW.center.lng];
+  const start = city ?? cities[0];
+  const center: [number, number] = start ? [start.centerLat, start.centerLng] : [NO_CITY_VIEW.center.lat, NO_CITY_VIEW.center.lng];
 
   return (
     <div className="grid gap-4 lg:h-[calc(100dvh-13rem)] lg:min-h-[560px] lg:grid-cols-[minmax(0,1fr)_360px] 2xl:grid-cols-[minmax(0,1fr)_400px]">
       <Card className="flex min-h-0 flex-col gap-0 overflow-hidden p-0">
         <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2">
-          {city && (
+          {cities.length > 0 && (
             <div className="flex items-center gap-0.5">
               <Select
-                value={city.id}
+                value={cityId}
                 onValueChange={(id) => {
-                  const next = cities.find((c) => c.id === id);
-                  if (!next) return;
                   setCityId(id);
-                  setCityFocus(focusOf(next));
+                  setCityFocus(focusOf(id, cities));
+                  setPicked(null);
                 }}
               >
                 <SelectTrigger size="sm" className="w-44 font-medium text-navy-900" aria-label="City">
@@ -171,6 +213,7 @@ export function LiveView({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
+                  {cities.length > 1 && <SelectItem value={ALL}>All cities</SelectItem>}
                   {cities.map((c) => (
                     <SelectItem key={c.id} value={c.id}>
                       {c.name}
@@ -178,12 +221,18 @@ export function LiveView({
                   ))}
                 </SelectContent>
               </Select>
-              <Button variant="ghost" size="icon-sm" onClick={() => setCityFocus(focusOf(city))} aria-label={`Show all of ${city.name}`} title={`Show all of ${city.name}`}>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => setCityFocus(focusOf(cityId, cities))}
+                aria-label={`Show all of ${city?.name ?? "the cities"}`}
+                title={`Show all of ${city?.name ?? "the cities"}`}
+              >
                 <LocateFixedIcon />
               </Button>
             </div>
           )}
-          {city && <Separator orientation="vertical" className="mx-1 data-[orientation=vertical]:h-5" />}
+          {cities.length > 0 && <Separator orientation="vertical" className="mx-1 data-[orientation=vertical]:h-5" />}
           {canSeeRiders && (
             <Select
               value={String(riderWindow)}
@@ -222,7 +271,7 @@ export function LiveView({
           <label className="flex items-center gap-1.5 px-1 text-xs text-navy-700">
             <Switch checked={showDemand} onCheckedChange={setShowDemand} aria-label="Surge areas layer" /> Surge areas
           </label>
-          {city && (
+          {cities.length > 0 && (
             <label className="flex items-center gap-1.5 px-1 text-xs text-navy-700">
               <Switch checked={showArea} onCheckedChange={setShowArea} aria-label="Service area layer" /> Service area
             </label>
@@ -249,14 +298,14 @@ export function LiveView({
         </div>
         <div className="h-[65vh] min-h-96 lg:h-auto lg:flex-1">
           <LiveMap
-            data={data}
-            riders={riders}
-            areaCells={showArea ? (city?.serviceCells ?? null) : null}
+            data={shown}
+            riders={shownRiders}
+            areaCells={showArea ? (city?.serviceCells ?? allService) : null}
             center={center}
             city={cityFocus}
             focus={focus}
             heat={heat === "off" ? null : heat}
-            demand={showDemand ? (demand?.cells ?? []) : null}
+            demand={showDemand ? demandCells : null}
             onDemandHover={setDemandHover}
             onPick={onPick}
             boundaries={cities.map((c) => c.placeId)}
@@ -269,9 +318,9 @@ export function LiveView({
                   <Stat value={counts.onTrip} label="On a trip" dot="var(--color-coral-500)" />
                   <Stat value={counts.searching} label="Searching" dot="var(--color-warning)" isAlert={counts.searching > 0} />
                   <Stat value={counts.trips} label="Active trips" />
-                  {riders && <Stat value={riders.length} label="Riders" dot={RIDER_COLOR} />}
+                  {shownRiders && <Stat value={shownRiders.length} label="Riders" dot={RIDER_COLOR} />}
                 </div>
-                <Legend kinds={kinds} hasBusy={counts.onTrip > 0} hasTrips={counts.trips > 0} hasRiders={!!riders?.length} />
+                <Legend kinds={kinds} hasBusy={counts.onTrip > 0} hasTrips={counts.trips > 0} hasRiders={!!shownRiders?.length} />
                 {demandHover && (
                   <div
                     className="pointer-events-none absolute z-20 rounded-lg bg-navy-900 px-2.5 py-1.5 text-xs text-white shadow-lg"
@@ -303,7 +352,7 @@ export function LiveView({
               </TabsTrigger>
               {canSeeRiders && (
                 <TabsTrigger value="riders">
-                  Riders <Count n={riders?.length ?? 0} />
+                  Riders <Count n={shownRiders?.length ?? 0} />
                 </TabsTrigger>
               )}
               <TabsTrigger value="surge">
@@ -314,11 +363,11 @@ export function LiveView({
 
           <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto">
             <TabsContent value="drivers">
-              {data.drivers.length === 0 ? (
-                <EmptyState icon={RadarIcon} title="Nobody online" description="Drivers show up here when they go online in the app." />
+              {shown.drivers.length === 0 ? (
+                <EmptyState icon={RadarIcon} title={`Nobody online in ${scopeName}`} description="Drivers show up here when they go online in the app." />
               ) : (
                 <ul className="divide-y">
-                  {data.drivers.map((d) => (
+                  {shown.drivers.map((d) => (
                     <Row
                       key={d.driverId}
                       pick={{ kind: "driver", id: d.driverId }}
@@ -342,11 +391,11 @@ export function LiveView({
             </TabsContent>
 
             <TabsContent value="trips">
-              {data.trips.length === 0 ? (
-                <EmptyState title="No active trips" description="Bookings show up here from the moment a rider books until the trip ends." />
+              {shown.trips.length === 0 ? (
+                <EmptyState title={`No active trips in ${scopeName}`} description="Bookings show up here from the moment a rider books until the trip ends." />
               ) : (
                 <ul className="divide-y">
-                  {data.trips.map((t) => (
+                  {shown.trips.map((t) => (
                     <Row
                       key={t.id}
                       pick={{ kind: "trip", id: t.id }}
@@ -384,11 +433,15 @@ export function LiveView({
                       Where each rider&apos;s app map last pointed (to about 110 m), {RIDER_WINDOW_LABEL[riderWindow]}. It updates every 15 s while
                       their app is open.
                     </p>
-                    {!riders || riders.length === 0 ? (
-                      <EmptyState icon={UsersIcon} title="No riders" description={`Nobody has had the rider app open in the ${RIDER_WINDOW_LABEL[riderWindow]}.`} />
+                    {!shownRiders || shownRiders.length === 0 ? (
+                      <EmptyState
+                        icon={UsersIcon}
+                        title={`No riders in ${scopeName}`}
+                        description={`Nobody has had the rider app open there in the ${RIDER_WINDOW_LABEL[riderWindow]}.`}
+                      />
                     ) : (
                       <ul className="divide-y">
-                        {riders.map((r) => {
+                        {shownRiders.map((r) => {
                           const fresh = riderFreshness(r.at);
                           return (
                             <Row
@@ -432,8 +485,8 @@ export function LiveView({
               {surging.length === 0 ? (
                 <EmptyState
                   icon={RadarIcon}
-                  title="No surge right now"
-                  description={demand?.cells.some((c) => c.level === "busy") ? "Some areas are busy (amber on the map)." : "Fares are at their normal price everywhere."}
+                  title={`No surge in ${scopeName} right now`}
+                  description={demandCells.some((c) => c.level === "busy") ? "Some areas are busy (amber on the map)." : "Fares are at their normal price there."}
                 />
               ) : (
                 <ul className="divide-y">

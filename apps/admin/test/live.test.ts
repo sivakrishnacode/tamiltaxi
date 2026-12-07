@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { formatSeen, liveCounts, riderFreshness } from "@/lib/live";
+import { cityIdAt, formatSeen, liveCounts, riderFreshness, serviceSets } from "@/lib/live";
+import { circleCells } from "@/lib/hex";
 import type { LiveDriver, LiveTrip } from "@/lib/types";
 
 const now = Date.UTC(2026, 11, 7, 13, 0);
@@ -54,5 +55,29 @@ describe("liveCounts", () => {
 
   it("is all zeros when nothing is live", () => {
     expect(liveCounts({ drivers: [], trips: [] })).toEqual({ online: 0, free: 0, onTrip: 0, searching: 0, trips: 0 });
+  });
+});
+
+describe("cityIdAt", () => {
+  // Two cities with 10 km service areas, and a third whose area is empty.
+  const kovai = { id: "coimbatore", centerLat: 11.0168, centerLng: 76.9558, h3Resolution: 8, serviceCells: circleCells(11.0168, 76.9558, 10, 8) };
+  const chennai = { id: "chennai", centerLat: 13.0827, centerLng: 80.2707, h3Resolution: 8, serviceCells: circleCells(13.0827, 80.2707, 10, 8) };
+  const madurai = { id: "madurai", centerLat: 9.9252, centerLng: 78.1198, h3Resolution: 8, serviceCells: [] };
+  const cities = [kovai, chennai, madurai];
+  const sets = serviceSets(cities);
+
+  it("puts a point in the city whose service area holds it", () => {
+    expect(cityIdAt(11.0168, 76.9558, cities, sets)).toBe("coimbatore");
+    expect(cityIdAt(13.06, 80.25, cities, sets)).toBe("chennai");
+  });
+
+  it("puts a point outside every service area in the nearest city", () => {
+    expect(cityIdAt(11.1085, 77.3411, cities, sets)).toBe("coimbatore"); // Tiruppur
+    expect(cityIdAt(12.9246, 80.1926, cities, sets)).toBe("chennai"); // Medavakkam, ~18 km out of this 10 km area
+    expect(cityIdAt(9.93, 78.12, cities, sets)).toBe("madurai");
+  });
+
+  it("is null without cities", () => {
+    expect(cityIdAt(11, 77, [], new Map())).toBeNull();
   });
 });

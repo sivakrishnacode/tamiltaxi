@@ -348,7 +348,10 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 Staging runs `5d0e4cd` (admin) and `c02bea0` (API).
 
-Nothing yet.
+- **Live map by city (admin):** the city picker (All cities too) now filters as well as moving the map: the dots,
+  counts and Drivers / Trips / Riders / Surge lists show only that city's (in its service area or nearest to it).
+  Before, a Chennai rider was listed while Coimbatore was picked. The page opens on the city with the most drivers
+  and trips online.
 
 ### 7 Dec 2026 · admin at `5d0e4cd`
 

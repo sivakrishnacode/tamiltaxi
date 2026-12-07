@@ -1096,8 +1096,10 @@ loaded, or if it can't be made, it falls back to a Google Maps link to the vehic
   createdAt); Driver (status, createdAt), (createdAt); KycDocument (status, updatedAt).
 - **Pages (older notes, same pages):** Overview: Dashboard (KPIs from `/admin/stats`, KYC queue, cities, blocked users, 7-day trips
   chart, pending KYC list, "Surging now" count → Live, Hotspots = top 5 pickup hexes named by reverse geocode (cached a
-  day), mini live map), Live (full window width, 7 Dec 2026: a city picker that fits the map to the city's service area
-  (its centre when it has none; the locate button fits it again), online drivers by vehicle colour, busy = coral ring,
+  day), mini live map), Live (full window width, 7 Dec 2026: a city picker (All cities too) that fits the map to the
+  city's service area (its centre when it has none; the locate button fits it again) and shows only that city: drivers,
+  trips (by pickup), riders and surge areas in its service area or nearest to it (`cityIdAt` in `lib/live.ts`), in the
+  dots, counts and lists alike; the page opens on the city with the most drivers and trips online; online drivers by vehicle colour, busy = coral ring,
   names on hover, active trips, and riders whose app map was open lately as blue dots, fainter with age and haloed
   while the app is likely still open (≤ 2 min), from `GET /admin/live/riders` with a 15 min / 1 h / 6 h / 24 h
   window, staff with `riders.view` only; a summary card on the map (online, free, on a trip, searching, active
