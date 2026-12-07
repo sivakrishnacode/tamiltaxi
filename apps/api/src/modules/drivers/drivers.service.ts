@@ -49,7 +49,7 @@ const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 /** GET /drivers/me: the driver with their account. */
 export type DriverProfile = Driver;
 /** A driver on one of these is on a trip. */
-const ON_TRIP: TripStatus[] = [TripStatus.DRIVER_ASSIGNED, TripStatus.DRIVER_ARRIVED, TripStatus.IN_PROGRESS, TripStatus.PICKED_UP];
+export const ON_TRIP: TripStatus[] = [TripStatus.DRIVER_ASSIGNED, TripStatus.DRIVER_ARRIVED, TripStatus.IN_PROGRESS, TripStatus.PICKED_UP];
 
 /** "TN 37 AB 4521" and "tn37ab4521" are the same plate. */
 export function samePlate(a: string, b: string): boolean {
@@ -348,6 +348,16 @@ export class DriversService {
           ? "Your profile photo is being checked. You can go online once it's approved"
           : 'Add your profile photo first: Account › Documents',
         code: 'PHOTO_REQUIRED',
+      });
+    }
+    // Dispatch looks for drivers up to the widest search radius around a pickup, and pickups are only in service
+    // areas: further out, being online would never bring a ride.
+    const s = await this.settings.all();
+    const reachKm = Math.max(s.searchRadiusKm, s.maxSearchRadiusKm);
+    if (!(await this.geo.isNearService(params, reachKm))) {
+      throw new ForbiddenException({
+        message: `Tamil Taxi isn't running here yet. You can go online within ${reachKm} km of a city we serve`,
+        code: 'OUTSIDE_SERVICE_AREA',
       });
     }
     await this.freeIfStale(driver.id);

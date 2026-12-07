@@ -8,7 +8,7 @@ optimizations that follow. [using.tech.md](using.tech.md) says what the system *
 problem), add a dated entry to section 3 and put any optimization it suggests in the backlog (section 4) with a trigger.
 When a backlog item ships, mark it **Done (date)** and describe the change in `using.tech.md`.
 
-Last updated: 10 Nov 2026 (SD-26: driver map payload with Chennai's 100 zones; a big metro as one city: search, zone pushes and body size fixed; SD-24 and SD-25 added; earlier, 9 Nov 2026: domain events for side effects, starting with the WhatsApp welcomes; SD-23 added; earlier, 5 Nov 2026: Red Taxi's outstation pricing compared, round trips now priced by time; live surge guarded against fake demand; SD-20 to SD-22 added; earlier, 10 Oct: offers go to several drivers at once, Rapido style; SD-17 added; earlier, 6 Oct: created from two talks: Uber's real-time map, and the "design Uber" interview answer; ride OTP: decided one code per rider; SD-1, SD-3 and SD-5 done)
+Last updated: 7 Dec 2026 (online drivers whose app went quiet: the online switch needs a server-side liveness check; SD-27 added). Earlier, 10 Nov 2026 (SD-26: driver map payload with Chennai's 100 zones; a big metro as one city: search, zone pushes and body size fixed; SD-24 and SD-25 added; earlier, 9 Nov 2026: domain events for side effects, starting with the WhatsApp welcomes; SD-23 added; earlier, 5 Nov 2026: Red Taxi's outstation pricing compared, round trips now priced by time; live surge guarded against fake demand; SD-20 to SD-22 added; earlier, 10 Oct: offers go to several drivers at once, Rapido style; SD-17 added; earlier, 6 Oct: created from two talks: Uber's real-time map, and the "design Uber" interview answer; ride OTP: decided one code per rider; SD-1, SD-3 and SD-5 done)
 
 ---
 
@@ -274,6 +274,23 @@ the same day: search per city, pushes only to drivers within dispatch reach of t
 city per metro, with zones for its parts; anything a rider or driver acts on should follow where they are, not the
 whole city. Left: SD-24 (zones as big as their city), SD-25 (search follows the phone into another city).
 
+### 7 Dec 2026: drivers "online" for days whose app had stopped
+
+The admin's Drivers › Online now listed three drivers while the Live map showed one. Two of them had sent no GPS for
+two days. `Driver.isOnline` was only ever cleared by the driver tapping Offline (or an admin or a document decision),
+so a driver whose app was killed, or whose phone died or lost signal, stayed online in the database forever. Dispatch
+never offered them rides, because it only uses drivers with a fresh `driver:alive` heartbeat (90 s); the online
+counts, badges and the busy-zone nudges (which skip online drivers) used the stale flag. The third driver was really
+online, near Veppambaattu outside the Chennai service area: nothing checked where a driver went online.
+
+Learned: an "online" switch set by the client is a promise the client has to keep, and the server has to notice when
+it stops. Uber, Ola and Rapido all take a driver offline after a few minutes without location. Our version: a sweep
+every 2 minutes takes offline the drivers with no fix for 10 minutes and no trip. The catch is an app that is alive
+but out of reach: it may never hear that it went offline, and our app doesn't ask again on reconnect. So the sweep
+leaves a mark, and that app's next upload puts the driver back online by itself. Going online is now refused further
+than the widest search radius (15 km) from every service area, since dispatch can never reach a driver further out.
+Left: SD-27 (tell the driver they went offline).
+
 ## 4. Optimization backlog
 
 Status: **Open** unless marked. Effort: S (hours), M (a day or two), L (a week or more).
@@ -304,5 +321,6 @@ Status: **Open** unless marked. Effort: S (hours), M (a day or two), L (a week o
 | SD-22 | **Rider–driver link signals:** flag rider accounts whose phone keeps being where a driver's phone is, or whose first trips were all with one driver; such riders stop counting as demand | The usual sign of a driver using a second phone | With SD-21 | M |
 | SD-24 | **Zones as big as their city:** a city-wide Surge now copies every service hex into its zone, but a zone saved with its cells is capped at 5,000 hexes (`ArrayMaxSize` in `zone.dto.ts`); raise the cap to the city's 20,000, or store a city-wide zone with no cells | Over 5,000 the city-wide zone's cells can't be saved again | A city over 5,000 hexes (≈ 3,700 km²) | S |
 | SD-25 | **Search follows the phone:** the rider app sends its GPS (or the city picked) as a `near` point with pickup searches, so place search uses the city the phone is in; today it falls back to the last map pin (`rider:lastpin`) | A rider searching a pickup in a city they haven't opened the map in yet gets their old city's places | Riders using the app in a second city | S |
+| SD-27 | **Tell a quiet driver they went offline:** a push "You're offline: we stopped getting your location" when the quiet-driver sweep takes a driver offline, and the driver app asking `GET /drivers/me` on reconnect (offline if the server says so) instead of relying on the sweep's mark | A driver whose app died thinks they are still waiting for rides | Drivers asking why they got no rides, or quiet sweeps showing up often in the logs | S |
 | SD-26 | **Driver map only when it changed:** send the driver map's `ETag` back (`If-None-Match`) so an unchanged map is a 304, or send zones only when their version changes | Chennai's 100 zones make `GET /demand/hotspots` 134 KB (51 KB gzipped) every 2 minutes, about 1.5 MB an hour of a driver's data | Chennai drivers online, or a driver data-use complaint | S |
 | SD-19 | **Campaigns per city:** subscribe phones to a `passengers-<cityId>` topic (from their last pickup) and let a campaign pick cities | A Pongal push for Coimbatore shouldn't reach a second city with other festivals | When a second city goes live | S |

@@ -2143,7 +2143,8 @@ describe('Tamil Taxi API (e2e)', () => {
       await http.post(`/v1/trips/${trip.id}/cancel`).set(rider).send({ code: 'CHANGED_MIND' }).expect(200);
 
       // Surge now: cabs, 2 hours, and the city's cab drivers hear about it.
-      const token = await onlineDriver('CAB', { lat: 11.3, lng: 77.5 });
+      // Online in the seeded Coimbatore area (going online needs a service area within reach).
+      const token = await onlineDriver('CAB', { lat: 10.996, lng: 76.966 });
       const driverId = (await http.get('/v1/drivers/me').set('Authorization', `Bearer ${token}`).expect(200)).body.id as string;
       await prisma.driver.update({ where: { id: driverId }, data: { cityId: id } });
       const pushes = vi.spyOn(app.get(NotifierService), 'driverAccount');
@@ -2156,7 +2157,7 @@ describe('Tamil Taxi API (e2e)', () => {
         expect(new Date(now.zone.endsAt).getTime() - Date.now()).toBeGreaterThan(119 * 60_000);
         expect(pushes.mock.calls.find(([p]) => p.driverId === driverId)?.[0]).toMatchObject({ kind: 'surge_now', title: expect.stringMatching(/^Fares ×1\.3 in Rules town until /) });
         expect((await check(cellB)).vehicleMultipliers).toEqual({ CAB: 1.3 });
-        // Over one zone: only drivers who could get there (this one was last seen ~27 km away).
+        // Over one zone: only drivers who could get there (this one was last seen ~40 km away).
         const here = (
           await http.post(`/v1/admin/cities/${id}/surge-now`).set(admin).send({ zoneId: evening.id, name: 'Rain here', multiplier: 1.2, hours: 1, vehicleKinds: ['CAB'], notifyDrivers: true }).expect(201)
         ).body as { notified: number };
@@ -2178,9 +2179,9 @@ describe('Tamil Taxi API (e2e)', () => {
     };
     const cell = city.serviceCells[0];
     const zone = (await http.post(`/v1/admin/cities/${id}/zones`).set(admin).send({ name: 'Bus stand', kind: 'DEMAND', cells: [cell], nudgeDrivers: true }).expect(201)).body as { id: string };
-    // One driver last seen ~1 km from the zone, one ~27 km away (the same city, but too far to help).
+    // One driver last seen ~1 km from the zone, one ~40 km away in Coimbatore (the same city, but too far to help).
     const [driverId, farId] = await Promise.all(
-      [{ lat: 11.115, lng: 77.345 }, { lat: 11.3, lng: 77.5 }].map(async (at) => {
+      [{ lat: 11.115, lng: 77.345 }, { lat: 10.996, lng: 76.966 }].map(async (at) => {
         const token = await onlineDriver('CAB', at);
         const me = (await http.get('/v1/drivers/me').set('Authorization', `Bearer ${token}`).expect(200)).body.id as string;
         await http.post('/v1/drivers/me/offline').set('Authorization', `Bearer ${token}`).expect(200);

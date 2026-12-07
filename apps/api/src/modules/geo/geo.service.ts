@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { cellToLatLng } from 'h3-js';
 
 import { PrismaService } from '../../core/prisma/prisma.service.js';
 import type { City, CityFareRule, CityModePricing, Zone } from '../../generated/prisma/client.js';
@@ -139,6 +140,24 @@ export class GeoService {
       };
     }
     return { cityId: null, cell: null, isServiceable: false, canDrop: false, zones: [], multiplier: 1, vehicleMultipliers: {} };
+  }
+
+  /**
+   * Whether [point] is in an active city's service area or within [km] of one (of a service cell's centre). With no
+   * City rows at all (a fresh install) everywhere is, as in [locate].
+   */
+  async isNearService(point: { lat: number; lng: number }, km: number): Promise<boolean> {
+    const { cities, hasAnyCity } = await this.index();
+    if (!hasAnyCity) return true;
+    const metres = km * 1000;
+    return cities.some(
+      ({ city, service }) =>
+        service.has(cellAt(point.lat, point.lng, city.h3Resolution)) ||
+        city.serviceCells.some((c) => {
+          const [lat, lng] = cellToLatLng(c);
+          return haversineMeters(point, { lat, lng }) <= metres;
+        }),
+    );
   }
 
   /**

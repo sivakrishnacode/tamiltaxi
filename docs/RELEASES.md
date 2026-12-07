@@ -342,7 +342,13 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 Staging runs `07a733d` (API and admin).
 
-Nothing yet.
+- **Quiet drivers go offline:** a driver who left the app online and stopped sending GPS (app killed, phone off, no
+  signal) is taken offline after 10 minutes, unless they are on a trip. If their app was only out of reach, its next
+  location puts them back online by itself. Drivers › Online now, the dashboard and driver badges now match the Live
+  map within a few minutes, instead of counting drivers who went quiet days ago.
+- **Going online needs a service area within reach:** drivers more than 15 km (the widest search radius) from every
+  service area can't go online; the app shows "Tamil Taxi isn't running here yet. You can go online within 15 km of a
+  city we serve".
 
 ### 6 Dec 2026 · API and admin at `07a733d`
 

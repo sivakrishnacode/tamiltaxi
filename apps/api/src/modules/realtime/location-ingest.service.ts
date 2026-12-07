@@ -1,8 +1,11 @@
 import { Injectable } from '@nestjs/common';
 
-import { DriverStateCache } from '../../core/driver-state/driver-state.cache.js';
+import { type DriverState, DriverStateCache } from '../../core/driver-state/driver-state.cache.js';
+import { RedisService } from '../../core/redis/redis.service.js';
 import type { VehicleKind } from '../../generated/prisma/enums.js';
 import { DriverLocationService } from '../drivers/driver-location.service.js';
+import { DriversService } from '../drivers/drivers.service.js';
+import { quietMarkKey } from '../drivers/quiet-drivers.js';
 import { SAFETY_CHECK_EVENT, SafetyMonitorService, safetyCheckPayload } from '../safety/safety-monitor.service.js';
 import { type LocationFix, sanitizeBatch } from '../drivers/location-fix.js';
 import { TripEventsService } from './trip-events.service.js';
@@ -30,6 +33,8 @@ export class LocationIngestService {
     private readonly events: TripEventsService,
     private readonly track: TripTrackService,
     private readonly safety: SafetyMonitorService,
+    private readonly redis: RedisService,
+    private readonly driverAccounts: DriversService,
   ) {}
 
   /** A live fix: stamped with the server time in the index (it just arrived). */
@@ -46,10 +51,11 @@ export class LocationIngestService {
     const now = Date.now();
     const fixes = sanitizeBatch(Array.isArray(raw) ? raw : [], now);
     if (!fixes.length) return { accepted: 0, isLive: false };
-    // Cached (no database read per fix); see DriverStateCache for when it is refreshed.
-    const driver = await this.drivers.get(driverId);
-    if (!driver?.isOnline || driver.isBlocked) return { accepted: 0, isLive: false };
     const newest = fixes[fixes.length - 1];
+    // Cached (no database read per fix); see DriverStateCache for when it is refreshed.
+    let driver = await this.drivers.get(driverId);
+    if (driver && !driver.isOnline && !driver.isBlocked) driver = (await this.backOnline(driverId, newest)) ?? driver;
+    if (!driver?.isOnline || driver.isBlocked) return { accepted: 0, isLive: false };
     const [last, tripId] = await Promise.all([this.location.lastFix(driverId), this.location.activeTrip(driverId)]);
     if (tripId) {
       await this.track.append(tripId, fixes);
@@ -61,6 +67,20 @@ export class LocationIngestService {
     if (last?.at != null && last.at > at) return { accepted: fixes.length, isLive: false };
     await this.moveTo(driverId, driver.vehicleKind, newest, at, tripId);
     return { accepted: fixes.length, isLive: true };
+  }
+
+  /**
+   * A driver the quiet-driver sweep took offline (drivers/quiet-drivers.ts) whose app sends fixes again: it was only
+   * out of reach and may never have heard, so they go back online (unless something now stops it, e.g. a hold).
+   */
+  private async backOnline(driverId: string, fix: LocationFix): Promise<DriverState | null> {
+    if ((await this.redis.del(quietMarkKey(driverId))) !== 1) return null;
+    try {
+      await this.driverAccounts.goOnline({ driverId, lat: fix.lat, lng: fix.lng });
+    } catch {
+      return null;
+    }
+    return this.drivers.get(driverId);
   }
 
   private async moveTo(driverId: string, kind: VehicleKind, fix: LocationFix, at: number, tripId: string | null): Promise<void> {

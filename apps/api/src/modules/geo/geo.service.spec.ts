@@ -39,6 +39,24 @@ describe('GeoService.locate', () => {
   });
 });
 
+describe('GeoService.isNearService (going online)', () => {
+  const area = cellsForCircle({ ...POINT, radiusKm: 3, resolution: 8 });
+  // ~0.009° of latitude per km.
+  const north = (km: number) => ({ lat: POINT.lat + km / 111.32, lng: POINT.lng });
+
+  it('inside the area and up to [km] beyond it; not further', async () => {
+    const g = geo([{ id: 'c1', isActive: true, serviceCells: area }]);
+    expect(await g.isNearService(POINT, 15)).toBe(true);
+    expect(await g.isNearService(north(15), 15)).toBe(true);
+    expect(await g.isNearService(north(20), 15)).toBe(false);
+  });
+
+  it('only active cities count; with no City row at all, everywhere is near', async () => {
+    expect(await geo([{ id: 'c1', isActive: false, serviceCells: area }]).isNearService(POINT, 15)).toBe(false);
+    expect(await geo([]).isNearService(north(500), 15)).toBe(true);
+  });
+});
+
 describe('GeoService.serviceBounds (place search)', () => {
   const coimbatore = { lat: 11.0168, lng: 76.9558 };
   const chennai = { lat: 13.0827, lng: 80.2707 };

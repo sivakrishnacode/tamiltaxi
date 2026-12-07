@@ -21,6 +21,7 @@ import { AdminService } from './admin.service.js';
 import { AnnouncementsController } from './announcements.controller.js';
 import { AuditInterceptor } from './audit.interceptor.js';
 import { DriverStatusSync } from './driver-status-sync.service.js';
+import { QuietDriverSweep } from './quiet-driver-sweep.service.js';
 import { DriversModule } from '../drivers/drivers.module.js';
 import { KycModule } from '../kyc/kyc.module.js';
 import { MapsModule } from '../maps/maps.module.js';
@@ -32,6 +33,6 @@ import { TripsModule } from '../trips/trips.module.js';
 @Module({
   imports: [KycModule, TripsModule, DriversModule, RealtimeModule, UsersModule, MapsModule],
   controllers: [AdminController, AdminMeController, AdminTeamController, AdminCitiesController, AdminUsersController, AdminOpsController, AnnouncementsController],
-  providers: [AdminService, AdminApprovalsService, AdminPeopleService, AdminSearchService, AdminStatsService, AdminCitiesService, AdminCityStatsService, AdminUsersService, AdminOpsService, AdminHeatmapService, AdminMissedService, AdminSystemService, AdminTeamService, AuditInterceptor, DriverStatusSync],
+  providers: [AdminService, AdminApprovalsService, AdminPeopleService, AdminSearchService, AdminStatsService, AdminCitiesService, AdminCityStatsService, AdminUsersService, AdminOpsService, AdminHeatmapService, AdminMissedService, AdminSystemService, AdminTeamService, AuditInterceptor, DriverStatusSync, QuietDriverSweep],
 })
 export class AdminModule {}

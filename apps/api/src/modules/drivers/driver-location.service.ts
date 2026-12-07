@@ -9,6 +9,7 @@ import { cellAt } from '../geo/h3.util.js';
 import { IDLE_KEY_TTL_S, lastTripEndKey, onlineSinceKey } from '../trips/driver-rank.js';
 import { ONLINE_SESSION_TTL_S, onlineSessionKey } from './driver-earnings.service.js';
 import { driverLastFixKey, encodeLastLocation, LAST_LOCATION_TTL_S, riderLastPinKey } from './last-location.js';
+import { quietMarkKey } from './quiet-drivers.js';
 
 /** Resolution used to index drivers (≈0.74 km² hexes, ~0.9 km between neighbouring centres). */
 export const DRIVER_H3_RES = 8;
@@ -108,6 +109,7 @@ export class DriverLocationService {
     await tx.exec();
   }
 
+  /** The driver went offline: out of the index, and a late fix may not bring them back (quiet-drivers.ts). */
   async remove(params: { driverId: string; kind: VehicleKind }): Promise<void> {
     const prev = await this.redis.get(`driver:cell:${params.driverId}`);
     const tx = this.redis.multi();
@@ -115,7 +117,7 @@ export class DriverLocationService {
       const [pk, pc] = prev.split('|');
       tx.srem(DriverLocationService.cellKey(pk as VehicleKind, pc), params.driverId);
     }
-    await tx.del(`driver:alive:${params.driverId}`, `driver:cell:${params.driverId}`).exec();
+    await tx.del(`driver:alive:${params.driverId}`, `driver:cell:${params.driverId}`, quietMarkKey(params.driverId)).exec();
   }
 
   /** Remembers the point a rider's map asked about (their last position as far as the server knows, last-location.ts). */
