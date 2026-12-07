@@ -346,17 +346,24 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Staging runs `2c54ad0` (API and admin).
+Staging runs `c02bea0` (API and admin).
+
+Nothing yet.
+
+### 7 Dec 2026 · API and admin at `c02bea0`
+
+Release: `staging-2026-12-07.3` at `c02bea0`
 
 - **Riders on the Live map (API):** `GET /admin/live/riders?minutes=` (1 to 1,440, default 60; needs `riders.view`)
   lists riders whose app map was open lately, newest first, with where it pointed (~110 m) and when. Each rider pin
-  also goes into a Redis sorted set `riders:seen` (kept 24 h, a rider removed with the account). No migration. The set
-  starts empty, so riders show from their first app open after the deploy.
+  also goes into a Redis sorted set `riders:seen` (kept 24 h, a rider removed with the account).
 - **Live map redesign (admin):** the page uses the full window width; picking a city moves the map to it (fits its
   service area; the locate button next to it fits it again). Riders whose app was open lately show as blue dots
   with when they were seen (on hover and in a Riders tab), with a 15 min / 1 h / 6 h / 24 h window, for staff who may
   see riders. A summary card (online, free, on a trip, searching, active trips, riders) and the legend sit on the
   map; the sidebar is one full-height card with tabs Drivers · Trips · Riders · Surge, linked to the map both ways.
+- No migration. Backup `/opt/tamiltaxi/backups/20261207-c02bea0`; `riders:seen` backfilled once from the last day's
+  rider pins; full record in [using.tech.md](tech-docs/using.tech.md) §9b.
 
 ### 7 Dec 2026 · API and admin at `2c54ad0`
 
