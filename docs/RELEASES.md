@@ -346,13 +346,21 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Staging runs `2b1a21e` (API) and `07a733d` (admin).
+Staging runs `2c54ad0` (API and admin).
+
+Nothing yet.
+
+### 7 Dec 2026 · API and admin at `2c54ad0`
+
+Release: `staging-2026-12-07.2` at `2c54ad0`
 
 - **Resolve a ticket with a message:** in SOS & support › Support, choosing Resolved asks for a message to the rider
   or driver (optional). It goes to their phone as a notification ("Resolved: App problem", Account channel) and is
   kept on the ticket: the Support list shows it under the ticket, and the apps from the next release show it in My
   tickets. API: `PATCH /admin/tickets/:id` takes `message` (≤ 1,000 characters), kept as `SupportTicket.reply`
   (migration `20261207090000_support_ticket_reply`); domain event `support.ticket-replied`.
+- Migration applied at start (a new empty column; the 10 resolved tickets kept). Backup
+  `/opt/tamiltaxi/backups/20261207-2c54ad0`; full record in [using.tech.md](tech-docs/using.tech.md) §9b.
 
 ### 7 Dec 2026 · API at `2b1a21e`
 
