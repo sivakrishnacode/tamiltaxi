@@ -60,7 +60,7 @@ class _TtDriverAppState extends ConsumerState<TtDriverApp> with WidgetsBindingOb
   }
 
   /// Request / job / chat → pick up the offer or job from the API; KYC decision → the start screen decides
-  /// (Home once approved, else the registration page with what to fix).
+  /// (Home once approved, else the registration page with what to fix); support's reply → Help & support.
   void _onPushTap(PushData data) {
     switch (data['type']) {
       case 'offer' || 'trip' || 'chat' || 'nudge':
@@ -73,6 +73,13 @@ class _TtDriverAppState extends ConsumerState<TtDriverApp> with WidgetsBindingOb
         ref.invalidate(identityProvider);
         ref.invalidate(driverProfileProvider);
         if (!_authPaths.contains(_path)) _router.go(Routes.splash);
+      case 'support':
+        // Support's reply to a ticket: Help & support lists it (back leads Home); never during a job.
+        ref.invalidate(driverTicketsProvider);
+        if (!_authPaths.contains(_path) && ref.read(driverSessionProvider).job == null) {
+          _router.go(Routes.home);
+          unawaited(_router.push(Routes.help));
+        }
     }
   }
 

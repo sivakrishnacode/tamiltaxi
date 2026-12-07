@@ -106,6 +106,17 @@ void main() {
         'updatedAt': '2026-10-03T10:00:00Z',
       });
       expect(ticket.updatedAt!.isAfter(ticket.createdAt), isTrue);
+      expect(ticket.reply, isNull);
     },
   );
+  test("support's reply is read from the ticket", () {
+    final ticket = ticketFromJson({
+      'id': 't1',
+      'status': 'RESOLVED',
+      'createdAt': '2026-12-07T10:00:00Z',
+      'reply': 'Your photo is approved. Tap Go online.',
+    });
+    expect(ticket.status, TicketStatus.resolved);
+    expect(ticket.reply, 'Your photo is approved. Tap Go online.');
+  });
 }

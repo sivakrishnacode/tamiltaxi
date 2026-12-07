@@ -542,6 +542,15 @@ abstract final class Seed {
           status: TicketStatus.inProgress,
           createdAt: DateTime(2026, 9, 18, 19, 5),
         ),
+        SupportTicket(
+          id: 'TK-3107',
+          topic: 'App problem',
+          description: 'The map was blank after the update.',
+          status: TicketStatus.resolved,
+          createdAt: DateTime(2026, 9, 12, 9, 40),
+          updatedAt: DateTime(2026, 9, 12, 11, 15),
+          reply: 'Fixed in the latest version. Please update the app from Play Store and open it again.',
+        ),
       ];
 
   // ----------------------------------------------------------- driver app

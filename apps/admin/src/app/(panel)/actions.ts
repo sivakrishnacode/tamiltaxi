@@ -17,6 +17,7 @@ import {
   KYC_DOC_TYPES,
   PRICING_SECTIONS,
   ROLES,
+  TICKET_REPLY_MAX,
   TICKET_STATUSES,
   DRIVER_VEHICLE_KINDS,
   VEHICLE_KINDS,
@@ -132,9 +133,12 @@ export async function clearTripReview(tripId: string, note?: string): Promise<Ac
   return plain(await run(() => adminApi.reviewTrip(tripId, false, trimmed), "Marked as reviewed", [`/trips/${tripId}`, "/trips"]));
 }
 
-export async function setTicketStatus(ticketId: string, status: TicketStatus): Promise<ActionResult> {
+/** [message]: sent to the user with the change and kept on the ticket as its reply. */
+export async function setTicketStatus(ticketId: string, status: TicketStatus, message?: string): Promise<ActionResult> {
   if (!TICKET_STATUSES.includes(status)) return { ok: false, error: "Unknown status" };
-  return plain(await run(() => adminApi.setTicketStatus(ticketId, status), "Ticket updated", ["/support", "/"]));
+  const reply = message?.trim() || undefined;
+  if (reply && reply.length > TICKET_REPLY_MAX) return { ok: false, error: `Keep the message under ${TICKET_REPLY_MAX} characters` };
+  return plain(await run(() => adminApi.setTicketStatus(ticketId, status, reply), "Ticket updated", ["/support", "/"]));
 }
 
 // Cities, service areas, zones, fares ----------------------------------------------------------------------------

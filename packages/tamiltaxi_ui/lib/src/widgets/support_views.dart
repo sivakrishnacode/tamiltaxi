@@ -187,8 +187,37 @@ class _SupportHomeViewState extends State<SupportHomeView> {
                         context: context,
                         builder: (ctx) => AlertDialog(
                           title: Text('${tk.topic} · ${formatRef(tk.id)}'),
-                          content: Text(
-                            '${tk.description}\n\nStatus: ${tk.status.label}. We usually reply within 24 hours.',
+                          content: SingleChildScrollView(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(tk.description),
+                                const SizedBox(height: 16),
+                                if (tk.reply case final reply?)
+                                  Container(
+                                    width: double.infinity,
+                                    padding: const EdgeInsets.all(12),
+                                    decoration: const BoxDecoration(
+                                      color: TtColors.successTint,
+                                      borderRadius: TtRadii.cardRadius,
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'Reply from Tamil Taxi',
+                                          style: t.bodySmallMedium.copyWith(color: TtColors.successText),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(reply, style: t.body),
+                                      ],
+                                    ),
+                                  )
+                                else
+                                  Text('Status: ${tk.status.label}. We usually reply within 24 hours.'),
+                              ],
+                            ),
                           ),
                           actions: [
                             TextButton(
@@ -214,6 +243,16 @@ class _SupportHomeViewState extends State<SupportHomeView> {
                                     color: TtColors.navy500,
                                   ),
                                 ),
+                                if (tk.reply case final reply?)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 4),
+                                    child: Text(
+                                      'Reply: $reply',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: t.bodySmall.copyWith(color: TtColors.successText),
+                                    ),
+                                  ),
                               ],
                             ),
                           ),

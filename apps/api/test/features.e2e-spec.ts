@@ -12,6 +12,7 @@ import { FileStorageService } from '../src/core/storage/file-storage.service.js'
 import { DocumentExpiryService } from '../src/modules/kyc/document-expiry.service.js';
 import { riderLastPinKey } from '../src/modules/drivers/last-location.js';
 import { NotifierService } from '../src/modules/notifications/notifier.service.js';
+import { PushService } from '../src/modules/notifications/push.service.js';
 import { TripEventsService } from '../src/modules/realtime/trip-events.service.js';
 import { ADMIN_PHONE, ownerLogin } from './admin-auth.js';
 
@@ -457,6 +458,27 @@ describe('Tamil Taxi features (e2e)', () => {
       const listed = (await http.get('/v1/admin/tickets?pageSize=100').set(admin).expect(200)).body.items.find((t: { id: string }) => t.id === ticket.id);
       expect(listed.attachmentFile).toBe(res.attachmentFile);
       await http.get(`/v1/admin/files/${res.attachmentFile as string}`).set(admin).expect(200);
+    });
+
+    it("resolving with a message: the ticket keeps it as the reply and it is pushed to the user's app", async () => {
+      const rider = await login();
+      const ticket = (await http.post('/v1/tickets').set(rider.auth).send({ topic: 'App problem', description: 'Map is blank' }).expect(201)).body as { id: string };
+      const admin = await adminAuth();
+      const pushes = vi.spyOn(app.get(PushService), 'toUser');
+      try {
+        await http.patch(`/v1/admin/tickets/${ticket.id}`).set(admin).send({ status: 'IN_PROGRESS' }).expect(200);
+        const resolved = (await http.patch(`/v1/admin/tickets/${ticket.id}`).set(admin).send({ status: 'RESOLVED', message: '  Update the app from Play, then try again  ' }).expect(200)).body;
+        expect(resolved).toMatchObject({ status: 'RESOLVED', reply: 'Update the app from Play, then try again' });
+        await vi.waitFor(() =>
+          expect(pushes).toHaveBeenCalledWith(rider.userId, 'PASSENGER', expect.objectContaining({ title: 'Resolved: App problem', body: 'Update the app from Play, then try again' })),
+        );
+        expect(pushes.mock.calls.filter(([userId]) => userId === rider.userId)).toHaveLength(1);
+        const mine = (await http.get('/v1/tickets').set(rider.auth).expect(200)).body as { id: string; reply: string | null }[];
+        expect(mine.find((t) => t.id === ticket.id)?.reply).toBe('Update the app from Play, then try again');
+        await http.patch(`/v1/admin/tickets/${ticket.id}`).set(admin).send({ status: 'RESOLVED', message: 'x'.repeat(1001) }).expect(400);
+      } finally {
+        pushes.mockRestore();
+      }
     });
   });
 

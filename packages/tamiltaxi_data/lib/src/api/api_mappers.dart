@@ -378,6 +378,7 @@ SupportTicket ticketFromJson(Json j) => SupportTicket(
   createdAt: _date(j['createdAt']),
   updatedAt: j['updatedAt'] == null ? null : _date(j['updatedAt']),
   tripId: j['tripId'] as String?,
+  reply: j['reply'] as String?,
 );
 
 EarningsSummary earningsFromJson(Json j) => EarningsSummary(

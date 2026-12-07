@@ -79,6 +79,8 @@ export type AnnouncementAudience = "ALL" | "PASSENGER" | "DRIVER";
 
 export const DRIVER_STATUSES: readonly DriverStatus[] = ["PENDING", "APPROVED", "REJECTED", "ON_HOLD"];
 export const TICKET_STATUSES: readonly TicketStatus[] = ["OPEN", "IN_PROGRESS", "RESOLVED"];
+/** The longest message to a ticket's user (the API's limit). */
+export const TICKET_REPLY_MAX = 1000;
 export const TRIP_KINDS: readonly TripKind[] = ["RIDE", "PARCEL"];
 export const TRIP_STATUSES: readonly TripStatus[] = [
   "SCHEDULED",
@@ -472,6 +474,8 @@ export interface SupportTicketBase {
   /** One photo the user added (stored file). */
   readonly attachmentFile?: string | null;
   readonly status: TicketStatus;
+  /** The admin's message to the user (resolving it, say): pushed to them and shown on the ticket in their app. */
+  readonly reply?: string | null;
   readonly createdAt: string;
   readonly updatedAt: string;
 }

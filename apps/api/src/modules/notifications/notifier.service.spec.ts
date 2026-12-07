@@ -5,12 +5,13 @@ import type { Trip } from '../../generated/prisma/client.js';
 import { NotifierService, type TripWithPeople } from './notifier.service.js';
 import type { PushService } from './push.service.js';
 
-function setup(opts: { findDriver?: () => Promise<unknown> } = {}) {
+function setup(opts: { findDriver?: () => Promise<unknown>; findTicket?: () => Promise<unknown> } = {}) {
   const toUser = vi.fn();
   const push = { toUser, toTopic: vi.fn() } as unknown as PushService;
   const prisma = {
     driver: { findUnique: vi.fn(opts.findDriver ?? (() => Promise.resolve({ userId: 'u1' }))) },
     trip: { findUnique: vi.fn(() => Promise.reject(new Error('db down'))) },
+    supportTicket: { findUnique: vi.fn(opts.findTicket ?? (() => Promise.resolve(null))) },
   } as unknown as PrismaService;
   return { notifier: new NotifierService(push, prisma), toUser };
 }
@@ -42,6 +43,21 @@ describe('NotifierService', () => {
     const { notifier, toUser } = setup();
     await notifier.kycReviewed({ driverId: 'd1', status: 'APPROVED' });
     expect(toUser).toHaveBeenCalledWith('u1', 'DRIVER', expect.objectContaining({ body: 'Go online to start earning' }));
+  });
+
+  it("pushes an admin's ticket reply to the app of the user's role", async () => {
+    const ticket = { id: 'tk1', userId: 'u7', topic: 'App problem', status: 'RESOLVED', reply: 'Fixed: update the app', user: { role: 'DRIVER' } };
+    const { notifier, toUser } = setup({ findTicket: () => Promise.resolve(ticket) });
+    await notifier.onTicketReplied({ ticketId: 'tk1' });
+    expect(toUser).toHaveBeenCalledWith('u7', 'DRIVER', {
+      title: 'Resolved: App problem',
+      body: 'Fixed: update the app',
+      channel: 'account',
+      data: { type: 'support', ticketId: 'tk1' },
+    });
+    const rider = setup({ findTicket: () => Promise.resolve({ ...ticket, status: 'IN_PROGRESS', user: { role: 'PASSENGER' } }) });
+    await rider.notifier.onTicketReplied({ ticketId: 'tk1' });
+    expect(rider.toUser).toHaveBeenCalledWith('u7', 'PASSENGER', expect.objectContaining({ title: 'Support: App problem' }));
   });
 
   it('tells the passenger a dropped trip is finding another driver (not the first search)', () => {

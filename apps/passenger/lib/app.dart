@@ -12,6 +12,7 @@ import 'features/ride/safety_check_sheet.dart';
 import 'router/app_router.dart';
 import 'router/routes.dart';
 import 'state/app_notice.dart';
+import 'state/passenger_session.dart' show ticketsProvider;
 import 'state/ride_flow.dart' show upcomingTripsProvider;
 import 'state/session_actions.dart';
 import 'state/trip_safety.dart';
@@ -100,7 +101,8 @@ class _TtPassengerAppState extends ConsumerState<TtPassengerApp> {
   }
 
   /// A tapped notification: a trip, its chat or a reminder about it opens that trip's screen (a finished one its
-  /// rating or details); a safety check opens its sheet; a trip suggestion opens that trip ready to book; a campaign opens the screen it names.
+  /// rating or details); a safety check opens its sheet; a trip suggestion opens that trip ready to book; a campaign opens the screen it names;
+  /// support's reply to a ticket opens Help & support.
   Future<void> _onPushTap(PushData data) async {
     switch (data['type']) {
       case 'safety':
@@ -115,6 +117,13 @@ class _TtPassengerAppState extends ConsumerState<TtPassengerApp> {
       case 'campaign':
         if (ref.read(authRepositoryProvider).isLoggedIn && !isBusyWithTrip(ref) && !isSosOpen(_router)) {
           _router.go(routeForCampaignPush(data));
+        }
+      case 'support':
+        // Support's reply to a ticket: Help & support lists it (back leads Home).
+        ref.invalidate(ticketsProvider);
+        if (ref.read(authRepositoryProvider).isLoggedIn && !isBusyWithTrip(ref) && !isSosOpen(_router)) {
+          _router.go(Routes.ride);
+          unawaited(_router.push(Routes.help()));
         }
     }
   }

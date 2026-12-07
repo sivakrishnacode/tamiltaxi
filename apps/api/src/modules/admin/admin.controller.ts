@@ -161,6 +161,6 @@ export class AdminController {
   @Patch('tickets/:id')
   @Needs('support.manage')
   setTicketStatus(@Param('id') id: string, @Body() body: TicketStatusDto): Promise<SupportTicket> {
-    return this.admin.setTicketStatus(id, body.status);
+    return this.admin.setTicketStatus(id, body.status, body.message);
   }
 }

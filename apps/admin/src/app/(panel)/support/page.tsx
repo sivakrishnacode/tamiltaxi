@@ -1,4 +1,4 @@
-import { LifeBuoyIcon } from "lucide-react";
+import { LifeBuoyIcon, ReplyIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -60,6 +60,12 @@ export default async function SupportPage({ searchParams }: PageProps<"/support"
                   <TableCell className="max-w-md whitespace-normal">
                     <span className="block font-medium text-navy-900">{t.topic}</span>
                     <span className="line-clamp-2 text-sm text-navy-700">{t.description}</span>
+                    {t.reply && (
+                      <span className="mt-1.5 flex gap-1.5 text-sm text-navy-700" title="Your reply, sent to them">
+                        <ReplyIcon className="mt-0.5 size-3.5 shrink-0 text-success-text" aria-label="Reply" />
+                        <span className="line-clamp-2">{t.reply}</span>
+                      </span>
+                    )}
                     {t.attachmentFile && <AttachmentThumb file={t.attachmentFile} />}
                   </TableCell>
                   <TableCell>
@@ -72,7 +78,7 @@ export default async function SupportPage({ searchParams }: PageProps<"/support"
                     )}
                   </TableCell>
                   <TableCell className="pr-4">
-                    <TicketStatusSelect ticketId={t.id} status={t.status} />
+                    <TicketStatusSelect ticketId={t.id} status={t.status} name={displayName(t.user)} />
                   </TableCell>
                 </TableRow>
               ))}

@@ -275,6 +275,7 @@ class SupportTicket {
     required this.createdAt,
     this.tripId,
     this.updatedAt,
+    this.reply,
   });
 
   final String id;
@@ -285,6 +286,9 @@ class SupportTicket {
   final DateTime? updatedAt;
   final String? tripId;
 
+  /// Support's message to the user (resolving the ticket, say), also sent as a notification.
+  final String? reply;
+
   SupportTicket copyWith({
     String? id,
     String? topic,
@@ -293,6 +297,7 @@ class SupportTicket {
     DateTime? createdAt,
     DateTime? updatedAt,
     String? tripId,
+    String? reply,
   }) => SupportTicket(
     id: id ?? this.id,
     topic: topic ?? this.topic,
@@ -301,5 +306,6 @@ class SupportTicket {
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     tripId: tripId ?? this.tripId,
+    reply: reply ?? this.reply,
   );
 }

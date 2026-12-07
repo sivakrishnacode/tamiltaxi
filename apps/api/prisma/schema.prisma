@@ -682,6 +682,8 @@ model SupportTicket {
   /// One photo the user added (e.g. a damaged parcel). Private storage file, shown to admins.
   attachmentFile String?
   status         TicketStatus @default(OPEN)
+  /// The admin's message to the user (resolving it, say): pushed to them and shown on the ticket in their app.
+  reply          String?
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
   user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)

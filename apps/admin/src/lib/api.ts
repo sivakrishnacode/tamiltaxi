@@ -306,8 +306,8 @@ export const adminApi = {
   acknowledgeSos: (id: string) => apiFetch<SosRecord>(`/admin/sos/${encodeURIComponent(id)}/ack`, { method: "POST" }),
   resolveSos: (id: string, status: "RESOLVED" | "FALSE_ALARM", note?: string) =>
     apiFetch<SosRecord>(`/admin/sos/${encodeURIComponent(id)}/resolve`, { method: "POST", body: { status, note } }),
-  setTicketStatus: (id: string, status: TicketStatus) =>
-    apiFetch<SupportTicket>(`/admin/tickets/${encodeURIComponent(id)}`, { method: "PATCH", body: { status } }),
+  setTicketStatus: (id: string, status: TicketStatus, message?: string) =>
+    apiFetch<SupportTicket>(`/admin/tickets/${encodeURIComponent(id)}`, { method: "PATCH", body: { status, message } }),
 
   // Cities, H3 service areas, zones, per-city fares
   cities: () => apiFetch<CityListItem[]>("/admin/cities"),

@@ -2,7 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 import { DriverStateCache } from '../../core/driver-state/driver-state.cache.js';
-import { DomainEvents, DriverApprovedEvent } from '../../core/events/domain-events.js';
+import { DomainEvents, DriverApprovedEvent, TicketRepliedEvent } from '../../core/events/domain-events.js';
 import { PrismaService } from '../../core/prisma/prisma.service.js';
 import { RedisService } from '../../core/redis/redis.service.js';
 import type { Driver, KycDocument, Prisma, SupportTicket, Trip, User } from '../../generated/prisma/client.js';
@@ -241,7 +241,11 @@ export class AdminService {
     return { items, total, page, pageSize };
   }
 
-  setTicketStatus(id: string, status: TicketStatus): Promise<SupportTicket> {
-    return this.prisma.supportTicket.update({ where: { id }, data: { status } });
+  /** A [message] becomes the ticket's reply and goes to the user (domain event `support.ticket-replied`). */
+  async setTicketStatus(id: string, status: TicketStatus, message?: string): Promise<SupportTicket> {
+    const reply = message?.trim() || undefined;
+    const ticket = await this.prisma.supportTicket.update({ where: { id }, data: { status, reply } });
+    if (reply) this.events.emit(DomainEvents.TicketReplied, new TicketRepliedEvent(id));
+    return ticket;
   }
 }

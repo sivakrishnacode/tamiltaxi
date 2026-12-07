@@ -1,8 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { OnEvent } from '@nestjs/event-emitter';
 
+import { DomainEvents, TicketRepliedEvent } from '../../core/events/domain-events.js';
 import { PrismaService } from '../../core/prisma/prisma.service.js';
 import type { Announcement, Trip } from '../../generated/prisma/client.js';
-import { AnnouncementAudience, AppKind, RideMode, Role, TripKind, TripStatus } from '../../generated/prisma/enums.js';
+import { AnnouncementAudience, AppKind, RideMode, Role, TicketStatus, TripKind, TripStatus } from '../../generated/prisma/enums.js';
 import { CANCEL_CODE_LABEL } from '../trips/cancel-codes.js';
 import { extraOf } from '../trips/extra-fare.js';
 import { PUSH_TOPICS, PushService } from './push.service.js';
@@ -268,6 +270,27 @@ export class NotifierService {
           data,
         });
       }
+    });
+  }
+
+  /**
+   * An admin's message on a support ticket, to the app of the user's role (a driver's in the driver app). The ticket
+   * in their app's Help & support shows it too.
+   */
+  @OnEvent(DomainEvents.TicketReplied, { async: true })
+  onTicketReplied(e: TicketRepliedEvent): Promise<void> {
+    return this.safeAsync('ticket reply', async () => {
+      const t = await this.prisma.supportTicket.findUnique({
+        where: { id: e.ticketId },
+        select: { id: true, userId: true, topic: true, status: true, reply: true, user: { select: { role: true } } },
+      });
+      if (!t?.reply) return;
+      this.push.toUser(t.userId, t.user.role === Role.DRIVER ? AppKind.DRIVER : AppKind.PASSENGER, {
+        title: t.status === TicketStatus.RESOLVED ? `Resolved: ${t.topic}` : `Support: ${t.topic}`,
+        body: t.reply,
+        channel: 'account',
+        data: { type: 'support', ticketId: t.id },
+      });
     });
   }
 
