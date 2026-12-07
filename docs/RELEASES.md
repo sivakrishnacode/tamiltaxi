@@ -340,7 +340,13 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Staging runs `07a733d` (API and admin).
+Staging runs `2b1a21e` (API) and `07a733d` (admin).
+
+Nothing yet.
+
+### 7 Dec 2026 · API at `2b1a21e`
+
+Release: `staging-2026-12-07` at `2b1a21e`
 
 - **Quiet drivers go offline:** a driver who left the app online and stopped sending GPS (app killed, phone off, no
   signal) is taken offline after 10 minutes, unless they are on a trip. If their app was only out of reach, its next
@@ -349,6 +355,9 @@ Staging runs `07a733d` (API and admin).
 - **Going online needs a service area within reach:** drivers more than 15 km (the widest search radius) from every
   service area can't go online; the app shows "Tamil Taxi isn't running here yet. You can go online within 15 km of a
   city we serve".
+- API only (the admin is unchanged at `07a733d`), no migration. The first sweep took one driver offline (no GPS for
+  2 days); online drivers then matched the Live map. Backup `/opt/tamiltaxi/backups/20261207-2b1a21e`; full record in
+  [using.tech.md](tech-docs/using.tech.md) §9b.
 
 ### 6 Dec 2026 · API and admin at `07a733d`
 
