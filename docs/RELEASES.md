@@ -352,6 +352,11 @@ Staging runs `2c54ad0` (API and admin).
   lists riders whose app map was open lately, newest first, with where it pointed (~110 m) and when. Each rider pin
   also goes into a Redis sorted set `riders:seen` (kept 24 h, a rider removed with the account). No migration. The set
   starts empty, so riders show from their first app open after the deploy.
+- **Live map redesign (admin):** the page uses the full window width; picking a city moves the map to it (fits its
+  service area; the locate button next to it fits it again). Riders whose app was open lately show as blue dots
+  with when they were seen (on hover and in a Riders tab), with a 15 min / 1 h / 6 h / 24 h window, for staff who may
+  see riders. A summary card (online, free, on a trip, searching, active trips, riders) and the legend sit on the
+  map; the sidebar is one full-height card with tabs Drivers · Trips · Riders · Surge, linked to the map both ways.
 
 ### 7 Dec 2026 · API and admin at `2c54ad0`
 

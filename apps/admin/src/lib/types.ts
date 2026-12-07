@@ -926,6 +926,17 @@ export interface LiveTrip {
   readonly createdAt: string;
 }
 
+/** GET /admin/live/riders item: where a rider's app map last pointed (rounded to ~110 m), and when. */
+export interface LiveRider {
+  readonly userId: string;
+  readonly name: string | null;
+  readonly phone: string;
+  readonly lat: number;
+  readonly lng: number;
+  /** When the app last asked about this point (ISO). */
+  readonly at: string;
+}
+
 /** GET /admin/live. */
 export interface LiveData {
   readonly drivers: LiveDriver[];
