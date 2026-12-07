@@ -37,7 +37,7 @@ export class DriversController {
   /**
    * Free vehicles around a pickup for the rider's map (P-07, P-10, P-12): up to 15 within 3 km, a few of each kind,
    * no ids, positions rounded to ~55 m. `trip=PARCEL` shows goods vehicles and two-wheelers. The point is kept as the
-   * rider's last location for the admin user page.
+   * rider's last location for the admin user page and Live map.
    */
   @Get('drivers/nearby')
   nearby(@CurrentUser() user: AuthUser, @Query() q: NearbyQueryDto): Promise<{ vehicles: NearbyVehicle[] }> {

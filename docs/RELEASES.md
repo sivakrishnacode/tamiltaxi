@@ -348,7 +348,10 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 Staging runs `2c54ad0` (API and admin).
 
-Nothing yet.
+- **Riders on the Live map (API):** `GET /admin/live/riders?minutes=` (1 to 1,440, default 60; needs `riders.view`)
+  lists riders whose app map was open lately, newest first, with where it pointed (~110 m) and when. Each rider pin
+  also goes into a Redis sorted set `riders:seen` (kept 24 h, a rider removed with the account). No migration. The set
+  starts empty, so riders show from their first app open after the deploy.
 
 ### 7 Dec 2026 · API and admin at `2c54ad0`
 

@@ -8,7 +8,7 @@ import { DEMAND_RES, SEEN_TTL_S, seenDriversKey } from '../geo/demand.service.js
 import { cellAt } from '../geo/h3.util.js';
 import { IDLE_KEY_TTL_S, lastTripEndKey, onlineSinceKey } from '../trips/driver-rank.js';
 import { ONLINE_SESSION_TTL_S, onlineSessionKey } from './driver-earnings.service.js';
-import { driverLastFixKey, encodeLastLocation, LAST_LOCATION_TTL_S, riderLastPinKey } from './last-location.js';
+import { driverLastFixKey, encodeLastLocation, LAST_LOCATION_TTL_S, riderLastPinKey, RIDERS_SEEN_KEEP_MS, RIDERS_SEEN_KEY } from './last-location.js';
 import { quietMarkKey } from './quiet-drivers.js';
 
 /** Resolution used to index drivers (≈0.74 km² hexes, ~0.9 km between neighbouring centres). */
@@ -120,9 +120,18 @@ export class DriverLocationService {
     await tx.del(`driver:alive:${params.driverId}`, `driver:cell:${params.driverId}`, quietMarkKey(params.driverId)).exec();
   }
 
-  /** Remembers the point a rider's map asked about (their last position as far as the server knows, last-location.ts). */
+  /**
+   * Remembers the point a rider's map asked about (their last position as far as the server knows, last-location.ts),
+   * and when, for the admin Live map.
+   */
   async noteRiderPin(userId: string, at: { lat: number; lng: number }): Promise<void> {
-    await this.redis.set(riderLastPinKey(userId), encodeLastLocation(at.lat, at.lng, Date.now()), 'EX', LAST_LOCATION_TTL_S);
+    const now = Date.now();
+    await this.redis
+      .multi()
+      .set(riderLastPinKey(userId), encodeLastLocation(at.lat, at.lng, now), 'EX', LAST_LOCATION_TTL_S)
+      .zadd(RIDERS_SEEN_KEY, now, userId)
+      .zremrangebyscore(RIDERS_SEEN_KEY, '-inf', now - RIDERS_SEEN_KEEP_MS)
+      .exec();
   }
 
   /** Last known position, if the driver is online. */

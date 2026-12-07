@@ -574,10 +574,14 @@ describe('Tamil Taxi features (e2e)', () => {
       const me = (await http.get('/v1/me').set(admin).expect(200)).body as { id: string };
       await http.get('/v1/drivers/nearby').query({ lat: 11.0168, lng: 76.9558 }).set(rider.auth).expect(200);
       expect(await redis.get(riderLastPinKey(rider.userId))).not.toBeNull();
+      // The Live map shows where and when the rider's app map was last open.
+      const liveRiders = async () => (await http.get('/v1/admin/live/riders').query({ minutes: 5 }).set(admin).expect(200)).body as { userId: string; lat: number; at: string }[];
+      expect((await liveRiders()).find((r) => r.userId === rider.userId)).toMatchObject({ lat: 11.0168, at: expect.any(String) });
       await http.delete(`/v1/admin/users/${me.id}`).set(admin).expect(400);
       await http.delete(`/v1/admin/users/${rider.userId}`).set(admin).expect(204);
       // Where the rider app last placed them goes with the account.
       expect(await redis.get(riderLastPinKey(rider.userId))).toBeNull();
+      expect((await liveRiders()).map((r) => r.userId)).not.toContain(rider.userId);
       await http.delete(`/v1/admin/users/${rider.userId}`).set(admin).expect(404);
       await http.get('/v1/me').set(rider.auth).expect(401);
       const history = (await http.get(`/v1/admin/users/${rider.userId}/activity`).set(admin).expect(200)).body as { summary: string }[];

@@ -8,6 +8,7 @@ import { toCsv } from './csv.js';
 import type { Paged } from './admin.types.js';
 import type { CreateAnnouncementDto } from './dto/announcement.dto.js';
 import type { ListQueryDto } from './dto/list-query.dto.js';
+import { ridersSeen } from '../drivers/last-location.js';
 import { NotifierService } from '../notifications/notifier.service.js';
 
 /** A driver dot on the live map. */
@@ -19,6 +20,16 @@ export interface LiveDriver {
   readonly lat: number;
   readonly lng: number;
   readonly activeTripId: string | null;
+}
+
+/** A rider on the live map: where their app's map last asked about (rounded to ~110 m), and when (last-location.ts). */
+export interface LiveRider {
+  readonly userId: string;
+  readonly name: string | null;
+  readonly phone: string;
+  readonly lat: number;
+  readonly lng: number;
+  readonly at: string;
 }
 
 const ACTIVE: TripStatus[] = [TripStatus.SEARCHING, TripStatus.DRIVER_ASSIGNED, TripStatus.DRIVER_ARRIVED, TripStatus.IN_PROGRESS, TripStatus.PICKED_UP];
@@ -47,6 +58,18 @@ export class AdminOpsService {
       select: { id: true, kind: true, status: true, vehicleKind: true, pickupName: true, pickupLat: true, pickupLng: true, dropName: true, dropLat: true, dropLng: true, fareTotal: true, driverId: true, createdAt: true },
     });
     return { drivers, trips };
+  }
+
+  /** Riders whose app map was open in the last [minutes] (at most a day), newest first. */
+  async liveRiders(minutes: number): Promise<LiveRider[]> {
+    const seen = await ridersSeen(this.redis, minutes);
+    if (seen.length === 0) return [];
+    const users = await this.prisma.user.findMany({ where: { id: { in: seen.map((s) => s.userId) } }, select: { id: true, name: true, phone: true } });
+    const byId = new Map(users.map((u) => [u.id, u]));
+    return seen.flatMap((s) => {
+      const u = byId.get(s.userId);
+      return u ? [{ ...s, name: u.name, phone: u.phone }] : [];
+    });
   }
 
   /**

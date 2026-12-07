@@ -13,7 +13,7 @@ import { SettingsService } from '../settings/settings.service.js';
 import { AdminHeatmapService, Heatmap } from './admin-heatmap.service.js';
 import { AdminMissedService, MissedSummary } from './admin-missed.service.js';
 import { AdminSystemService, type SystemHealth } from './admin-system.service.js';
-import { AdminOpsService, LiveDriver } from './admin-ops.service.js';
+import { AdminOpsService, LiveDriver, type LiveRider } from './admin-ops.service.js';
 import type { Paged } from './admin.types.js';
 import { AuditInterceptor } from './audit.interceptor.js';
 import { CreateAnnouncementDto } from './dto/announcement.dto.js';
@@ -41,6 +41,13 @@ export class AdminOpsController {
   @Needs('trips.view')
   live(): Promise<{ drivers: LiveDriver[]; trips: unknown[] }> {
     return this.ops.live();
+  }
+
+  /** Riders whose app map was open in the last ?minutes (default 60, at most a day): where it pointed, and when. */
+  @Get('live/riders')
+  @Needs('riders.view')
+  liveRiders(@Query('minutes') minutes?: string): Promise<LiveRider[]> {
+    return this.ops.liveRiders(minutes ? Number(minutes) : 60);
   }
 
   /** Trip heatmap per H3 cell: ?metric=pickups|drops|unmet|fares&from&to&kind&vehicleKind&hourFrom&hourTo&resolution */
