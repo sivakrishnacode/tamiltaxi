@@ -348,7 +348,11 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 Staging runs `6778f14` (admin) and `c02bea0` (API).
 
-Nothing yet.
+- **Login codes on WhatsApp again, SMS as the backup (API):** sign-in codes for both apps go on WhatsApp through
+  WATX (templates `login_otp_passenger` / `login_otp_driver`, as before 3 Dec), which is what the installed apps
+  (rider 0.1.3, driver 0.1.4) say and fill in from. When WATX refuses the message or can't be reached, the same code
+  goes by SMS through StartMessaging. Needs `WATX_API_KEY` on the server (`STARTMESSAGING_API_KEY` stays, for the
+  backup); `POST /auth/otp` uses `app` again to pick the template.
 
 ### 7 Dec 2026 · admin at `6778f14`
 

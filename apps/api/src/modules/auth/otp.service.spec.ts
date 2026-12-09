@@ -4,6 +4,7 @@ import type { Env } from '../../core/config/env.js';
 import type { RedisService } from '../../core/redis/redis.service.js';
 import { GLOBAL_LOCK_KEY, GLOBAL_MAX_FAILURES, OtpService } from './otp.service.js';
 import type { SmsClient } from './sms.client.js';
+import type { WatxClient } from './watx.client.js';
 
 /** The Redis commands OtpService uses, in memory (TTLs are remembered, never counted down). */
 function fakeRedis(): RedisService & { store: Map<string, string> } {
@@ -52,11 +53,14 @@ function fakeRedis(): RedisService & { store: Map<string, string> } {
   return r as unknown as RedisService & { store: Map<string, string> };
 }
 
-/** SMS off unless [sms] is passed. */
-const otp = (env: Partial<Env>, redis = fakeRedis(), sms = { isEnabled: false, sendOtp: vi.fn() }): OtpService =>
+const TEMPLATES = { passenger: 'login_otp_passenger', driver: 'login_otp_driver' };
+const off = { isEnabled: false, sendTemplate: vi.fn() };
+/** SMS and WhatsApp off unless [sms] / [watx] is passed. */
+const otp = (env: Partial<Env>, redis = fakeRedis(), sms = { isEnabled: false, sendOtp: vi.fn() }, watx = off): OtpService =>
   new OtpService(
     redis,
-    { isOtpDevMode: true, devOtpCode: '', reviewPhones: [], reviewOtpCode: '', smsApiKey: '', ...env } as Env,
+    { isOtpDevMode: true, devOtpCode: '', reviewPhones: [], reviewOtpCode: '', smsApiKey: '', watx: { apiKey: '', otpTemplates: TEMPLATES }, ...env } as Env,
+    watx as unknown as WatxClient,
     sms as unknown as SmsClient,
   );
 
@@ -65,6 +69,7 @@ describe('OtpService', () => {
     vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
     vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
   });
+  afterEach(() => vi.restoreAllMocks());
 
   it('dev mode without DEV_OTP_CODE: any 6 digits except 000000, once a code was sent', async () => {
     const s = otp({});
@@ -84,7 +89,28 @@ describe('OtpService', () => {
     expect(await s.verify('+919000000001', redis.store.get('otp:code:+919000000001')!)).toBe(true);
   });
 
-  it('sends the code by SMS', async () => {
+  it("sends the code on WhatsApp with the app's template (passenger when the app doesn't say), not by SMS", async () => {
+    const redis = fakeRedis();
+    const watx = { isEnabled: true, sendTemplate: vi.fn().mockResolvedValue(undefined) };
+    const sms = { isEnabled: true, sendOtp: vi.fn() };
+    const s = otp({ isOtpDevMode: false }, redis, sms, watx);
+    await s.send('+919000000006', 'driver');
+    expect(watx.sendTemplate).toHaveBeenLastCalledWith('+919000000006', 'login_otp_driver', [redis.store.get('otp:code:+919000000006')]);
+    await s.send('+919000000007');
+    expect(watx.sendTemplate).toHaveBeenLastCalledWith('+919000000007', 'login_otp_passenger', [redis.store.get('otp:code:+919000000007')]);
+    expect(sms.sendOtp).not.toHaveBeenCalled();
+  });
+
+  it('WhatsApp refused: the same code goes by SMS; without SMS it is a 503', async () => {
+    const redis = fakeRedis();
+    const watx = { isEnabled: true, sendTemplate: vi.fn().mockRejectedValue(new ServiceUnavailableException()) };
+    const sms = { isEnabled: true, sendOtp: vi.fn().mockResolvedValue(undefined) };
+    await otp({ isOtpDevMode: false }, redis, sms, watx).send('+919000000006');
+    expect(sms.sendOtp).toHaveBeenLastCalledWith('+919000000006', redis.store.get('otp:code:+919000000006'));
+    await expect(otp({ isOtpDevMode: false }, fakeRedis(), undefined, watx).send('+919000000006')).rejects.toMatchObject({ status: 503 });
+  });
+
+  it('sends the code by SMS when WhatsApp is off', async () => {
     const redis = fakeRedis();
     const sms = { isEnabled: true, sendOtp: vi.fn().mockResolvedValue(undefined) };
     await otp({ isOtpDevMode: false }, redis, sms).send('+919000000006');
@@ -108,10 +134,12 @@ describe('OtpService', () => {
     expect(await s.verify('+919000000002', sent)).toBe(true);
   });
 
-  it('review phones: no SMS, and OTP_REVIEW_CODE signs them in, in live mode too', async () => {
+  it('review phones: no message, and OTP_REVIEW_CODE signs them in, in live mode too', async () => {
     const sms = { isEnabled: true, sendOtp: vi.fn().mockResolvedValue(undefined) };
-    const s = otp({ isOtpDevMode: false, reviewPhones: ['+919876500001'], reviewOtpCode: '482915' }, fakeRedis(), sms);
+    const watx = { isEnabled: true, sendTemplate: vi.fn().mockRejectedValue(new ServiceUnavailableException()) };
+    const s = otp({ isOtpDevMode: false, reviewPhones: ['+919876500001'], reviewOtpCode: '482915' }, fakeRedis(), sms, watx);
     await s.send('+919876500001');
+    expect(watx.sendTemplate).not.toHaveBeenCalled();
     expect(sms.sendOtp).not.toHaveBeenCalled();
     expect(await s.verify('+919876500001', '482915')).toBe(true);
     // Not for other phones, and still only after a send.

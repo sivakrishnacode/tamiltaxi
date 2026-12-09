@@ -40,7 +40,16 @@ export interface Env {
   readonly shareBaseUrl: string;
   /** Firebase service-account JSON for FCM (from FIREBASE_SERVICE_ACCOUNT_B64, base64). Empty = push disabled. */
   readonly firebaseServiceAccount: string;
-  /** StartMessaging API key (STARTMESSAGING_API_KEY): login codes by SMS. Empty = not sent (dev mode logs them). */
+  /**
+   * WATX (WhatsApp Business API): login codes on WhatsApp, the first choice. Empty key = not sent on WhatsApp (dev
+   * mode logs them).
+   */
+  readonly watx: {
+    readonly apiKey: string;
+    /** Approved authentication templates, one body parameter (the code). */
+    readonly otpTemplates: { readonly passenger: string; readonly driver: string };
+  };
+  /** StartMessaging API key (STARTMESSAGING_API_KEY): login codes by SMS when WhatsApp is off or fails. Empty = never. */
   readonly smsApiKey: string;
 }
 
@@ -80,9 +89,10 @@ export function loadEnv(): Env {
     throw new Error('OTP_REVIEW_CODE must be 6 digits, not 000000');
   }
   if (reviewPhones.length > 0 && !reviewOtpCode) throw new Error('OTP_REVIEW_PHONES needs OTP_REVIEW_CODE');
+  const watxApiKey = process.env.WATX_API_KEY ?? '';
   const smsApiKey = process.env.STARTMESSAGING_API_KEY ?? '';
-  if (nodeEnv === 'production' && !isOtpDevMode && !smsApiKey) {
-    throw new Error('OTP_DEV_MODE=false in production needs STARTMESSAGING_API_KEY, or no login code is ever sent');
+  if (nodeEnv === 'production' && !isOtpDevMode && !watxApiKey && !smsApiKey) {
+    throw new Error('OTP_DEV_MODE=false in production needs WATX_API_KEY or STARTMESSAGING_API_KEY, or no login code is ever sent');
   }
   return {
     nodeEnv,
@@ -107,6 +117,13 @@ export function loadEnv(): Env {
     firebaseServiceAccount: process.env.FIREBASE_SERVICE_ACCOUNT_B64
       ? Buffer.from(process.env.FIREBASE_SERVICE_ACCOUNT_B64, 'base64').toString('utf8')
       : '',
+    watx: {
+      apiKey: watxApiKey,
+      otpTemplates: {
+        passenger: process.env.WATX_OTP_TEMPLATE_PASSENGER || 'login_otp_passenger',
+        driver: process.env.WATX_OTP_TEMPLATE_DRIVER || 'login_otp_driver',
+      },
+    },
     smsApiKey,
   };
 }

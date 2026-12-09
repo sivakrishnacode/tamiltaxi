@@ -203,12 +203,12 @@ Issue: #6 · Labels: launch, rider, driver
 
 ### WhatsApp code autofill for installs from Google Play
 
-Issue: #7 · Labels: launch, rider, driver, infra · Status: done
+Issue: #7 · Labels: launch, rider, driver, infra
 
-Not needed: login codes go by SMS since 3 Dec 2026, filled in with Google's SMS User Consent (no signing hashes).
+Needed again: login codes are on WhatsApp again since 9 Dec 2026 (they went by SMS 3–9 Dec).
 
 The WATX templates need Play's signing hashes next to the debug ones (hashes in
-[using.tech.md](tech-docs/using.tech.md), "Login codes on WhatsApp").
+[using.tech.md](tech-docs/using.tech.md), "WhatsApp autofill").
 
 - [ ] Rider template: add the Play signing hashes
 - [ ] Driver template: add the Play signing hashes
@@ -293,6 +293,23 @@ Issue: #10 · Labels: plan, api, rider, driver
 
 Login codes go only through WhatsApp today. A fallback SMS for phones without WhatsApp, kept cheap (sent only when
 the rider asks for it).
+
+Since 9 Dec 2026 the API sends the code by SMS when WATX refuses it, but WATX takes messages for numbers without
+WhatsApp too (they just never arrive), so those phones still need a "Get the code by SMS" button on P-04 / D-03b
+(and a way for `POST /auth/otp` to ask for SMS).
+
+### Sign-in screens and privacy text: codes on WhatsApp again
+
+Labels: rider, driver, web
+
+Since 9 Dec 2026 the API sends login codes on WhatsApp first (SMS only as the backup), like the installed rider
+0.1.3 / driver 0.1.4. Main's next releases (rider 0.1.4, driver 0.1.5) still say "OTP by SMS" and only fill codes in
+from SMS (`packages/tamiltaxi_sms_otp`). Before those uploads:
+
+- [ ] P-03 / P-04 and D-03 / D-03b: "WhatsApp number" and "OTP on WhatsApp" again
+- [ ] Bring back the WhatsApp autofill (`packages/tamiltaxi_whatsapp_otp`, in git before `d9f9446`); keep the SMS
+  one too for the backup
+- [ ] Privacy text (website and both apps' legal screens): name WATX for codes on WhatsApp next to StartMessaging
 
 ### Cost plan: self-hosted routing and the P-10 ETA change
 

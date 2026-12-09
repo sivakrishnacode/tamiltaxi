@@ -202,7 +202,7 @@ Flutter app layout: `lib/router` (go_router 17, **pinned**: 18 needs `material_u
 controllers), `lib/features/<feature>/` (one file per screen, named after its frame ID, e.g. `P10ChooseVehicleScreen`),
 `lib/features/design_gallery/` (frame registry + demo controls).
 
-API modules: admin, app-config, auth (login codes by SMS), automations (reminder pushes and campaigns), drivers, fares, geo (H3), health, kyc (identity checks by hand, document expiry), maps, notifications (FCM), places, promos (splash and Home banners), realtime, settings,
+API modules: admin, app-config, auth (login codes on WhatsApp, SMS as the backup), automations (reminder pushes and campaigns), drivers, fares, geo (H3), health, kyc (identity checks by hand, document expiry), maps, notifications (FCM), places, promos (splash and Home banners), realtime, settings,
 support, trips, users.
 
 ---
@@ -299,3 +299,4 @@ Flutter SDK comes from `$FLUTTER`, `PATH` or `~/development/flutter`. `scripts/f
 | 3 Dec 2026 | API modules: `whatsapp` removed (login codes by SMS in `auth`, WATX and welcome messages gone) |
 | 3 Dec 2026 | Repo map: `packages/tamiltaxi_whatsapp_otp` → `tamiltaxi_sms_otp` (SMS code autofill) |
 | 6 Dec 2026 | Key facts + commands: admin panel signs in by email and password (`npm run admin:login`) |
+| 9 Dec 2026 | API modules: auth sends login codes on WhatsApp (WATX) again, SMS as the backup |

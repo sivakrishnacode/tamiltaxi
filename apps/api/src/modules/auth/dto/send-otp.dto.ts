@@ -10,10 +10,7 @@ export class SendOtpDto {
   @Matches(/^(\+91)?[6-9]\d{9}$/, { message: 'Enter a valid 10-digit Indian mobile number' })
   phone: string;
 
-  /**
-   * Which app asks (`passenger`, `driver` or `admin`). Unused since codes go by SMS (one text for every app); still
-   * accepted because the apps send it. Older app builds don't.
-   */
+  /** Which app asks (`passenger`, `driver` or `admin`): picks the WhatsApp template. Older app builds don't send it. */
   @IsOptional()
   @Transform(({ value }) => (typeof value === 'string' ? value.toLowerCase() : value))
   @IsIn(LOGIN_APPS, { message: 'app must be passenger, driver or admin' })

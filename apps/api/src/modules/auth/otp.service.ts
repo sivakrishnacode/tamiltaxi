@@ -5,7 +5,9 @@ import type { Env } from '../../core/config/env.js';
 import { ENV } from '../../core/config/env.token.js';
 import { countHit, TooManyRequestsException } from '../../core/rate-limit/rate-limit.js';
 import { RedisService } from '../../core/redis/redis.service.js';
+import type { LoginApp } from './dto/verify-otp.dto.js';
 import { SmsClient } from './sms.client.js';
+import { WatxClient } from './watx.client.js';
 
 const OTP_TTL_S = 300;
 const MAX_SENDS = 5;
@@ -21,15 +23,15 @@ const GLOBAL_FAILURES_KEY = 'otp:failures:global';
 export const GLOBAL_LOCK_KEY = 'otp:lock:global';
 
 /**
- * One-time codes in Redis with send and attempt limits, sent by SMS through StartMessaging when STARTMESSAGING_API_KEY
- * is set.
+ * One-time codes in Redis with send and attempt limits, sent on WhatsApp through WATX (WATX_API_KEY), or by SMS
+ * through StartMessaging (STARTMESSAGING_API_KEY) when WhatsApp is off or WATX refuses the message.
  *
  * Brute-force guards: per phone (5 sends / 15 min, 5 wrong tries per code), per IP (the `@RateLimit` on the
  * controller), a code must have been sent to the phone in the last 10 min (also with DEV_OTP_CODE, which is the same
  * for every phone), and a global brake: more than [GLOBAL_MAX_FAILURES] wrong codes in 10 min across all phones (a
  * spread-out guessing run) pauses every verify for 10 min.
  *
- * Review phones (OTP_REVIEW_PHONES) go through the same steps and guards but get no SMS; they sign in
+ * Review phones (OTP_REVIEW_PHONES) go through the same steps and guards but get no message; they sign in
  * with OTP_REVIEW_CODE.
  */
 @Injectable()
@@ -39,10 +41,12 @@ export class OtpService {
   constructor(
     private readonly redis: RedisService,
     @Inject(ENV) private readonly env: Env,
+    private readonly watx: WatxClient,
     private readonly sms: SmsClient,
   ) {}
 
-  async send(phone: string): Promise<{ expiresInSeconds: number }> {
+  /** [app] picks the WhatsApp template (driver or passenger; none = passenger, as older app builds send). */
+  async send(phone: string, app?: LoginApp): Promise<{ expiresInSeconds: number }> {
     const sends = await this.redis.incr(`otp:sends:${phone}`);
     if (sends === 1) await this.redis.expire(`otp:sends:${phone}`, SEND_WINDOW_S);
     if (sends > MAX_SENDS) {
@@ -58,8 +62,8 @@ export class OtpService {
       .set(`otp:sent:${phone}`, '1', 'EX', SENT_WINDOW_S)
       .del(`otp:attempts:${phone}`)
       .exec();
-    if (this.env.reviewPhones.includes(phone)) this.logger.log(`Review phone ${phone}: no SMS sent`);
-    else await this.deliver(phone, code);
+    if (this.env.reviewPhones.includes(phone)) this.logger.log(`Review phone ${phone}: no code sent`);
+    else await this.deliver(phone, code, app);
     return { expiresInSeconds: OTP_TTL_S };
   }
 
@@ -114,16 +118,29 @@ export class OtpService {
   }
 
   /**
-   * SMS through StartMessaging when it is set up. Dev mode also logs the code, and a failed send doesn't stop the
-   * sign-in there (DEV_OTP_CODE still works); in live mode it is a 503.
+   * WhatsApp first, SMS when WhatsApp is off or refuses. Dev mode also logs the code, and a failed send doesn't stop
+   * the sign-in there (DEV_OTP_CODE still works); in live mode it is a 503.
    */
-  private async deliver(phone: string, code: string): Promise<void> {
+  private async deliver(phone: string, code: string, app?: LoginApp): Promise<void> {
     if (this.env.isOtpDevMode) this.logger.log(`OTP for ${phone}: ${code}`);
-    if (!this.sms.isEnabled) return;
     try {
-      await this.sms.sendOtp(phone, code);
+      await this.sendCode(phone, code, app);
     } catch (e) {
       if (!this.env.isOtpDevMode) throw e;
     }
+  }
+
+  /** The app's WhatsApp template through WATX; on a refusal (or without WATX), StartMessaging's SMS. */
+  private async sendCode(phone: string, code: string, app?: LoginApp): Promise<void> {
+    if (this.watx.isEnabled) {
+      const { otpTemplates } = this.env.watx;
+      try {
+        return await this.watx.sendTemplate(phone, app === 'driver' ? otpTemplates.driver : otpTemplates.passenger, [code]);
+      } catch (e) {
+        if (!this.sms.isEnabled) throw e;
+        this.logger.warn('WhatsApp refused the login code: sending it by SMS');
+      }
+    }
+    if (this.sms.isEnabled) await this.sms.sendOtp(phone, code);
   }
 }

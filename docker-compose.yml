@@ -56,7 +56,7 @@ services:
       OTP_DEV_MODE: ${OTP_DEV_MODE:-true}
       # With OTP_DEV_MODE in production (NODE_ENV above) this 6-digit code is the only one that signs in. Required.
       DEV_OTP_CODE: ${DEV_OTP_CODE:-}
-      # Store-review numbers (comma-separated): never sent a WhatsApp code, they sign in with OTP_REVIEW_CODE.
+      # Store-review numbers (comma-separated): never sent a code, they sign in with OTP_REVIEW_CODE.
       OTP_REVIEW_PHONES: ${OTP_REVIEW_PHONES:-}
       OTP_REVIEW_CODE: ${OTP_REVIEW_CODE:-}
       CORS_ORIGINS: ${CORS_ORIGINS:-*}
@@ -78,7 +78,12 @@ services:
       AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
       # Firebase service account (base64 of the JSON) for push notifications. Empty = push disabled.
       FIREBASE_SERVICE_ACCOUNT_B64: ${FIREBASE_SERVICE_ACCOUNT_B64:-}
-      # Login codes by SMS through StartMessaging (app.startmessaging.com). Empty key = not sent (OTP_DEV_MODE logs them).
+      # Login codes on WhatsApp through WATX (app.watx.in). Empty key = not sent on WhatsApp (OTP_DEV_MODE logs them).
+      WATX_API_KEY: ${WATX_API_KEY:-}
+      # Approved template names; empty = login_otp_passenger / login_otp_driver.
+      WATX_OTP_TEMPLATE_PASSENGER: ${WATX_OTP_TEMPLATE_PASSENGER:-}
+      WATX_OTP_TEMPLATE_DRIVER: ${WATX_OTP_TEMPLATE_DRIVER:-}
+      # Login codes by SMS through StartMessaging (app.startmessaging.com) when WhatsApp is off or WATX refuses. Empty = never.
       STARTMESSAGING_API_KEY: ${STARTMESSAGING_API_KEY:-}
     volumes:
       - uploads:/data/uploads
