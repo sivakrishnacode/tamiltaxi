@@ -298,6 +298,14 @@ Since 9 Dec 2026 the API sends the code by SMS when WATX refuses it, but WATX ta
 WhatsApp too (they just never arrive), so those phones still need a "Get the code by SMS" button on P-04 / D-03b
 (and a way for `POST /auth/otp` to ask for SMS).
 
+### Keep riders and drivers signed in: token renewal
+
+Labels: plan, api, rider, driver
+
+Since 9 Dec 2026 a sign-in in the apps lasts a year (`JWT_EXPIRES_IN`), then the app asks for a new code. To never
+sign out someone who keeps using the app: the API hands out a fresh token when the one in use is a few weeks old (a
+response header or a renew call) and the apps store it. Pair it with "sign out on every phone" for a lost phone.
+
 ### Sign-in screens and privacy text: codes on WhatsApp again
 
 Labels: rider, driver, web

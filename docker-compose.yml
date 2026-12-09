@@ -52,7 +52,8 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-tamiltaxi}:${POSTGRES_PASSWORD:-tamiltaxi}@postgres:5432/${POSTGRES_DB:-tamiltaxi}?schema=public
       REDIS_URL: redis://redis:6379
       JWT_SECRET: ${JWT_SECRET:-change-me-to-a-long-random-string-32chars}
-      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-30d}
+      # How long a sign-in in the apps lasts (each new one costs a code). Admin panel sign-ins: 30 days.
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-365d}
       OTP_DEV_MODE: ${OTP_DEV_MODE:-true}
       # With OTP_DEV_MODE in production (NODE_ENV above) this 6-digit code is the only one that signs in. Required.
       DEV_OTP_CODE: ${DEV_OTP_CODE:-}

@@ -7,6 +7,11 @@ export interface Env {
   readonly databaseUrl: string;
   readonly redisUrl: string;
   readonly jwtSecret: string;
+  /**
+   * How long a sign-in in the apps lasts (JWT_EXPIRES_IN, default a year): each new sign-in costs a WhatsApp or SMS
+   * code, and the account is still checked on every request (blocked or deleted → signed out). Admin panel sign-ins
+   * last [ADMIN_TOKEN_TTL] whatever this says.
+   */
   readonly jwtExpiresIn: string;
   /** Dev/demo: no SMS; the OTP check is relaxed (see [devOtpCode]). */
   readonly isOtpDevMode: boolean;
@@ -100,7 +105,7 @@ export function loadEnv(): Env {
     databaseUrl: required('DATABASE_URL'),
     redisUrl: required('REDIS_URL'),
     jwtSecret,
-    jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? '30d',
+    jwtExpiresIn: process.env.JWT_EXPIRES_IN || '365d',
     isOtpDevMode,
     devOtpCode,
     reviewPhones,

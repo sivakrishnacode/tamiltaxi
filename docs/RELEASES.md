@@ -353,6 +353,9 @@ Staging runs `6778f14` (admin) and `c02bea0` (API).
   (rider 0.1.3, driver 0.1.4) say and fill in from. When WATX refuses the message or can't be reached, the same code
   goes by SMS through StartMessaging. Needs `WATX_API_KEY` on the server (`STARTMESSAGING_API_KEY` stays, for the
   backup); `POST /auth/otp` uses `app` again to pick the template.
+- **Sign-ins in the apps last a year (API):** rider and driver tokens are signed for `JWT_EXPIRES_IN`, now 365 days
+  (was 30), so people aren't sent back to the login screen, and a paid code, every month. Admin panel sign-ins stay at
+  30 days. Tokens issued before the deploy keep their 30 days; the next sign-in lasts a year.
 
 ### 7 Dec 2026 · admin at `6778f14`
 

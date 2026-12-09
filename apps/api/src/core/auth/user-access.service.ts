@@ -62,7 +62,7 @@ export function effectiveAccess(
 }
 
 /**
- * Per request, the caller's current role and driver profile (not the ones in the 30-day JWT): one Redis round trip
+ * Per request, the caller's current role and driver profile (not the ones in the long-lived JWT): one Redis round trip
  * (the block flag + the cached account), the database on a miss. Call [invalidate] after changing a user's role or
  * driver profile; issuing a token does it too.
  */

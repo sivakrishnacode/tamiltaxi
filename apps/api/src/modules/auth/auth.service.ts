@@ -38,6 +38,8 @@ export const ADMIN_MAX_FAILURES = 10;
 const ADMIN_FAIL_WINDOW_S = 900;
 /** The fixed-window counter [countHit] keeps under `rl:<key>`. */
 const adminFailKey = (email: string): string => `admin-login-fail:${email}`;
+/** Admin panel sign-ins stay short; the apps' last JWT_EXPIRES_IN (a year), as their sign-ins cost a code. */
+export const ADMIN_TOKEN_TTL = '30d';
 
 /** Phone + OTP sign-in for both apps, email + password for the admin panel; issues JWTs. */
 @Injectable()
@@ -96,17 +98,18 @@ export class AuthService {
       data: { lastSignInAt: new Date(), ...(restoreOwner ? { role: Role.ADMIN, adminLevel: AdminLevel.OWNER } : {}) },
       include: { driver: true },
     });
-    const accessToken = await this.issueToken({ sub: user.id, role: Role.ADMIN, driverId: user.driver?.id, app: 'admin' });
+    const accessToken = await this.issueToken({ sub: user.id, role: Role.ADMIN, driverId: user.driver?.id, app: 'admin' }, ADMIN_TOKEN_TTL);
     return { accessToken, isNewUser: false, user, driverId: user.driver?.id };
   }
 
   /**
    * Signs a JWT (also used after a role change, e.g. driver registration). The account's cached role is dropped first,
-   * so the new token (and any older one) is checked against the account as it is now.
+   * so the new token (and any older one) is checked against the account as it is now. It lasts JWT_EXPIRES_IN unless
+   * [expiresIn] says otherwise.
    */
-  async issueToken(payload: JwtPayload): Promise<string> {
+  async issueToken(payload: JwtPayload, expiresIn?: string): Promise<string> {
     await this.access.invalidate(payload.sub);
-    return this.jwt.signAsync({ ...payload });
+    return this.jwt.signAsync({ ...payload }, expiresIn ? { expiresIn: expiresIn as never } : undefined);
   }
 
   /**

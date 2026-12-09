@@ -8,7 +8,7 @@ import type { PrismaService } from '../../core/prisma/prisma.service.js';
 import { TooManyRequestsException } from '../../core/rate-limit/rate-limit.js';
 import type { RedisService } from '../../core/redis/redis.service.js';
 import { AdminLevel, Role } from '../../generated/prisma/enums.js';
-import { ADMIN_MAX_FAILURES, AuthService, loginRole } from './auth.service.js';
+import { ADMIN_MAX_FAILURES, ADMIN_TOKEN_TTL, AuthService, loginRole } from './auth.service.js';
 import type { OtpService } from './otp.service.js';
 
 describe('loginRole', () => {
@@ -69,13 +69,14 @@ describe('AuthService.adminLogin', () => {
     const jwt = { signAsync: vi.fn(async (p: object) => JSON.stringify(p)) } as unknown as JwtService;
     const access = { invalidate: vi.fn(async () => undefined) } as unknown as UserAccessService;
     const auth = new AuthService({} as OtpService, prisma, jwt, access, fakeRedis(), { adminPhones: [OWNER_PHONE] } as unknown as Env);
-    return { auth, update };
+    return { auth, update, jwt };
   }
 
-  it('signs an admin in with an ADMIN panel token; the email is matched in any case', async () => {
-    const { auth, update } = setup();
+  it('signs an admin in with a 30-day ADMIN panel token; the email is matched in any case', async () => {
+    const { auth, update, jwt } = setup();
     const res = await auth.adminLogin({ email: ' Boss@Example.com ', password: 'right password' });
     expect(JSON.parse(res.accessToken)).toEqual({ sub: 'u1', role: Role.ADMIN, app: 'admin' });
+    expect(jwt.signAsync).toHaveBeenCalledWith(expect.anything(), { expiresIn: ADMIN_TOKEN_TTL });
     expect(update.mock.calls[0]![0].data).toEqual({ lastSignInAt: expect.any(Date) });
   });
 
