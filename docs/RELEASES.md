@@ -364,8 +364,8 @@ Release: `staging-2026-12-09` at `b09d890`
 - **Sign-ins in the apps last a year (API):** rider and driver tokens are signed for `JWT_EXPIRES_IN`, now 365 days
   (was 30), so people aren't sent back to the login screen, and a paid code, every month. Admin panel sign-ins stay at
   30 days. Tokens issued before the deploy keep their 30 days; the next sign-in lasts a year.
-- Admin unchanged at `6778f14`. At deploy time WATX refused every send (402) and StartMessaging's balance was ₹0, so
-  codes go out only once one of the two accounts is paid up.
+- Admin unchanged at `6778f14`. Checked with the owner's rider sign-in: the code came on WhatsApp and signed in.
+  StartMessaging's balance is ₹0, so the SMS backup fails until it is topped up.
 
 ### 7 Dec 2026 · admin at `6778f14`
 

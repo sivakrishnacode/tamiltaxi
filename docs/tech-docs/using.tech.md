@@ -2957,9 +2957,10 @@ put `JWT_EXPIRES_IN=30d` back if wanted, then `up -d --no-build api`; tokens sig
 their own expiry either way). `DEPLOYED_REVISION` now `6778f14 (admin), b09d890 (api)`. SSH from this laptop's IP
 allowed, then removed. Checked: API healthy, `/health` 200 on both API names, admin `/login` 200, `POST /auth/otp`
 with an unknown `app` 400; a Play review number signed in (no message sent) and got a token for 365 days; no errors in
-the logs. At deploy time WATX answered **402** to every send (also a made-up template to a malformed number, which on
-15 Oct reached Meta), so the WATX account must be paid up before WhatsApp codes go out; StartMessaging's balance was
-₹0.00, so until one of the two is topped up no code is delivered (dev mode hides the failure from the apps).
+the logs. A WATX probe with a malformed number (`+9100`) got 402 (on 15 Oct the same probe got Meta's refusal), but
+the owner's real rider sign-in right after went out on WhatsApp with no error (08:00 IST) and was verified 3 s
+later, so WATX works; the 402 is how WATX answers a number it can't send to. StartMessaging's balance was ₹0.00, so
+the SMS backup fails until it is topped up.
 
 **Remaining infrastructure permission:** a harmless DeleteObject request for a unique nonexistent key confirmed
 `AccessDenied`. Account records can be anonymised, but remote KYC file cleanup requires the role permission in
