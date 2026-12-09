@@ -346,8 +346,16 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Staging runs `6778f14` (admin) and `c02bea0` (API).
+Staging runs `6778f14` (admin) and `b09d890` (API).
 
+Nothing yet.
+
+### 9 Dec 2026 · API at `b09d890`
+
+Release: `staging-2026-12-09` at `b09d890`
+
+- No migration; slim release, backup `/opt/tamiltaxi/backups/20261209-b09d890`; full record in
+  [using.tech.md](tech-docs/using.tech.md) §9b. `WATX_API_KEY` added back to the server, `JWT_EXPIRES_IN` 365d.
 - **Login codes on WhatsApp again, SMS as the backup (API):** sign-in codes for both apps go on WhatsApp through
   WATX (templates `login_otp_passenger` / `login_otp_driver`, as before 3 Dec), which is what the installed apps
   (rider 0.1.3, driver 0.1.4) say and fill in from. When WATX refuses the message or can't be reached, the same code
@@ -356,6 +364,8 @@ Staging runs `6778f14` (admin) and `c02bea0` (API).
 - **Sign-ins in the apps last a year (API):** rider and driver tokens are signed for `JWT_EXPIRES_IN`, now 365 days
   (was 30), so people aren't sent back to the login screen, and a paid code, every month. Admin panel sign-ins stay at
   30 days. Tokens issued before the deploy keep their 30 days; the next sign-in lasts a year.
+- Admin unchanged at `6778f14`. At deploy time WATX refused every send (402) and StartMessaging's balance was ₹0, so
+  codes go out only once one of the two accounts is paid up.
 
 ### 7 Dec 2026 · admin at `6778f14`
 
