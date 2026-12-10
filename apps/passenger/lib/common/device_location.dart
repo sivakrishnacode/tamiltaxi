@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 
 import '../state/parcel_flow.dart';
@@ -96,6 +99,7 @@ class DeviceLocationController extends Notifier<LatLng?> {
 
   Future<LocateResult> _use(LatLng point) async {
     state = point;
+    unawaited(LastLocation.save(point));
     final places = ref.read(placesRepositoryProvider);
     final live = places is ApiPlacesRepository;
     // Live API: reverse geocode first; the API's answer also says whether the point is in the service area.
@@ -146,3 +150,29 @@ class DeviceLocationController extends Notifier<LatLng?> {
 }
 
 final deviceLocationProvider = NotifierProvider<DeviceLocationController, LatLng?>(DeviceLocationController.new);
+
+/// Where the phone was last located, kept on the phone: the next start's map opens there (the stand-in pickup,
+/// [CityDefaults.lastSeen]) instead of at the first service city while the GPS warms up. Never leaves the phone.
+abstract final class LastLocation {
+  static const _key = 'tamiltaxi.lastLocation';
+
+  /// Before the app starts: sets [CityDefaults.lastSeen] from the phone's copy (none on a first start).
+  static Future<void> load() async {
+    try {
+      final saved = (await SharedPreferences.getInstance()).getString(_key)?.split(',');
+      if (saved != null && saved.length == 2) {
+        CityDefaults.lastSeen = LatLng(double.parse(saved[0]), double.parse(saved[1]));
+      }
+    } catch (e) {
+      debugPrint('Last location unavailable: $e');
+    }
+  }
+
+  static Future<void> save(LatLng point) async {
+    try {
+      await (await SharedPreferences.getInstance()).setString(_key, '${point.latitude},${point.longitude}');
+    } catch (e) {
+      debugPrint('Last location not kept: $e');
+    }
+  }
+}

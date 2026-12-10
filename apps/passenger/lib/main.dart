@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tamiltaxi_data/tamiltaxi_data.dart';
 
 import 'app.dart';
+import 'common/device_location.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -12,6 +13,8 @@ Future<void> main() async {
     // Real backend: API repositories, trips over Socket.IO, routes from the server (Google stays server-side).
     TtClock.useRealDate();
     final session = await ApiSession.load();
+    // Home's map opens where the phone was last located, not at a city centre, while the GPS warms up.
+    await LastLocation.load();
     final api = ApiClient(baseUrl: kApiBaseUrl, session: session);
     RoadRouter.backend = backendRouter(api);
     // Push notifications (FCM); null when this build has no google-services.json.

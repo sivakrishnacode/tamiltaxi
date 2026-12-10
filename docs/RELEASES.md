@@ -38,6 +38,9 @@ pre-releases on GitHub.
 - **Support's replies:** My tickets (Help & support) shows support's message under a ticket ("Reply: …") and in full
   when it is opened ("Reply from Tamil Taxi"). Tapping the reply's notification opens Help & support (not during a
   trip). Older versions get the notification but don't show the reply on the ticket.
+- **Home opens where you are:** the map no longer starts in another city (Virudhunagar) and slides to the rider.
+  The app keeps the last located point on the phone and opens Home there; on a first start it uses the first
+  service city. The phone's first GPS fix moves the map at once, without waiting for the address.
 
 ### 0.1.3 (code 4) · 14 Nov 2026
 

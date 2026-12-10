@@ -29,6 +29,10 @@ class ServiceCity {
 abstract final class CityDefaults {
   static const india = LatLng(22.35, 78.67);
   static LatLng center = india;
+
+  /// Where this phone was last located (the rider app keeps it on the phone), null on a first start. The stand-in
+  /// pickup sits here instead of at [center], so Home opens where the rider is, not in another city.
+  static LatLng? lastSeen;
 }
 
 /// `GET /cities` itself. A failure is not kept: it is fetched again with [backgroundRetry].

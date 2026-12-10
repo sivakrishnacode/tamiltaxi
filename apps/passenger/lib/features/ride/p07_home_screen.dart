@@ -194,6 +194,13 @@ class _P07HomeScreenState extends ConsumerState<P07HomeScreen> {
     ref.listen(rideFlowProvider.select((r) => r.phase), (prev, next) {
       if (!widget.showcase && prev == RidePhase.completed && next == RidePhase.planning) _locate(ask: false);
     });
+    // The phone's first fix moves the map there at once, no slide from the stand-in pickup: the pickup itself follows
+    // when the API's address for the point comes back, at the same spot.
+    ref.listen<LatLng?>(deviceLocationProvider, (_, next) {
+      if (next != null && !widget.showcase && ref.read(rideFlowProvider).pickup.isUnknownPickup) {
+        _moveTo(_cameraFor(next));
+      }
+    });
     final demo = ref.watch(demoSettingsProvider);
     final ride = ref.watch(rideFlowProvider);
     final parcel = ref.watch(parcelFlowProvider);
