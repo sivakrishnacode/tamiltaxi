@@ -356,7 +356,9 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 Staging runs `6778f14` (admin) and `b09d890` (API).
 
-Nothing yet.
+- **Service cities in a fixed order (API):** `GET /cities` lists the active cities oldest first (was no set order,
+  so Virudhunagar came first). The apps start a map at the first city until they know where the phone is, so the
+  rider app's Home no longer opens on Virudhunagar and then slides to the rider.
 
 ### 9 Dec 2026 · API at `b09d890`
 

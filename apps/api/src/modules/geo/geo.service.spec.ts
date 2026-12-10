@@ -21,6 +21,23 @@ function geo(
   return new GeoService(prisma, settings, demand);
 }
 
+describe('GeoService.activeCities (GET /cities)', () => {
+  it('asks for the cities oldest first: the apps start a map at the first one, so it must not change by chance', async () => {
+    let args: unknown;
+    const prisma = {
+      city: {
+        findMany: async (a: unknown) => {
+          args = a;
+          return [];
+        },
+        count: async () => 0,
+      },
+    } as unknown as PrismaService;
+    await new GeoService(prisma, {} as SettingsService, {} as DemandService).activeCities();
+    expect(args).toMatchObject({ orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] });
+  });
+});
+
 describe('GeoService.locate', () => {
   const cell = cellAt(POINT.lat, POINT.lng, 8);
 

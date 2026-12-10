@@ -96,6 +96,9 @@ export class GeoService {
       this.prisma.city.findMany({
         where: { isActive: true },
         include: { zones: { where: { isActive: true } }, fareRules: { where: { isActive: true } }, modePricing: true },
+        // Oldest first, always: the apps start a map at the first city before they know where the phone is, and
+        // Postgres alone returns rows in no fixed order (an edited city could move to the end).
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       }),
       this.prisma.city.count(),
     ]);
