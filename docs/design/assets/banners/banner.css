@@ -1,0 +1,70 @@
+/* Rider Home banners (passenger app, 6j in using.tech.md): 1200 × 600 px, shown whole at about 90% of the phone's
+   width, so 1 px here is about 0.27 dp. Keep words at 36 px or more, and nothing but background in the top-right
+   110 × 110 px, where the app puts its × button. Render with ./render.sh. */
+
+@font-face { font-family: Poppins; font-weight: 600; src: url(../../../../packages/tamiltaxi_ui/assets/google_fonts/Poppins-SemiBold.ttf); }
+@font-face { font-family: Poppins; font-weight: 700; src: url(../../../../packages/tamiltaxi_ui/assets/google_fonts/Poppins-Bold.ttf); }
+@font-face { font-family: Inter; font-weight: 500; src: url(../../../../packages/tamiltaxi_ui/assets/google_fonts/Inter-Medium.ttf); }
+@font-face { font-family: Inter; font-weight: 600; src: url(../../../../packages/tamiltaxi_ui/assets/google_fonts/Inter-SemiBold.ttf); }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1200px; height: 600px; overflow: hidden; }
+
+.banner { position: relative; width: 1200px; height: 600px; overflow: hidden; font-family: Inter, sans-serif; }
+
+.copy {
+  position: absolute; top: 0; bottom: 0; left: 64px; width: 560px;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.pill {
+  align-self: flex-start; padding: 8px 22px; border-radius: 999px;
+  font: 600 30px/1.3 Poppins, sans-serif;
+}
+h1 { margin: 22px 0 0; font: 700 78px/1.06 Poppins, sans-serif; letter-spacing: -1.5px; }
+.sub { margin: 18px 0 0; font: 500 36px/1.3 Inter, sans-serif; }
+.cta {
+  align-self: flex-start; margin-top: 34px; padding: 16px 30px 16px 36px; border-radius: 999px;
+  display: flex; align-items: center; gap: 10px;
+  font: 600 34px/1.2 Poppins, sans-serif; color: #fff; background: #D84315;
+}
+.cta svg { width: 34px; height: 34px; }
+.art { position: absolute; }
+
+/* Earn in your free time: navy, the auto driver from the driver app's welcome screen. */
+.drive {
+  color: #fff;
+  background:
+    radial-gradient(circle at 80% 62%, rgba(244, 81, 30, 0.45) 0, rgba(244, 81, 30, 0) 44%),
+    linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+}
+.drive .pill { color: #1E293B; background: #FFC400; }
+.drive .sub { color: rgba(255, 255, 255, 0.82); }
+.drive .art { right: 28px; bottom: 18px; height: 500px; }
+
+/* Help build Tamil Taxi: warm white, the logo with the volunteer roles round it. */
+.build { color: #1E293B; background: linear-gradient(135deg, #FFF7F3 0%, #FFE9DF 100%); }
+.build::after {
+  content: ""; position: absolute; right: 40px; bottom: -150px; width: 560px; height: 560px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(244, 81, 30, 0.22) 0, rgba(244, 81, 30, 0.08) 60%, rgba(244, 81, 30, 0) 72%);
+}
+.build .pill { color: #D84315; background: #FFFFFF; box-shadow: 0 2px 10px rgba(216, 67, 21, 0.12); }
+.build .sub { color: #475569; }
+.build .art { left: 640px; top: 0; width: 560px; height: 600px; z-index: 1; }
+
+/* The right side of "Help build": the logo on a white card, the volunteer roles floating round it. */
+.card {
+  position: absolute; left: 150px; top: 170px; width: 260px; height: 260px; border-radius: 40px; background: #fff;
+  display: flex; align-items: center; justify-content: center; transform: rotate(-4deg);
+  box-shadow: 0 24px 60px rgba(216, 67, 21, 0.18), 0 4px 14px rgba(30, 41, 59, 0.08);
+}
+.card img { width: 190px; }
+.chip {
+  position: absolute; display: flex; align-items: center; gap: 14px; padding: 10px 26px 10px 10px; border-radius: 999px;
+  background: #fff; color: #1E293B; font: 600 32px/1 Poppins, sans-serif; white-space: nowrap;
+  box-shadow: 0 12px 30px rgba(30, 41, 59, 0.12);
+}
+.chip .ic {
+  width: 56px; height: 56px; border-radius: 50%; background: #FFE9DF; color: #D84315;
+  display: flex; align-items: center; justify-content: center; font: 700 30px/1 "Noto Sans Tamil", sans-serif;
+}
+.chip svg { width: 30px; height: 30px; }

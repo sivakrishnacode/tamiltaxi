@@ -48,6 +48,20 @@ uses copies of some of them in `apps/web/public/vehicles/`.
 
 The ChatGPT prompts for the welcome pictures are in [../onboarding/prompts.md](../onboarding/prompts.md).
 
+## Home banners
+
+[banners/](banners/): the rider app's Home banners we made ourselves, each an HTML page (`<name>.html`, shared
+`banner.css`) rendered to a 1200 × 600 JPG by `./render.sh [name]` (headless Chrome, the app's Poppins and Inter).
+Upload the JPG in Admin › Engage › In-app › New picture (Home banner); see 6j in `using.tech.md`.
+
+| File | Says | Opens | Live since |
+|---|---|---|---|
+| [banners/drive.jpg](banners/drive.jpg) | Earn in your free time: 0% commission, keep every rupee (the auto driver picture) | The driver app on Google Play | 11 Dec 2026 |
+| [banners/contribute.jpg](banners/contribute.jpg) | Help build Tamil Taxi: code, design, test or translate (the logo with role chips) | tamiltaxi.co.in/contributors/ | 11 Dec 2026 |
+
+A banner is shown whole at about 90% of the phone's width, so 1 px is about 0.27 dp: keep words at 36 px or more,
+and leave the top-right 110 × 110 px empty, where the app puts its × button.
+
 ## Colours
 
 | Name | Hex | Where |
