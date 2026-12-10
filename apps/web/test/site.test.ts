@@ -117,7 +117,7 @@ describe("contributors page", () => {
   it("is linked from the home page and opens the contribute form", () => {
     expect(homePage).toContain('href="/contributors/"');
     expect(page).toContain("site.contributeForm");
-    expect(site.contributeForm).toMatch(/^https:\/\/docs\.google\.com\/forms\/d\/[\w-]+\/viewform$/);
+    expect(site.contributeForm).toMatch(/^https:\/\/forms\.gle\/\w+$/);
   });
 
   it("shows initials for a contributor without a photo", () => {

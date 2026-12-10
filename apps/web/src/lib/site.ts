@@ -11,7 +11,7 @@ export const site = {
   email: "support@tamiltaxi.co.in",
   github: "https://github.com/sivakrishnacode/tamiltaxi",
   /** The volunteer form (Google Forms) the Contribute buttons open: roles, experience, hours, consent to be listed. */
-  contributeForm: "https://docs.google.com/forms/d/1vO6CTm7xalWsHGuax2IeEnbo1Ou73bn7IsrcglshaJs/viewform",
+  contributeForm: "https://forms.gle/gYPn5M44fq87PWYVA",
   city: "Coimbatore",
   /** Shown in the footer, the vision band and the FAQ: the site must never read as the Government's own service. */
   independence:
