@@ -10,6 +10,8 @@ export const site = {
   url: "https://tamiltaxi.co.in",
   email: "support@tamiltaxi.co.in",
   github: "https://github.com/sivakrishnacode/tamiltaxi",
+  /** The volunteer form (Google Forms) the Contribute buttons open: roles, experience, hours, consent to be listed. */
+  contributeForm: "https://docs.google.com/forms/d/1vO6CTm7xalWsHGuax2IeEnbo1Ou73bn7IsrcglshaJs/viewform",
   city: "Coimbatore",
   /** Shown in the footer, the vision band and the FAQ: the site must never read as the Government's own service. */
   independence:
@@ -44,7 +46,7 @@ export const openGraphBase = {
 } satisfies NonNullable<Metadata["openGraph"]>;
 
 /** Every page, for the sitemap (a test checks each one exists). */
-export const pages = ["/", "/privacy/", "/terms/", "/delete-account/"] as const;
+export const pages = ["/", "/contributors/", "/privacy/", "/terms/", "/delete-account/"] as const;
 
 export type AppKey = keyof typeof site.apps;
 

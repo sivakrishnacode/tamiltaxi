@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { footerColumns } from "@/components/site-footer";
 import { nav } from "@/components/site-header";
+import { contributors, initials } from "@/lib/contributors";
 import { faqs } from "@/lib/faq";
 import { deletion, legalUpdated, privacy, terms } from "@/lib/legal";
 import { openGraphBase, pages, playStoreUrl, site } from "@/lib/site";
@@ -97,6 +98,31 @@ describe("home page", () => {
     expect(homePage).toContain("{site.independence}");
     expect(readFileSync(path.resolve(__dirname, "../src/components/site-footer.tsx"), "utf8")).toContain("{site.independence}");
     expect(faqs.some((f) => f.a.includes(site.independence))).toBe(true);
+  });
+});
+
+describe("contributors page", () => {
+  const page = readFileSync(path.join(appDir, "contributors/page.tsx"), "utf8");
+
+  it("ships every contributor's photo, square", () => {
+    for (const photo of contributors.flatMap((c) => (c.photo ? [c.photo] : []))) {
+      const file = path.join(publicDir, photo);
+      expect(existsSync(file), photo).toBe(true);
+      const [width, height] = imageSize(readFileSync(file));
+      expect(width, photo).toBe(height);
+      expect(width, photo).toBeGreaterThanOrEqual(128);
+    }
+  });
+
+  it("is linked from the home page and opens the contribute form", () => {
+    expect(homePage).toContain('href="/contributors/"');
+    expect(page).toContain("site.contributeForm");
+    expect(site.contributeForm).toMatch(/^https:\/\/docs\.google\.com\/forms\/d\/[\w-]+\/viewform$/);
+  });
+
+  it("shows initials for a contributor without a photo", () => {
+    expect(initials("Siva Krishna")).toBe("SK");
+    expect(initials("  kavya ")).toBe("K");
   });
 });
 

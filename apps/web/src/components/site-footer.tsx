@@ -35,6 +35,7 @@ export const footerColumns: { title: string; links: { href: string; label: strin
     links: [
       { href: "/#free", label: "Why it's free" },
       { href: "/#vision", label: "The Government's vision" },
+      { href: "/contributors/", label: "Contributors" },
       { href: site.github, label: "Source code on GitHub" },
     ],
   },

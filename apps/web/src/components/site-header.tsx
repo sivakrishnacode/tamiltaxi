@@ -1,4 +1,4 @@
-import { MapPin } from "lucide-react";
+import { HeartHandshake, MapPin } from "lucide-react";
 import Link from "next/link";
 
 import { site } from "@/lib/site";
@@ -19,7 +19,7 @@ export const nav = [
 export function SiteHeader() {
   return (
     <>
-      {/* Top bar, after Tamil Nadu Government sites: where we run, and text size. Scrolls away; the header stays. */}
+      {/* Top bar, after Tamil Nadu Government sites: where we run, Contribute and text size. Scrolls away; the header stays. */}
       <div className="bg-navy-950 text-xs text-white/70">
         <div className="mx-auto flex h-9 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <p className="flex items-center gap-1.5">
@@ -27,7 +27,13 @@ export function SiteHeader() {
             {site.city}
             <span className="hidden sm:inline">· 0% commission rides and parcels</span>
           </p>
-          <TextSize />
+          <div className="flex items-center gap-3 sm:gap-5">
+            <Link href="/contributors/" className="flex items-center gap-1.5 font-semibold text-white hover:text-coral-300">
+              <HeartHandshake className="hidden size-3.5 text-coral-500 sm:block" aria-hidden="true" />
+              Contribute
+            </Link>
+            <TextSize />
+          </div>
         </div>
       </div>
       {/* White, because the logo is made for white backgrounds (docs/design/assets/README.md). */}

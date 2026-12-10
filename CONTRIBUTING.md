@@ -18,6 +18,9 @@ people who know Indian mobility rules, and people who can fix OpenStreetMap road
 | Testing | Real-phone passes with two phones (a rider and a driver), bug reports with steps |
 | Design / writing | UI polish, Tamil translations, docs |
 
+Not a developer, or want us to suggest a first task? Apply on the website's
+[Contributors page](https://tamiltaxi.co.in/contributors/) and we'll get in touch.
+
 Open work is listed in [using.tech.md §10 "Not done yet"](docs/tech-docs/using.tech.md#10-not-done-yet--next-steps)
 and [docs/COST_AND_SCALING.md](docs/COST_AND_SCALING.md). Issues labelled `good first issue` are small and
 self-contained.

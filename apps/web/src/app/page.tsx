@@ -8,6 +8,7 @@ import {
   CircleCheck,
   Code,
   HandCoins,
+  HeartHandshake,
   House,
   KeyRound,
   Languages,
@@ -545,6 +546,31 @@ export default function Home() {
               See the code on GitHub <ArrowRight className="size-4" aria-hidden="true" />
             </a>
           </div>
+        </div>
+      </section>
+
+      {/* Contribute: volunteers build it (the /contributors/ page has the roles and the form) */}
+      <section id="contribute" aria-labelledby="contribute-title" className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
+        <div className="flex flex-col gap-8 rounded-[2rem] bg-coral-50 px-6 py-10 sm:px-12 sm:py-12 lg:flex-row lg:items-center lg:justify-between">
+          <div className="max-w-2xl">
+            <p className="inline-flex items-center gap-2 text-sm font-semibold tracking-wide text-coral-600 uppercase">
+              <HeartHandshake className="size-4" aria-hidden="true" />
+              Contribute
+            </p>
+            <h2 id="contribute-title" className="mt-2 font-heading text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+              Help build Tamil Taxi
+            </h2>
+            <p className="mt-4 text-lg text-pretty text-navy-700">
+              Developers, DevOps engineers, designers, testers, translators and people on the ground: give a few hours a
+              week and help drivers keep every rupee.
+            </p>
+          </div>
+          <Link
+            href="/contributors/"
+            className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-full bg-coral-600 px-6 py-3 font-semibold text-white hover:bg-coral-700 lg:self-auto"
+          >
+            Contribute <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
         </div>
       </section>
 
