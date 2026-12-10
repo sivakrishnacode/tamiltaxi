@@ -32,7 +32,7 @@ import {
 import { Phone } from "@/components/phone";
 import { PlayButton } from "@/components/play-button";
 import { faqs } from "@/lib/faq";
-import { openGraphBase, site } from "@/lib/site";
+import { openGraphBase, playStoreUrl, site } from "@/lib/site";
 import { vision } from "@/lib/vision";
 
 // Title and description come from the layout.
@@ -69,6 +69,12 @@ const jsonLd = {
     },
   ],
 };
+
+/** The hero's app tiles (the icons are the apps' own, public/brand). */
+const heroApps = [
+  { app: "rider", title: "Rider app", icon: "/brand/rider-app.png" },
+  { app: "driver", title: "Driver app", icon: "/brand/driver-app.png" },
+] as const;
 
 const facts = [
   { value: "0%", label: "commission on every ride and parcel" },
@@ -228,15 +234,47 @@ export default function Home() {
               Book a bike, auto or cab, send a parcel or move house across {site.city}. You pay your driver directly by
               cash or UPI, and Tamil Taxi takes 0% commission.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-              <PlayButton app="rider" variant="light" />
-              <Link href="#drive" className="inline-flex items-center gap-1.5 py-3 font-semibold hover:text-coral-300">
-                Drive with us <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
-              <Link href="/contributors/" className="inline-flex items-center gap-1.5 py-3 font-semibold hover:text-coral-300">
-                Contribute <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
-            </div>
+            {/* Three ways in, as big tiles: both apps on Google Play, and Contribute. */}
+            <ul className="mt-8 grid gap-3 sm:grid-cols-3">
+              {heroApps.map((a) => (
+                <li key={a.app}>
+                  <a
+                    href={site.onPlayStore ? playStoreUrl(a.app) : "#download"}
+                    className="relative flex h-full items-center gap-3 rounded-2xl bg-white p-3 text-navy-900 shadow-lg shadow-navy-950/40 transition hover:-translate-y-0.5 hover:bg-coral-50 sm:flex-col sm:items-start sm:p-4"
+                  >
+                    <Image src={a.icon} alt="" width={96} height={96} className="size-12 shrink-0 rounded-xl ring-1 ring-divider" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-heading font-semibold">{a.title}</span>
+                      <span className="mt-0.5 block text-sm text-navy-500">
+                        {site.onPlayStore ? "Get it on Google Play" : "Coming soon to Google Play"}
+                      </span>
+                    </span>
+                    <ArrowUpRight
+                      className="size-5 shrink-0 text-coral-600 sm:absolute sm:top-4 sm:right-4"
+                      aria-hidden="true"
+                    />
+                  </a>
+                </li>
+              ))}
+              <li>
+                <Link
+                  href="/contributors/"
+                  className="relative flex h-full items-center gap-3 rounded-2xl bg-white/10 p-3 text-white ring-1 ring-white/25 transition hover:-translate-y-0.5 hover:bg-white/15 sm:flex-col sm:items-start sm:p-4"
+                >
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-coral-600">
+                    <HeartHandshake className="size-6" aria-hidden="true" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-heading font-semibold">Contribute</span>
+                    <span className="mt-0.5 block text-sm text-white/70">Volunteer with us</span>
+                  </span>
+                  <ArrowRight
+                    className="size-5 shrink-0 text-coral-300 sm:absolute sm:top-4 sm:right-4"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </li>
+            </ul>
             <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm text-white/75">
               {["Fare locked at booking", "Pay by cash or UPI", "SOS and live trip sharing"].map((t) => (
                 <li key={t} className="flex items-center gap-2">
