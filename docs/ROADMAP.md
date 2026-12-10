@@ -2,8 +2,8 @@
 
 Planned work, grouped by milestone. GitHub mirrors this file (`scripts/sync_github.py`, run by
 `.github/workflows/github-sync.yml` on every push to `main` that changes it): each `##` section is a
-[milestone](https://github.com/sivakrishnacode/tamiltaxi/milestones) (except **Backlog**), each `###` item an
-[issue](https://github.com/sivakrishnacode/tamiltaxi/issues), shown on the "Tamil Taxi roadmap" project board. How to
+[milestone](https://github.com/Tamil-Taxi/tamiltaxi-v1/milestones) (except **Backlog**), each `###` item an
+[issue](https://github.com/Tamil-Taxi/tamiltaxi-v1/issues), shown on the "Tamil Taxi roadmap" project board. How to
 use it: [GITHUB.md](GITHUB.md).
 
 **Item format:** `### Title`, then one line `Issue: #N · Labels: a, b · Status: done` (`Issue` once it exists,
@@ -262,7 +262,7 @@ Follow-ups to the 31 Oct 2026 home page redesign.
 Issue: #9 · Labels: plan, api
 
 Each item, its trigger and the reasoning are in
-[system-design-notes.md](https://github.com/sivakrishnacode/tamiltaxi/blob/main/docs/tech-docs/system-design-notes.md).
+[system-design-notes.md](https://github.com/Tamil-Taxi/tamiltaxi-v1/blob/main/docs/tech-docs/system-design-notes.md).
 Tick an item here when its SD-n is marked Done there.
 
 - [ ] SD-2 Faster `GET /drivers/nearby` (per-cell cache)

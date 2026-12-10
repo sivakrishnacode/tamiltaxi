@@ -9,7 +9,7 @@ export const site = {
    */
   url: "https://tamiltaxi.co.in",
   email: "support@tamiltaxi.co.in",
-  github: "https://github.com/sivakrishnacode/tamiltaxi",
+  github: "https://github.com/Tamil-Taxi/tamiltaxi-v1",
   /** The volunteer form (Google Forms) the Contribute buttons open: roles, experience, hours, consent to be listed. */
   contributeForm: "https://forms.gle/gYPn5M44fq87PWYVA",
   city: "Coimbatore",

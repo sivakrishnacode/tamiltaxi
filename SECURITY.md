@@ -5,7 +5,7 @@ Tamil Taxi handles phone numbers, live locations and driver identity documents, 
 ## Reporting a vulnerability
 
 **Please don't open a public issue.** Report privately through
-[GitHub Security Advisories](https://github.com/sivakrishnacode/tamiltaxi/security/advisories/new) ("Report a
+[GitHub Security Advisories](https://github.com/Tamil-Taxi/tamiltaxi-v1/security/advisories/new) ("Report a
 vulnerability").
 
 Include:

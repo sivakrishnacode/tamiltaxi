@@ -2,7 +2,7 @@
 
 Every version of the two apps sent to Google Play, every staging deploy of the API and admin, and the changes waiting
 for the next one. GitHub mirrors this file: each entry with a `Release:` line becomes a
-[GitHub release](https://github.com/sivakrishnacode/tamiltaxi/releases) with that tag (`scripts/sync_github.py`, run
+[GitHub release](https://github.com/Tamil-Taxi/tamiltaxi-v1/releases) with that tag (`scripts/sync_github.py`, run
 by `.github/workflows/github-sync.yml` on every push to `main` that changes it). Upcoming work is in
 [ROADMAP.md](ROADMAP.md); how the two fit together: [GITHUB.md](GITHUB.md).
 
@@ -320,6 +320,8 @@ so it has no versions: changes wait here until the next push.
 
 ### Next push
 
+- The GitHub links (header code link, footer, Why it's free, Contributors page) open the repo's new home,
+  [Tamil-Taxi/tamiltaxi-v1](https://github.com/Tamil-Taxi/tamiltaxi-v1).
 - Contributors page (`/contributors/`): a photo card for each contributor, the volunteer roles (developers, DevOps,
   designers, testers, translators, outreach, support, legal), how to join, and "Apply to contribute", which opens the
   "Contribute to Tamil Taxi" Google Form. A Contribute button on the home page, a Contribute link in the top bar and a

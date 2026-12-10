@@ -80,7 +80,7 @@ Drivers use the separate Tamil Taxi Driver app: 0% commission and no subscriptio
 Tamil Taxi is an independent service. It is not run by, or affiliated with, the Government of Tamil Nadu or any government body.
 
 Questions? Use Help & support in the app or write to support@tamiltaxi.co.in.
-Open source (AGPL-3.0): github.com/sivakrishnacode/tamiltaxi
+Open source (AGPL-3.0): github.com/Tamil-Taxi/tamiltaxi-v1
 ```
 
 Keep the "independent service" line: the ruling party's manifesto promised a government "Tamil Taxi app", and Play's

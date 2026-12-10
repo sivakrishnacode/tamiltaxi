@@ -38,7 +38,7 @@ Prerequisites:
 The Flutter SDK is found through `$FLUTTER`, your `PATH`, or `~/development/flutter`.
 
 ```bash
-git clone https://github.com/<you>/tamiltaxi.git && cd tamiltaxi
+git clone https://github.com/<you>/tamiltaxi-v1.git && cd tamiltaxi-v1
 npm install && npm run get      # JS deps, flutter pub get everywhere, prisma generate
 npm run check                   # analyze + test everything: should pass before you change anything
 ```

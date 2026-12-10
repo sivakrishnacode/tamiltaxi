@@ -1,14 +1,16 @@
 # How we use GitHub
 
 The standard way to handle commits, issues, labels, milestones, releases, deploys and the project board, so every
-part of the repo looks and works the same. Applies to the owner, Claude and contributors. The repo is **public**.
+part of the repo looks and works the same. Applies to the owner, Claude and contributors. The repo is **public**, in
+the Tamil-Taxi organization: [Tamil-Taxi/tamiltaxi-v1](https://github.com/Tamil-Taxi/tamiltaxi-v1) (moved from
+`sivakrishnacode/tamiltaxi` on 10 Dec 2026; GitHub redirects the old links).
 
 Two files are the source of truth and GitHub mirrors them on every push to `main` (`.github/workflows/github-sync.yml`
 runs `scripts/sync_github.py`):
 
-- [RELEASES.md](RELEASES.md) → [Releases](https://github.com/sivakrishnacode/tamiltaxi/releases) and their tags
-- [ROADMAP.md](ROADMAP.md) → [Milestones](https://github.com/sivakrishnacode/tamiltaxi/milestones) and
-  [Issues](https://github.com/sivakrishnacode/tamiltaxi/issues), shown on the "Tamil Taxi roadmap" project board
+- [RELEASES.md](RELEASES.md) → [Releases](https://github.com/Tamil-Taxi/tamiltaxi-v1/releases) and their tags
+- [ROADMAP.md](ROADMAP.md) → [Milestones](https://github.com/Tamil-Taxi/tamiltaxi-v1/milestones) and
+  [Issues](https://github.com/Tamil-Taxi/tamiltaxi-v1/issues), shown on the "Tamil Taxi roadmap" project board
 
 Edit the files, not GitHub, for anything they hold. GitHub is where people read, tick checklists, discuss and report.
 
