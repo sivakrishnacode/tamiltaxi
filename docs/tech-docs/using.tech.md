@@ -1800,8 +1800,10 @@ listener.
   contributor (`src/lib/contributors.ts`) plus a "This could be you" card, the roles in three groups (Build, Design and
   test, Grow) and How to join. Every "Apply" link opens the Google Form in `site.contributeForm` ("Contribute to Tamil
   Taxi": name, email, city, optional WhatsApp, roles, experience, hours a week, skills, GitHub, portfolio, why, and
-  consent to be listed); its role choices match the page's. The home page has a Contribute band (`#contribute`, under
-  Why it's free), the top bar a Contribute link on every page, and the footer's About column a Contributors link.
+  consent to be listed); its role choices match the page's. The home page has a Contribute link in the hero (beside
+  Drive with us) and a Contribute band (`#contribute`, under Why it's free), the top bar a Contribute link on every
+  page, and the footer's About column a Contributors link. The hero and footer no longer show a city badge; the top bar
+  still names the city.
   **Adding someone:** only after they answered "Yes, show my name, role and photo"; save a square photo (about 256 px,
   e.g. `https://github.com/<user>.png?size=256`) in `public/contributors/` and add a row. Photos are kept on the site,
   not loaded from GitHub, so the site still calls no third party; without a photo the card shows initials. A test

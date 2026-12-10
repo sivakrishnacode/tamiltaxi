@@ -324,8 +324,9 @@ so it has no versions: changes wait here until the next push.
   [Tamil-Taxi/tamiltaxi-v1](https://github.com/Tamil-Taxi/tamiltaxi-v1).
 - Contributors page (`/contributors/`): a photo card for each contributor, the volunteer roles (developers, DevOps,
   designers, testers, translators, outreach, support, legal), how to join, and "Apply to contribute", which opens the
-  "Contribute to Tamil Taxi" Google Form. A Contribute button on the home page, a Contribute link in the top bar and a
-  Contributors link in the footer.
+  "Contribute to Tamil Taxi" Google Form. A Contribute link in the home hero (beside Drive with us) and a Contribute
+  band lower on the home page, a Contribute link in the top bar and a Contributors link in the footer.
+- The "Coimbatore" badges are gone from the hero and the footer; the top bar still names the city.
 - Privacy policy and terms dated 3 December 2026: sign-in codes come by SMS through StartMessaging (it was WATX on
   WhatsApp), with the same date and wording on the apps' legal screens.
 - `338de20` Home page redesigned after uber.com/in and cumta.tn.gov.in: dark header and hero, service cards with the

@@ -220,11 +220,7 @@ export default function Home() {
         />
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pt-12 pb-16 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:pt-16 lg:pb-24">
           <div className="animate-rise">
-            <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-sm font-medium">
-              <MapPin className="size-4 text-coral-500" aria-hidden="true" />
-              {site.city}
-            </p>
-            <h1 className="mt-6 font-heading text-4xl leading-[1.08] font-semibold tracking-tight text-balance sm:text-6xl">
+            <h1 className="font-heading text-4xl leading-[1.08] font-semibold tracking-tight text-balance sm:text-6xl">
               Go anywhere.
               <span className="block text-coral-500">Drivers keep every rupee.</span>
             </h1>
@@ -236,6 +232,9 @@ export default function Home() {
               <PlayButton app="rider" variant="light" />
               <Link href="#drive" className="inline-flex items-center gap-1.5 py-3 font-semibold hover:text-coral-300">
                 Drive with us <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+              <Link href="/contributors/" className="inline-flex items-center gap-1.5 py-3 font-semibold hover:text-coral-300">
+                Contribute <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
             </div>
             <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm text-white/75">

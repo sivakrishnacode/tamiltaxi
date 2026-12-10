@@ -1,4 +1,4 @@
-import { Mail, MapPin } from "lucide-react";
+import { Mail } from "lucide-react";
 import Link from "next/link";
 
 import { site } from "@/lib/site";
@@ -100,10 +100,6 @@ export function SiteFooter() {
               </div>
             ))}
           </div>
-          <p className="inline-flex items-center gap-1.5 self-start rounded-full bg-white/10 px-3 py-1.5 text-sm">
-            <MapPin className="size-4 text-coral-500" aria-hidden="true" />
-            Now in {site.city}
-          </p>
         </div>
 
         <div className="mt-10 space-y-2 border-t border-white/10 pt-6 text-xs text-white/50">
