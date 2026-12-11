@@ -239,6 +239,9 @@ data than OSM and cost less than Google.
 
 ## 7. Scaling plan
 
+Diagram of where this leads (open it in Excalidraw):
+[tech-docs/future-architecture.excalidraw](tech-docs/future-architecture.excalidraw).
+
 | Stage | Trips/day | Infra | Maps | Monthly |
 |---|---|---|---|---|
 | **0: pilot** | under 100 | t3.small as it is | Google, inside the free tier | ~₹2k |
