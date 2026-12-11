@@ -1,10 +1,10 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, Logger, NotFoundException, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 
 import { JobsService } from '../../core/jobs/jobs.service.js';
 import { PrismaService } from '../../core/prisma/prisma.service.js';
 import { RedisService } from '../../core/redis/redis.service.js';
 import { Prisma, type Trip } from '../../generated/prisma/client.js';
-import { CancelCode, CancelledBy, RideMode, TripStatus, type VehicleKind, WomenDriverPref } from '../../generated/prisma/enums.js';
+import { CancelCode, CancelledBy, Gender, RideMode, TripOfferOutcome, TripStatus, type VehicleKind, WomenDriverPref } from '../../generated/prisma/enums.js';
 import { DriverLocationService } from '../drivers/driver-location.service.js';
 import { fitsPrefs, readPrefs, serviceOn, shiftHelpersOf, takesShift } from '../drivers/booking-prefs.js';
 import { servedAs } from '../drivers/vehicle-match.js';
@@ -18,10 +18,12 @@ import type { Settings } from '../settings/settings.defaults.js';
 import { SettingsService } from '../settings/settings.service.js';
 import { assignBatch, BatchRequest } from './batch-assign.js';
 import { searchRadiusAt, searchWindowMs } from './search-radius.js';
+import { DispatchLogService, searchLogKey } from './dispatch-log.service.js';
 import { DriverBlocksService } from './driver-blocks.service.js';
 import { DriverOfferStatsService } from './driver-offer-stats.service.js';
 import { EMPTY_STATS, rankScore } from './driver-rank.js';
 import { extraOf, withExtra } from './extra-fare.js';
+import { handOfferCheck, type HandOfferFacts, servesTrip } from './hand-offer.js';
 
 const PENDING_KEY = 'dispatch:pending';
 const LOCK_KEY = 'dispatch:lock';
@@ -37,11 +39,11 @@ export const OFFER_EXPIRE_JOB = 'offer.expire';
 export const RESEARCH_JOB = 'dispatch.research';
 /**
  * Claims an open-offer slot for a driver: KEYS[1] = the driver's offers (sorted set, score = expiry ms), ARGV = trip,
- * now ms, expiry ms, max open offers. Drops expired entries; 1 when claimed, 0 when full or already offered.
+ * now ms, expiry ms, max open offers. Drops expired entries; 1 when claimed, 0 when full, 2 when already offered.
  */
 const CLAIM_OFFER = `
 redis.call('zremrangebyscore', KEYS[1], '-inf', ARGV[2])
-if redis.call('zscore', KEYS[1], ARGV[1]) then return 0 end
+if redis.call('zscore', KEYS[1], ARGV[1]) then return 2 end
 if redis.call('zcard', KEYS[1]) >= tonumber(ARGV[4]) then return 0 end
 redis.call('zadd', KEYS[1], ARGV[3], ARGV[1])
 redis.call('pexpireat', KEYS[1], ARGV[3])
@@ -78,6 +80,8 @@ const SWEEP_EVERY_MS = 15_000;
  * Offer timeouts and re-searches are durable jobs in Redis ([JobsService]), so an API restart doesn't lose them. A
  * sweep still re-queues or closes searching trips that fell through the cracks.
  * A Redis lock makes only one API instance run a batch at a time.
+ * Every search round and every offer (or skip) with its outcome is kept in the database for the admin trip page
+ * ([DispatchLogService]); staff can also send a searching trip to one driver by hand ([offerByHand]).
  */
 @Injectable()
 export class DispatchService implements OnModuleInit, OnModuleDestroy {
@@ -98,6 +102,7 @@ export class DispatchService implements OnModuleInit, OnModuleDestroy {
     private readonly jobs: JobsService,
     private readonly offerStats: DriverOfferStatsService,
     private readonly tripDrivers: TripDriversService,
+    private readonly log: DispatchLogService,
   ) {}
 
   async onModuleInit(): Promise<void> {
@@ -181,8 +186,10 @@ export class DispatchService implements OnModuleInit, OnModuleDestroy {
   private async releaseOffers(driverId: string, keptTripId: string | null): Promise<void> {
     const others = (await this.redis.zrange(driverOffersKey(driverId), '0', '-1')).filter((t) => t !== keptTripId);
     for (const tripId of others) {
-      if (await this.isOfferedTo(tripId, driverId)) await this.next(tripId, driverId);
-      else await this.redis.zrem(driverOffersKey(driverId), tripId);
+      if (await this.isOfferedTo(tripId, driverId)) {
+        await this.log.answered(tripId, driverId, TripOfferOutcome.RELEASED);
+        await this.next(tripId, driverId);
+      } else await this.redis.zrem(driverOffersKey(driverId), tripId);
     }
   }
 
@@ -190,6 +197,7 @@ export class DispatchService implements OnModuleInit, OnModuleDestroy {
   async decline(tripId: string, driverId: string): Promise<void> {
     await this.offerStats.record(driverId, 'declined');
     await this.redis.multi().sadd(declinedKey(tripId), driverId).expire(declinedKey(tripId), 900).exec();
+    await this.log.answered(tripId, driverId, TripOfferOutcome.DECLINED);
     await this.next(tripId, driverId);
   }
 
@@ -205,6 +213,7 @@ export class DispatchService implements OnModuleInit, OnModuleDestroy {
    */
   async accepted(tripId: string, driverId: string): Promise<void> {
     await this.offerStats.record(driverId, 'accepted');
+    await this.log.accepted(tripId, driverId);
     await this.stop(tripId);
     await this.releaseOffers(driverId, tripId);
   }
@@ -219,12 +228,14 @@ export class DispatchService implements OnModuleInit, OnModuleDestroy {
     await this.jobs.cancel(RESEARCH_JOB, tripId);
     await this.redis.srem(PENDING_KEY, tripId);
     await this.closeOffers(tripId);
+    await this.log.closed(tripId);
     await this.redis.del(
       `dispatch:${tripId}:queue`,
       declinedKey(tripId),
       excludedKey(tripId),
       `dispatch:${tripId}:offered`,
       `dispatch:${tripId}:since`,
+      searchLogKey(tripId),
     );
   }
 
@@ -320,6 +331,9 @@ export class DispatchService implements OnModuleInit, OnModuleDestroy {
     const inRange = perKind.flat().filter((d) => !declined.includes(d.driverId) && !paused.has(d.driverId) && d.driverId !== own?.id);
     // Drivers' booking preferences (pickup distance, trip length, go-to destination): only trips that fit.
     const nearby = await this.fittingPrefs(inRange, trip);
+    // A driver can show up under several vehicles (a bike for both a Bike ride and a goods-bike parcel): count them once.
+    const count = (ds: { driverId: string }[]) => new Set(ds.map((d) => d.driverId)).size;
+    await this.log.searched(trip.id, { radiusKm, inRange: count(perKind.flat()), eligible: count(nearby) });
     // One ETA lookup for every candidate (per-cell cache, then a single Route Matrix call for the misses).
     const etas = await etasByMode(
       nearby.map((d) => ({ at: d, vehicleKind: d.kind })),
@@ -377,22 +391,30 @@ export class DispatchService implements OnModuleInit, OnModuleDestroy {
     while (open < Math.max(1, s.offerFanOut)) {
       const driverId = await this.redis.lpop(`dispatch:${tripId}:queue`);
       if (!driverId) break;
-      if (await this.offerTo(trip, driverId, s)) open++;
+      if ((await this.offerTo(trip, driverId, s)) === 'sent') open++;
     }
     if (open === 0) await this.searchAgainOrGiveUp(trip, opts.searchFoundNobody ?? false);
   }
 
   /**
-   * Sends [trip] to [driverId] with `offerSeconds` to answer; false (nothing sent) when they are on a trip or already
-   * have `maxOpenOffers` requests open (stacked in the app): they come back in a later search if still near.
+   * Sends [trip] to [driverId] with `offerSeconds` to answer ('sent'), logged with the admin [byId] who sent it by
+   * hand (null: dispatch). Nothing is sent when they are on a trip ('busy'), already have `maxOpenOffers` requests
+   * open ('full', stacked in the app) or already have this one ('held'): they come back in a later search if still
+   * near.
    */
-  private async offerTo(trip: Trip, driverId: string, s: Pick<Settings, 'offerSeconds' | 'maxOpenOffers'>): Promise<boolean> {
+  private async offerTo(trip: Trip, driverId: string, s: Pick<Settings, 'offerSeconds' | 'maxOpenOffers'>, byId: string | null = null): Promise<OfferResult> {
     const now = Date.now();
     const closesAt = now + (s.offerSeconds + OFFER_GRACE_S) * 1000;
-    const isFree =
-      !(await this.redis.exists(`driver:busy:${driverId}`)) &&
-      (await this.redis.eval(CLAIM_OFFER, 1, driverOffersKey(driverId), trip.id, now, closesAt, Math.max(1, s.maxOpenOffers))) === 1;
-    if (!isFree) return false;
+    if (await this.redis.exists(`driver:busy:${driverId}`)) {
+      await this.log.skipped(trip.id, driverId, TripOfferOutcome.SKIPPED_BUSY);
+      return 'busy';
+    }
+    const claim = await this.redis.eval(CLAIM_OFFER, 1, driverOffersKey(driverId), trip.id, now, closesAt, Math.max(1, s.maxOpenOffers));
+    if (claim === 2) return 'held';
+    if (claim !== 1) {
+      await this.log.skipped(trip.id, driverId, TripOfferOutcome.SKIPPED_FULL);
+      return 'full';
+    }
     await this.redis
       .multi()
       .zadd(offersKey(trip.id), closesAt, driverId)
@@ -401,11 +423,87 @@ export class DispatchService implements OnModuleInit, OnModuleDestroy {
       .exec();
     await this.offerStats.record(driverId, 'offered');
     const details = await this.offerDetails(trip, driverId);
+    await this.log.offered(trip.id, driverId, details, byId);
     this.events.toDriver(driverId, 'trip.offer', { ...details, expiresInSeconds: s.offerSeconds });
     // Also as a push: the driver app may be in the background or killed.
     void this.notifier.offer({ driverId, trip, pickupEtaMin: details.pickupEtaMin, expiresInSeconds: s.offerSeconds });
     await this.jobs.schedule(OFFER_EXPIRE_JOB, offerJobId(trip.id, driverId), now + s.offerSeconds * 1000, { tripId: trip.id, driverId });
-    return true;
+    return 'sent';
+  }
+
+  /**
+   * Staff send the searching trip to [driverId] by hand (admin trip page, e.g. after phoning them at low supply): the
+   * same request as dispatch's (card, push, `offerSeconds` to answer, accepted like any other), logged with
+   * [adminId]. Allowed after a decline (they were asked again); refused with the reason otherwise (hand-offer.ts:
+   * 400 for who the driver is, 409 for what they are doing now). They leave the trip's queue so dispatch doesn't
+   * offer it twice; their decline or timeout carries on the normal search. Returns the seconds they have to answer.
+   */
+  async offerByHand(tripId: string, driverId: string, adminId: string): Promise<{ expiresInSeconds: number }> {
+    const trip = await this.prisma.trip.findUnique({ where: { id: tripId } });
+    if (!trip) throw new NotFoundException('Trip not found');
+    if (trip.status !== TripStatus.SEARCHING) throw new ConflictException('Only a trip that is searching for a driver can be offered');
+    const s = await this.settings.all();
+    const facts = (await this.handOfferFacts(trip, [driverId], s)).get(driverId);
+    if (!facts) throw new NotFoundException('Driver not found');
+    const check = handOfferCheck(facts);
+    if (!check.canOffer) throw check.isConflict ? new ConflictException(check.reason) : new BadRequestException(check.reason);
+    await this.redis.lrem(`dispatch:${tripId}:queue`, 0, driverId);
+    const sent = await this.offerTo(trip, driverId, s, adminId);
+    if (sent !== 'sent') throw new ConflictException(NOT_SENT[sent]);
+    // The search may have ended while the checks ran (taken, cancelled, no driver): take the request back.
+    const current = await this.prisma.trip.findUnique({ where: { id: tripId }, select: { status: true } });
+    if (current?.status !== TripStatus.SEARCHING) {
+      await this.closeOffer(tripId, driverId);
+      await this.log.closed(tripId);
+      throw new ConflictException('This trip is no longer searching for a driver');
+    }
+    return { expiresInSeconds: s.offerSeconds };
+  }
+
+  /**
+   * What dispatch knows about each of [driverIds] and [trip] (hand-offer.ts): approved, blocked or paused, the rider's
+   * own account, their vehicle, online, on a trip, this trip's request open / declined / dropped, requests open.
+   * Drivers that don't exist are left out.
+   */
+  async handOfferFacts(trip: Trip, driverIds: readonly string[], s: Pick<Settings, 'maxOpenOffers'>): Promise<Map<string, HandOfferFacts>> {
+    const ids = [...new Set(driverIds)];
+    const out = new Map<string, HandOfferFacts>();
+    if (ids.length === 0) return out;
+    const now = Date.now();
+    const [drivers, declined, excluded, paused, holders, alive, busy, open] = await Promise.all([
+      this.prisma.driver.findMany({
+        where: { id: { in: ids } },
+        select: { id: true, userId: true, status: true, vehicleKind: true, blockedUntil: true, user: { select: { isBlocked: true, gender: true } } },
+      }),
+      this.redis.smembers(declinedKey(trip.id)),
+      this.redis.smembers(excludedKey(trip.id)),
+      this.blocks.pausedAmong(ids),
+      this.offeredTo(trip.id),
+      this.redis.mget(...ids.map((id) => `driver:alive:${id}`)),
+      this.redis.mget(...ids.map((id) => `driver:busy:${id}`)),
+      Promise.all(ids.map((id) => this.redis.zcount(driverOffersKey(id), String(now), '+inf'))),
+    ]);
+    const at = new Map(ids.map((id, i) => [id, i]));
+    for (const d of drivers) {
+      const i = at.get(d.id)!;
+      out.set(d.id, {
+        status: d.status,
+        isBlocked: d.user.isBlocked,
+        isPaused: paused.has(d.id) || (d.blockedUntil !== null && d.blockedUntil.getTime() > now),
+        isOwnAccount: d.userId === trip.passengerId,
+        // Dispatch drops men from these rides (applyWomenPref) and accepting doesn't check again: neither may staff.
+        notWomanForWomenOnly: trip.womenDriver === WomenDriverPref.ONLY && d.user.gender !== Gender.FEMALE,
+        servesTrip: servesTrip(d.vehicleKind, trip.vehicleKind, trip.alsoKinds),
+        isOnline: alive[i] !== null,
+        isBusy: busy[i] !== null,
+        hasOffer: holders.includes(d.id),
+        declined: declined.includes(d.id),
+        excluded: excluded.includes(d.id),
+        openOffers: open[i],
+        maxOpenOffers: s.maxOpenOffers,
+      });
+    }
+    return out;
   }
 
   /**
@@ -500,6 +598,7 @@ export class DispatchService implements OnModuleInit, OnModuleDestroy {
     if (!(await this.isOfferedTo(tripId, driverId))) return;
     this.logger.debug(`Offer for ${tripId} to ${driverId} timed out`);
     await this.offerStats.record(driverId, 'ignored');
+    await this.log.answered(tripId, driverId, TripOfferOutcome.TIMED_OUT);
     await this.next(tripId, driverId);
   }
 }
@@ -518,6 +617,16 @@ export function asVehicle(trip: Trip, driverKind: VehicleKind | undefined): Trip
   const fare = withExtra(quote, extraOf(trip.fare));
   return { ...trip, vehicleKind: kind, fare, fareTotal: fare.total };
 }
+
+/** What [DispatchService.offerTo] did: sent the request, or why not. */
+type OfferResult = 'sent' | 'busy' | 'full' | 'held';
+
+/** Why a hand offer that passed the checks still wasn't sent (it changed in between). */
+const NOT_SENT: Record<Exclude<OfferResult, 'sent'>, string> = {
+  busy: 'This driver is on another trip',
+  full: 'This driver has as many requests open as they can take',
+  held: 'This driver already has this request',
+};
 
 export interface OfferDetails {
   trip: Trip;

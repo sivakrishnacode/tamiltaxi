@@ -2,19 +2,24 @@ import { ArrowLeftIcon, EyeOffIcon, HomeIcon, LifeBuoyIcon, NavigationIcon, Pack
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { AutoRefresh } from "@/components/common/auto-refresh";
 import { Field, PageHeader } from "@/components/common/page";
 import { AttachmentThumb, PhotoTile } from "@/components/common/photo-tile";
 import { PlateBadge, StatusBadge } from "@/components/common/status";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { can } from "@/lib/access";
+import { getAccess } from "@/lib/access-server";
 import { adminApi } from "@/lib/api";
 import { cancelSummary, faultSummary, type CancelFault } from "@/lib/cancel";
+import { SEARCHING_REFRESH_MS } from "@/lib/dispatch";
 import { formatKm } from "@/lib/polyline";
 import { isSosActive, safetyEventLine, sosMapUrl, sosSourceLabel } from "@/lib/safety";
 import { displayName, formatDateTime, formatInr, formatPhone, humanize, shortId, vehicleLabel } from "@/lib/format";
 import type { FareBreakdown, ShiftingInfo } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
+import { DispatchLogCard, NearbyDriversCard } from "./dispatch-cards";
 import { MarkReviewedButton } from "./review-actions";
 import { TripPathMap } from "./trip-path-map";
 
@@ -68,6 +73,15 @@ export default async function TripPage({ params }: PageProps<"/trips/[id]">) {
   const sos = t.sos ?? [];
   const safetyEvents = t.safetyEvents ?? [];
   const activeSos = sos.filter((x) => isSosActive(x.status));
+  // Who got this ride; on a trip still looking for a driver, the drivers near its pickup too (their names, phones and
+  // where they were last seen: for staff who may see drivers).
+  const isSearching = t.status === "SEARCHING";
+  const access = await getAccess();
+  const showNearby = (isSearching || t.status === "SCHEDULED") && can(access, "drivers.view");
+  const [dispatchLog, nearby] = await Promise.all([
+    adminApi.tripDispatch(t.id).catch(() => null),
+    showNearby ? adminApi.tripNearbyDrivers(t.id).catch(() => null) : null,
+  ]);
 
   return (
     <>
@@ -103,7 +117,11 @@ export default async function TripPage({ params }: PageProps<"/trips/[id]">) {
         </Link>
       )}
 
+      {isSearching && <AutoRefresh ms={SEARCHING_REFRESH_MS} />}
+
       <div className="grid gap-4 lg:grid-cols-3">
+        {showNearby && <NearbyDriversCard tripId={t.id} drivers={nearby} isScheduled={!isSearching} canManage={can(access, "trips.manage")} />}
+
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle className="font-semibold">Route</CardTitle>
@@ -348,6 +366,8 @@ export default async function TripPage({ params }: PageProps<"/trips/[id]">) {
             />
           </CardContent>
         </Card>
+
+        <DispatchLogCard log={dispatchLog} status={t.status} className="lg:col-span-2" />
 
         {t.endedAt && !isCancelled && (
           <Card className="lg:col-span-3">

@@ -379,6 +379,8 @@ model Driver {
   blocks            DriverBlock[]
   /// Trips measured with the app's meter for passengers picked up off the app.
   meterTrips        MeterTrip[]
+  /// Trips the dispatcher offered this driver (dispatch log).
+  tripOffers        TripOffer[]
 
   /// Admin lists: by status (tabs, Approvals), newest first.
   @@index([cityId])
@@ -560,6 +562,9 @@ model Trip {
   collectedDues      CancellationDue[]  @relation("DueAppliedTrip")
   sos                Sos[]
   safetyEvents       SafetyEvent[]
+  /// The dispatch log (admin "Who got this ride"): every driver offered the trip, and every search round.
+  offers             TripOffer[]
+  searches           TripSearch[]
 
   @@index([passengerId, createdAt])
   @@index([driverId, createdAt])
@@ -671,6 +676,61 @@ model SafetyEvent {
 
   @@index([tripId, at])
   @@index([kind, at])
+}
+
+/// How a dispatch offer to a driver ended. The SKIPPED_ ones were next in line but got nothing.
+enum TripOfferOutcome {
+  ACCEPTED
+  DECLINED
+  /// No answer within `offerSeconds`.
+  TIMED_OUT
+  /// The driver took another trip or was paused: the request went to the next driver (not counted against them).
+  RELEASED
+  /// The search ended first: another driver took the trip, the rider cancelled, or the search gave up.
+  CLOSED
+  /// Nothing sent: the driver was on a trip.
+  SKIPPED_BUSY
+  /// Nothing sent: the driver already had `maxOpenOffers` requests open.
+  SKIPPED_FULL
+}
+
+/// One driver the dispatcher offered a trip to (or skipped), in order: the admin trip page's "Who got this ride".
+/// [outcome] is null while the offer is open. [byId]: the admin who offered it by hand (null = the dispatcher).
+model TripOffer {
+  id           String            @id @default(cuid())
+  tripId       String
+  driverId     String
+  /// Distance and minutes to the pickup that the driver's card showed (null without a GPS fix, and for skips).
+  pickupKm     Float?
+  pickupEtaMin Int?
+  offeredAt    DateTime          @default(now())
+  outcome      TripOfferOutcome?
+  answeredAt   DateTime?
+  byId         String?
+  trip         Trip              @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  driver       Driver            @relation(fields: [driverId], references: [id], onDelete: Cascade)
+
+  @@index([tripId, offeredAt])
+  @@index([driverId, offeredAt])
+}
+
+/// One search round for a trip (a batch or a re-search): the radius and how many drivers it found. Identical rounds
+/// in a row fold into one row ([repeats], up to [lastAt]).
+model TripSearch {
+  id       String   @id @default(cuid())
+  tripId   String
+  at       DateTime @default(now())
+  lastAt   DateTime @default(now())
+  repeats  Int      @default(1)
+  radiusKm Float
+  /// Online drivers of the trip's vehicles inside the radius.
+  inRange  Int
+  /// Left after drivers who said no or were taken off it, paused drivers, the rider's own account and booking
+  /// preferences: the ones ranked and queued.
+  eligible Int
+  trip     Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId, at])
 }
 
 model SupportTicket {

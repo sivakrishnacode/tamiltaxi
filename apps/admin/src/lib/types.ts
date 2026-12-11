@@ -465,6 +465,73 @@ export interface TripDetail extends Trip {
   readonly safetyEvents?: SafetyEvent[];
 }
 
+/** How a dispatch offer ended; null while open. The SKIPPED_ ones were next in line but got nothing. */
+export type TripOfferOutcome = "ACCEPTED" | "DECLINED" | "TIMED_OUT" | "RELEASED" | "CLOSED" | "SKIPPED_BUSY" | "SKIPPED_FULL";
+
+/** One search round of a trip; identical rounds in a row are one row ([repeats], up to [lastAt]). */
+export interface DispatchSearch {
+  readonly id: string;
+  readonly at: string;
+  readonly lastAt: string;
+  readonly repeats: number;
+  readonly radiusKm: number;
+  /** Online drivers of the trip's vehicles inside the radius. */
+  readonly inRange: number;
+  /** Left after drivers who said no, paused drivers, the rider's own account and booking preferences. */
+  readonly eligible: number;
+}
+
+/** One driver the trip was offered to (or skipped). */
+export interface DispatchOffer {
+  readonly id: string;
+  readonly driver: { readonly id: string; readonly name: string | null; readonly phone: string; readonly plate: string; readonly vehicleKind: VehicleKind };
+  /** The admin who offered it by hand; null when dispatch did. */
+  readonly byAdmin: { readonly id: string; readonly name: string | null } | null;
+  readonly pickupKm: number | null;
+  readonly pickupEtaMin: number | null;
+  readonly offeredAt: string;
+  readonly outcome: TripOfferOutcome | null;
+  readonly answeredAt: string | null;
+  /** Seconds from the offer to its end; null while open and for skips. */
+  readonly answerSeconds: number | null;
+}
+
+/** GET /admin/trips/:id/dispatch: "Who got this ride", oldest first. */
+export interface DispatchLog {
+  readonly searches: DispatchSearch[];
+  readonly offers: DispatchOffer[];
+  readonly summary: {
+    readonly firstSearchAt: string | null;
+    /** When a driver first took it. */
+    readonly acceptedAt: string | null;
+    /** From the start of the search to the accept; without one, to the last thing logged. Null with no log. */
+    readonly waitSeconds: number | null;
+    /** Search rounds, repeats counted. */
+    readonly searchRounds: number;
+    /** Requests drivers got (skips not counted). */
+    readonly offersSent: number;
+    readonly byOutcome: Record<TripOfferOutcome | "OPEN", number>;
+  };
+}
+
+/** Where a driver near the pickup stands with a searching trip. */
+export type NearbyDriverState = "FREE" | "ON_TRIP" | "OFFERED" | "DECLINED" | "EXCLUDED" | "OFFLINE";
+
+/** GET /admin/trips/:id/nearby-drivers item, nearest first. */
+export interface NearbyDriver {
+  readonly id: string;
+  readonly name: string | null;
+  readonly phone: string;
+  readonly plate: string;
+  readonly vehicleKind: VehicleKind;
+  readonly distanceKm: number;
+  readonly lastFixAt: string | null;
+  readonly state: NearbyDriverState;
+  /** Staff may send them the trip now; else [reason] says why not. */
+  readonly canOffer: boolean;
+  readonly reason: string | null;
+}
+
 export interface SupportTicketBase {
   readonly id: string;
   readonly userId: string;

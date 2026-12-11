@@ -12,18 +12,21 @@ import { type CancelRateStats, DriverBlocksService } from '../trips/driver-block
 import { DriverOfferStatsService } from '../trips/driver-offer-stats.service.js';
 import { driverOfferStats, type DriverOfferStats } from '../trips/driver-rank.js';
 import { AdminApprovalsService, type ApprovalsPage } from './admin-approvals.service.js';
+import { AdminDispatchService, type NearbyDriverView } from './admin-dispatch.service.js';
 import { AdminPeopleService } from './admin-people.service.js';
 import { AdminSearchService, type SearchResults } from './admin-search.service.js';
 import { AdminStatsService } from './admin-stats.service.js';
 import { AdminService } from './admin.service.js';
 import type { AdminStats, Paged } from './admin.types.js';
 import { AuditInterceptor } from './audit.interceptor.js';
+import type { DispatchLogView } from './dispatch-log-view.js';
 import { ApprovalsQueryDto, ApproveDriversDto } from './dto/approvals.dto.js';
 import { DocumentReviewDto } from './dto/document-review.dto.js';
 import { AdminDriverProfileDto } from './dto/people.dto.js';
 import { DriverStatusDto } from './dto/driver-status.dto.js';
 import { ListQueryDto } from './dto/list-query.dto.js';
 import { TicketStatusDto } from './dto/ticket-status.dto.js';
+import { TripOfferDto } from './dto/trip-offer.dto.js';
 import { TripReviewDto } from './dto/trip-review.dto.js';
 
 /** Admin panel API. Sign in with a phone listed in ADMIN_PHONES. */
@@ -40,6 +43,7 @@ export class AdminController {
     private readonly approvals: AdminApprovalsService,
     private readonly people: AdminPeopleService,
     private readonly searcher: AdminSearchService,
+    private readonly dispatch: AdminDispatchService,
   ) {}
 
   @Get('stats')
@@ -137,6 +141,34 @@ export class AdminController {
   @Needs('trips.view')
   trip(@Param('id') id: string): Promise<Trip> {
     return this.admin.trip(id);
+  }
+
+  /** "Who got this ride": every search round and every driver offered the trip (or skipped), oldest first, with a summary. */
+  @Get('trips/:id/dispatch')
+  @Needs('trips.view')
+  tripDispatch(@Param('id') id: string): Promise<DispatchLogView> {
+    return this.dispatch.log(id);
+  }
+
+  /**
+   * Drivers near a searching or scheduled trip's pickup, nearest first, and whether it can be offered to each (other
+   * trips: []). Names, phones and where drivers were last seen: needs drivers.view (the trip page itself needs trips.view).
+   */
+  @Get('trips/:id/nearby-drivers')
+  @Needs('drivers.view')
+  tripNearbyDrivers(@Param('id') id: string): Promise<NearbyDriverView[]> {
+    return this.dispatch.nearbyDrivers(id);
+  }
+
+  /**
+   * Offers a searching trip to one driver by hand (audit logged). 409 when the trip isn't searching or the driver can't
+   * take it now (offline, busy, already has it, dropped it), 400 when they can't take it at all.
+   */
+  @Post('trips/:id/offer')
+  @Needs('trips.manage')
+  @HttpCode(200)
+  offerTrip(@Param('id') id: string, @Body() body: TripOfferDto, @CurrentUser() user: AuthUser): Promise<{ driverId: string; expiresInSeconds: number }> {
+    return this.dispatch.offer(id, body.driverId, user.userId);
   }
 
   /** Clears (or sets) the needs-review flag; a note is added to the review note. */

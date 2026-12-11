@@ -133,6 +133,14 @@ export async function clearTripReview(tripId: string, note?: string): Promise<Ac
   return plain(await run(() => adminApi.reviewTrip(tripId, false, trimmed), "Marked as reviewed", [`/trips/${tripId}`, "/trips"]));
 }
 
+/** Sends a searching trip to one driver by hand (POST /admin/trips/:id/offer, audit logged); the API says why not. */
+export async function offerRide(tripId: string, driverId: string): Promise<ActionResult> {
+  if (!tripId || !driverId) return { ok: false, error: "Pick a driver" };
+  return plain(
+    await run(() => adminApi.offerTrip(tripId, driverId), (r) => `Request sent: ${r.expiresInSeconds} s to answer`, [`/trips/${tripId}`]),
+  );
+}
+
 /** [message]: sent to the user with the change and kept on the ticket as its reply. */
 export async function setTicketStatus(ticketId: string, status: TicketStatus, message?: string): Promise<ActionResult> {
   if (!TICKET_STATUSES.includes(status)) return { ok: false, error: "Unknown status" };

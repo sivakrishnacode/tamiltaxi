@@ -365,6 +365,14 @@ Staging runs `6778f14` (admin) and `b09d890` (API).
 - **Service cities in a fixed order (API):** `GET /cities` lists the active cities oldest first (was no set order,
   so Virudhunagar came first). The apps start a map at the first city until they know where the phone is, so the
   rider app's Home no longer opens on Virudhunagar and then slides to the rider.
+- **Who got this ride (API + admin):** dispatch now keeps every search round and every driver a trip was offered to,
+  with how it ended (accepted, declined, no answer, released, closed, skipped), in the database; the admin trip page
+  shows it in a **Who got this ride** card with the wait for a driver. Migration `20261211120000_dispatch_log`.
+  Trips booked before the deploy have no log.
+- **Offer a ride by hand (API + admin):** a searching trip's page lists the drivers near the pickup (free, on a trip,
+  offline, already offered, declined) with a Call link and **Offer this ride**, which sends that driver the normal
+  request with their name on it in the log (the list for staff who may see drivers, the offer for staff with trips
+  changes; audit logged). A ride for women drivers only is never offered to a man.
 
 ### 9 Dec 2026 · API at `b09d890`
 

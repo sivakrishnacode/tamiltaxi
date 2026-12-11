@@ -2,6 +2,7 @@ import { ShieldAlertIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { AutoRefresh } from "@/components/common/auto-refresh";
 import { ListFilters } from "@/components/common/list-filters";
 import { EmptyState, PageHeader } from "@/components/common/page";
 import { Pager } from "@/components/common/pager";
@@ -14,7 +15,6 @@ import { DEFAULT_PAGE_SIZE, param, parsePage } from "@/lib/paging";
 import { SOS_REFRESH_MS, SOS_STATUSES, sosMapUrl, sosSourceLabel } from "@/lib/safety";
 import { cn } from "@/lib/utils";
 
-import { AutoRefresh } from "./auto-refresh";
 import { SosActions } from "./sos-actions";
 
 export const metadata: Metadata = { title: "SOS alerts" };

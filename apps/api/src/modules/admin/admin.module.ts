@@ -6,6 +6,7 @@ import { AdminSearchService } from './admin-search.service.js';
 import { AdminCitiesController } from './admin-cities.controller.js';
 import { AdminCitiesService } from './admin-cities.service.js';
 import { AdminCityStatsService } from './admin-city-stats.service.js';
+import { AdminDispatchService } from './admin-dispatch.service.js';
 import { AdminHeatmapService } from './admin-heatmap.service.js';
 import { AdminMissedService } from './admin-missed.service.js';
 import { AdminSystemService } from './admin-system.service.js';
@@ -33,6 +34,6 @@ import { TripsModule } from '../trips/trips.module.js';
 @Module({
   imports: [KycModule, TripsModule, DriversModule, RealtimeModule, UsersModule, MapsModule],
   controllers: [AdminController, AdminMeController, AdminTeamController, AdminCitiesController, AdminUsersController, AdminOpsController, AnnouncementsController],
-  providers: [AdminService, AdminApprovalsService, AdminPeopleService, AdminSearchService, AdminStatsService, AdminCitiesService, AdminCityStatsService, AdminUsersService, AdminOpsService, AdminHeatmapService, AdminMissedService, AdminSystemService, AdminTeamService, AuditInterceptor, DriverStatusSync, QuietDriverSweep],
+  providers: [AdminService, AdminApprovalsService, AdminPeopleService, AdminSearchService, AdminStatsService, AdminCitiesService, AdminCityStatsService, AdminUsersService, AdminOpsService, AdminDispatchService, AdminHeatmapService, AdminMissedService, AdminSystemService, AdminTeamService, AuditInterceptor, DriverStatusSync, QuietDriverSweep],
 })
 export class AdminModule {}

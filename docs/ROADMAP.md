@@ -412,11 +412,15 @@ Labels: plan, admin, api
 Read from Namma Yatri's open-source dashboard API specs on 11 Dec 2026 (ideas only: their code is AGPL-3.0); the
 comparison is in [system-design-notes.md](tech-docs/system-design-notes.md) (11 Dec 2026). Build first:
 
-- [ ] Who got this ride: store each offer and its answer (driver, rank, distance, sent; accepted, declined, no answer
+- [x] Who got this ride: store each offer and its answer (driver, rank, distance, sent; accepted, declined, no answer
   or skipped and why) and the radius widenings; show them on the trip page and link them from Missed rides (the
-  server half of SD-31, no app release)
-- [ ] Offer a ride by hand: drivers near a searching or scheduled trip's pickup (distance, free / on a trip /
-  offline, last fix) with "Offer this ride", which puts that driver first in line; an ops note on the trip
+  server half of SD-31, no app release). **Done (11 Dec 2026)** on the trip page, without the rank and the Missed
+  rides link (below)
+- [x] Offer a ride by hand: drivers near a searching or scheduled trip's pickup (distance, free / on a trip /
+  offline, last fix) with "Offer this ride", which puts that driver first in line; an ops note on the trip.
+  **Done (11 Dec 2026):** the driver gets the request at once (not first in line) and the log names who sent it
+- [ ] Who got this ride, next: each offer's rank in the queue, and a link from each Missed rides row to the trip's
+  log
 - [ ] Test ride request: a ride card marked TEST (sound, full screen, can't be accepted, "Got it") sent to one driver
   from the admin, showing sent, reached, shown and tapped (driver app, with SD-31's receipts)
 - [ ] SOS: the trip's live tracking link on each open SOS (copy, WhatsApp) and a "Handed to" record (112, the police

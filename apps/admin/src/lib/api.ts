@@ -34,6 +34,7 @@ import type {
   CityFareRule,
   CityListItem,
   DemandSnapshot,
+  DispatchLog,
   HexStatRes,
   HexStats,
   HexStatsSort,
@@ -64,6 +65,7 @@ import type {
   KycDocType,
   KycDocument,
   LoginResult,
+  NearbyDriver,
   Paged,
   Passenger,
   SupportTicket,
@@ -296,6 +298,13 @@ export const adminApi = {
   trip: (id: string) => orNotFound(apiFetch<TripDetail>(`/admin/trips/${encodeURIComponent(id)}`)),
   reviewTrip: (id: string, needsReview: boolean, note?: string) =>
     apiFetch<Trip>(`/admin/trips/${encodeURIComponent(id)}/review`, { method: "PATCH", body: { needsReview, note } }),
+  /** "Who got this ride": search rounds and offers, oldest first. */
+  tripDispatch: (id: string) => apiFetch<DispatchLog>(`/admin/trips/${encodeURIComponent(id)}/dispatch`),
+  /** Drivers near a searching or scheduled trip's pickup, nearest first ([] for other trips). */
+  tripNearbyDrivers: (id: string) => apiFetch<NearbyDriver[]>(`/admin/trips/${encodeURIComponent(id)}/nearby-drivers`),
+  /** Sends a searching trip to one driver by hand; 409/400 with the reason when they can't take it. */
+  offerTrip: (id: string, driverId: string) =>
+    apiFetch<{ driverId: string; expiresInSeconds: number }>(`/admin/trips/${encodeURIComponent(id)}/offer`, { method: "POST", body: { driverId } }),
 
   passengers: (q: ListQuery = {}) => apiFetch<Paged<Passenger>>("/admin/passengers", { query: listQuery(q) }),
 
