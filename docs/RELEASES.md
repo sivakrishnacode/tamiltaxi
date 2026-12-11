@@ -324,7 +324,8 @@ so it has no versions: changes wait here until the next push.
 ### Next push
 
 - Links page (`/links/`) for the Instagram bio: the logo and slogan, then Book a ride and Drive with us (each app
-  on Google Play), Contribute and Chat on WhatsApp, without the site header and footer.
+  on Google Play), Visit our website, Contribute and Chat on WhatsApp (with the WhatsApp logo), without the site
+  header and footer.
 - The GitHub links (header code link, footer, Why it's free, Contributors page) open the repo's new home,
   [Tamil-Taxi/tamiltaxi-v1](https://github.com/Tamil-Taxi/tamiltaxi-v1).
 - Contributors page (`/contributors/`): a photo card for each contributor, the volunteer roles (developers, DevOps,
