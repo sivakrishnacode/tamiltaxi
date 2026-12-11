@@ -59,6 +59,9 @@ describe('AuthService.adminLogin', () => {
     passwordHash = await hashPassword('right password');
   });
 
+  /** A dozen password checks, each slow on purpose (~0.1 s here): CI's two cores, shared with every other file, need more than 5 s. */
+  const SLOW_HASHES_MS = 30_000;
+
   function setup(user: Partial<{ role: Role; adminLevel: AdminLevel; isBlocked: boolean; deletedAt: Date | null; phone: string }> = {}) {
     const row = { id: 'u1', phone: '+919876543210', role: Role.ADMIN, adminLevel: AdminLevel.SUPPORT, isBlocked: false, blockedReason: null, deletedAt: null, driver: null, ...user };
     const update = vi.fn(async ({ data }: { data: object }) => ({ ...row, ...data }));
@@ -96,7 +99,7 @@ describe('AuthService.adminLogin', () => {
     for (let i = 0; i < ADMIN_MAX_FAILURES; i++) await expect(auth.adminLogin({ email: 'boss@example.com', password: `guess ${i}` })).rejects.toThrow(UnauthorizedException);
     await expect(auth.adminLogin({ email: 'boss@example.com', password: 'right password' })).rejects.toThrow(TooManyRequestsException);
     await expect(auth.adminLogin({ email: 'nobody@example.com', password: 'x' })).rejects.toThrow(UnauthorizedException);
-  });
+  }, SLOW_HASHES_MS);
 
   it('a right password clears the wrong tries before the pause', async () => {
     const { auth } = setup();
@@ -104,7 +107,7 @@ describe('AuthService.adminLogin', () => {
     await auth.adminLogin({ email: 'boss@example.com', password: 'right password' });
     await expect(auth.adminLogin({ email: 'boss@example.com', password: 'wrong' })).rejects.toThrow(UnauthorizedException);
     await expect(auth.adminLogin({ email: 'boss@example.com', password: 'right password' })).resolves.toBeDefined();
-  });
+  }, SLOW_HASHES_MS);
 
   it('an ADMIN_PHONES number always gets in as an owner, also after being made staff or a rider', async () => {
     const { auth, update } = setup({ phone: OWNER_PHONE, role: Role.PASSENGER, adminLevel: AdminLevel.SUPPORT });
