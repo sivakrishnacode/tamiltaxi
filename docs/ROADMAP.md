@@ -118,7 +118,7 @@ sheet.
 
 ### Ship Tamil Taxi (rider) 0.1.3 to Google Play
 
-Labels: passenger, release
+Labels: rider, release
 
 What goes in it is listed under **Tamil Taxi (rider) › 0.1.3** in [RELEASES.md](RELEASES.md): Choose a ride like
 Namma Yatri's, place search from the first letter with other towns offering outstation, popular places for new

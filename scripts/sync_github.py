@@ -210,6 +210,11 @@ def sync_issues(repo, items):
 def main():
     releases = parse_releases(RELEASES.read_text())
     milestones, items = parse_roadmap(ROADMAP.read_text())
+    # gh refuses an issue with an unknown label and hides why; say which item, before anything is synced.
+    unknown = [f'ROADMAP.md: "{it["title"]}" has label "{x}", not one of: {", ".join(LABELS)}'
+               for it in items for x in it['labels'] if x not in LABELS]
+    if unknown:
+        sys.exit('\n'.join(unknown))
     if '--dry-run' in sys.argv:
         for title, text in milestones:
             print(f'milestone {title}: {text}')
