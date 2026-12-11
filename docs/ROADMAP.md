@@ -286,6 +286,11 @@ Tick an item here when its SD-n is marked Done there.
 - [ ] SD-24 Zones as big as their city (5,000-hex zone cap)
 - [ ] SD-25 Place search follows the phone into another city
 - [ ] SD-26 Driver map only when it changed (ETag / 304)
+- [ ] SD-28 Driver index in time buckets
+- [ ] SD-29 Dispatch settings per city
+- [ ] SD-30 Offer the next ride before the drop
+- [ ] SD-31 Offer delivery receipts
+- [ ] SD-32 GPS rates from the server
 
 ### Sign-in codes by SMS when the phone has no WhatsApp
 

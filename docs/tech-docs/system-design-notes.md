@@ -8,7 +8,7 @@ optimizations that follow. [using.tech.md](using.tech.md) says what the system *
 problem), add a dated entry to section 3 and put any optimization it suggests in the backlog (section 4) with a trigger.
 When a backlog item ships, mark it **Done (date)** and describe the change in `using.tech.md`.
 
-Last updated: 7 Dec 2026 (online drivers whose app went quiet: the online switch needs a server-side liveness check; SD-27 added). Earlier, 10 Nov 2026 (SD-26: driver map payload with Chennai's 100 zones; a big metro as one city: search, zone pushes and body size fixed; SD-24 and SD-25 added; earlier, 9 Nov 2026: domain events for side effects, starting with the WhatsApp welcomes; SD-23 added; earlier, 5 Nov 2026: Red Taxi's outstation pricing compared, round trips now priced by time; live surge guarded against fake demand; SD-20 to SD-22 added; earlier, 10 Oct: offers go to several drivers at once, Rapido style; SD-17 added; earlier, 6 Oct: created from two talks: Uber's real-time map, and the "design Uber" interview answer; ride OTP: decided one code per rider; SD-1, SD-3 and SD-5 done)
+Last updated: 11 Dec 2026 (Namma Yatri's architecture read from its open-source code; SD-28 to SD-32 added). Earlier, 7 Dec 2026 (online drivers whose app went quiet: the online switch needs a server-side liveness check; SD-27 added). Earlier, 10 Nov 2026 (SD-26: driver map payload with Chennai's 100 zones; a big metro as one city: search, zone pushes and body size fixed; SD-24 and SD-25 added; earlier, 9 Nov 2026: domain events for side effects, starting with the WhatsApp welcomes; SD-23 added; earlier, 5 Nov 2026: Red Taxi's outstation pricing compared, round trips now priced by time; live surge guarded against fake demand; SD-20 to SD-22 added; earlier, 10 Oct: offers go to several drivers at once, Rapido style; SD-17 added; earlier, 6 Oct: created from two talks: Uber's real-time map, and the "design Uber" interview answer; ride OTP: decided one code per rider; SD-1, SD-3 and SD-5 done)
 
 ---
 
@@ -291,6 +291,56 @@ leaves a mark, and that app's next upload puts the driver back online by itself.
 than the widest search radius (15 km) from every service area, since dispatch can never reach a driver further out.
 Left: SD-27 (tell the driver they went offline).
 
+### 11 Dec 2026: Namma Yatri's architecture, read from its code
+
+Source: Namma Yatri's open-source repos (AGPL-3.0: ideas only, no code): the `nammayatri` monorepo as of 26 Sep 2026
+(its `.cursor/docs`, dhall configs and Haskell sources), the Rust `location-tracking-service` and
+`notification-service` (Dec 2026), and the 2023 Android `LocationUpdateService.java`. The full write-up with diagrams
+is in the git-ignored `docs/private/nammayatri-arch/`.
+
+What they do:
+
+- **Two platforms over Beckn.** The rider side (BAP, `rider-app`) and the driver side (BPP,
+  `dynamic-offer-driver-app`) are separate Haskell services with separate schemas, and talk only through Beckn calls
+  and callbacks (`search` → `on_search` … `confirm` → `on_confirm`). Search returns fare estimates without asking any
+  driver; the driver search starts at `select`. The split is what makes them part of the ONDC network; it isn't there
+  for speed.
+- **Driver GPS in a Rust service (LTS).** Phones post batches of points (the 2023 app: every ~20 s or 25–30 m, with
+  the rates sent by the server). A free driver goes into a Redis GEO key for the current 2-minute bucket
+  (`lts:dl:off_ride:loc:{merchant}:{vehicle}:{city}:{bucket}`), and the whole key expires later; "nearby" is a
+  `GEOSEARCH` over the last 4 buckets. Stale drivers age out with no clean-up. On-ride points go to a list per driver
+  for the final distance, and every point also goes to Kafka.
+- **The allocator is its own process**, running repeating jobs from a Redis scheduler (a sorted set plus Streams
+  consumer groups). Each batch widens the radius, applies the gates (search still open, a cap on open requests per
+  driver, eligibility, wallet, go-home, blocks), ranks by road distance plus 7-day acceptance, cancellation and idle
+  time, and notifies N drivers. The settings (`driver_pool_config`) have one row per city × tier × trip distance ×
+  area × time band. A driver finishing a ride near the pickup can be offered the next one ("forward batching"). Each
+  request sent is a `search_request_for_driver` row with `rendered_at` and `responded_at`.
+- **Their own push path for ride requests.** They measured FCM's TP99 at about 0.7 s, with failures and no delivery
+  signal (Jan 2024: 6.9 M pushes a day to 57,000 drivers). So a Rust gRPC service keeps a stream open to each driver,
+  queues each push in a Redis stream per driver and resends it until the app ACKs. FCM still sends a copy, and the app
+  drops the duplicate by id.
+- **Redis-first storage.** Writes land in Redis and in 128 Redis streams that drainers replay into Postgres (and
+  Kafka); reads go to Redis first, then Postgres. They run in two clouds (AWS and GCP); Postgres is replicated
+  between them, Redis is not.
+- **Surge is a ClickHouse job** every few minutes per geohash-5 cell (~24 km²). It writes supply ÷ demand and the
+  quote acceptance rate to Redis with a TTL, and ignores cells with fewer than 4 searches.
+- **The rider's view of the car is polled:** each status call goes rider-app → the BPP's tracking URL → LTS.
+
+How Tamil Taxi compares: we already work their way on ranking (`driver-rank.ts`, which cites their intelligent pool),
+the per-driver cap (`maxOpenOffers`), blocks after a cancel (`driver-blocks.service.ts`), durable Redis jobs
+(`core/jobs/jobs.service.ts`) and quiet drivers (`quiet-drivers.ts`; their GPS health check pushes and then texts the
+driver, which is our SD-27). We are ahead on two things: rider tracking is pushed (`trip.location`), and surge is finer
+and fresher (H3 res-7 every 60 s, `geo/demand.service.ts`). We are behind on five: dispatch settings are one global row
+(`settings.defaults.ts`), drivers on a trip are never offered the next ride, nothing records whether an offer reached
+the phone, GPS rates are fixed in `driver_location.dart`, and the H3 driver sets need stale members pruned during
+searches.
+
+Verdict: keep the monolith. The BAP/BPP split, Haskell and NammaDSL, Redis-first writes with drainers, a second
+cloud, Kafka with ClickHouse, and a push server of our own each solve problems of 100 M+ rides or of being an ONDC
+network. If we join ONDC one day, an adapter module at the edge (their ACL pattern) is enough. Take the small ideas:
+SD-28 to SD-32.
+
 ## 4. Optimization backlog
 
 Status: **Open** unless marked. Effort: S (hours), M (a day or two), L (a week or more).
@@ -324,3 +374,8 @@ Status: **Open** unless marked. Effort: S (hours), M (a day or two), L (a week o
 | SD-27 | **Tell a quiet driver they went offline:** a push "You're offline: we stopped getting your location" when the quiet-driver sweep takes a driver offline, and the driver app asking `GET /drivers/me` on reconnect (offline if the server says so) instead of relying on the sweep's mark | A driver whose app died thinks they are still waiting for rides | Drivers asking why they got no rides, or quiet sweeps showing up often in the logs | S |
 | SD-26 | **Driver map only when it changed:** send the driver map's `ETag` back (`If-None-Match`) so an unchanged map is a 304, or send zones only when their version changes | Chennai's 100 zones make `GET /demand/hotspots` 134 KB (51 KB gzipped) every 2 minutes, about 1.5 MB an hour of a driver's data | Chennai drivers online, or a driver data-use complaint | S |
 | SD-19 | **Campaigns per city:** subscribe phones to a `passengers-<cityId>` topic (from their last pickup) and let a campaign pick cities | A Pongal push for Coimbatore shouldn't reach a second city with other festivals | When a second city goes live | S |
+| SD-28 | **Driver index in time buckets:** write each free driver into `h3:drv:<kind>:<cell>:<bucket>` (a 2-minute bucket) with a TTL of two buckets, read the current and previous bucket, and drop the per-search pruning of stale members (Namma Yatri's LTS does this with Redis GEO keys) | Stale drivers vanish when their bucket expires, so searches stop paying for clean-up | Stage 3, or pruning showing up in nearby or dispatch time | M |
+| SD-29 | **Dispatch settings per city:** let a city override `searchRadiusKm`, `maxSearchRadiusKm`, `searchExpandSeconds`, `offerFanOut` and `offerSeconds` (later per vehicle), falling back to the global row; edit them in admin › Settings | A dense metro and a small town shouldn't share one radius or fan-out. Namma Yatri keys `driver_pool_config` by city, tier, trip distance, area and time band | A second live city with clearly different driver density | M |
+| SD-30 | **Offer the next ride before the drop:** dispatch also considers drivers on a trip whose drop is a few minutes and a short distance from the new pickup (tunable), with a smaller radius and at most one ride queued behind the current one | More supply exactly when supply is thin; Namma Yatri's "forward batching" | Missed rides (no drivers) while busy drivers were about to drop off nearby | L |
+| SD-31 | **Offer delivery receipts:** the driver app acks `trip.offer` and reports when the card was shown; store sent, delivered, shown and answered times and the channel (socket or FCM) per offer, and show the funnel and delivery time in admin | Nothing tells us today whether an offer reached the phone. Namma Yatri built a push service after measuring FCM (TP99 ≈ 0.7 s, failures) and records `rendered_at` for every request | Drivers saying they miss requests, or before raising `offerFanOut` | S–M |
+| SD-32 | **GPS rates from the server:** the driver app reads its interval and minimum distance, free and on a trip, from app-config instead of the values fixed in `driver_location.dart` (5 s, 20 m) | Battery against freshness (and SD-6) can be tuned without a Play release; Namma Yatri's app reads these from server settings | With SD-6, or the first battery complaint | S |
