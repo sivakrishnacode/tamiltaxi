@@ -175,7 +175,7 @@ apps/
   api/          @tamiltaxi/api        NestJS 12 (ESM) + Prisma 7 (Postgres 17) + Redis 7 + Socket.IO (/rt)
                                  src/core (auth, config, prisma, redis, storage), src/modules/* (one per domain)
   admin/        @tamiltaxi/admin      Next.js 16 App Router + shadcn/ui + Tailwind v4, port 3001, server-side API calls only
-  web/          @tamiltaxi/web        public website: Next.js 16 static export (out/), home + contributors/privacy/terms/delete-account, port 3002
+  web/          @tamiltaxi/web        public website: Next.js 16 static export (out/), home + contributors/links/privacy/terms/delete-account, port 3002
   passenger/    @tamiltaxi/passenger  Flutter app "Tamil Taxi"         (com.tamiltaxi.passenger)
   driver/       @tamiltaxi/driver     Flutter app "Tamil Taxi Driver"  (com.tamiltaxi.driver); lib/overlay = background bubble
 packages/
@@ -301,3 +301,4 @@ Flutter SDK comes from `$FLUTTER`, `PATH` or `~/development/flutter`. `scripts/f
 | 6 Dec 2026 | Key facts + commands: admin panel signs in by email and password (`npm run admin:login`) |
 | 9 Dec 2026 | API modules: auth sends login codes on WhatsApp (WATX) again, SMS as the backup |
 | 10 Dec 2026 | Repo map: the website has a Contributors page |
+| 11 Dec 2026 | Repo map: the website has a Links page (the Instagram bio link) |

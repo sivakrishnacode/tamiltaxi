@@ -8,7 +8,7 @@ import { nav } from "@/components/site-header";
 import { contributors, initials } from "@/lib/contributors";
 import { faqs } from "@/lib/faq";
 import { deletion, legalUpdated, privacy, terms } from "@/lib/legal";
-import { openGraphBase, pages, playStoreUrl, site } from "@/lib/site";
+import { openGraphBase, pages, playStoreUrl, site, standalonePages } from "@/lib/site";
 import { vision } from "@/lib/vision";
 
 const repoRoot = path.resolve(__dirname, "../../..");
@@ -98,6 +98,32 @@ describe("home page", () => {
     expect(homePage).toContain("{site.independence}");
     expect(readFileSync(path.resolve(__dirname, "../src/components/site-footer.tsx"), "utf8")).toContain("{site.independence}");
     expect(faqs.some((f) => f.a.includes(site.independence))).toBe(true);
+  });
+
+  it("says so on the pages without the footer, too", () => {
+    for (const page of standalonePages) {
+      expect(pages, page).toContain(page);
+      expect(readFileSync(path.join(appDir, page, "page.tsx"), "utf8"), page).toContain("{site.independence}");
+    }
+  });
+});
+
+describe("links page", () => {
+  const page = readFileSync(path.join(appDir, "links/page.tsx"), "utf8");
+
+  it("links both apps, the Contributors page and WhatsApp, without the header and footer", () => {
+    expect(standalonePages).toContain("/links/");
+    for (const link of ['playStoreUrl("rider")', 'playStoreUrl("driver")', '"/contributors/"', "site.whatsapp.url"]) {
+      expect(page, link).toContain(link);
+    }
+    expect(site.whatsapp.url).toMatch(/^https:\/\/wa\.me\/91\d{10}$/);
+    expect(site.whatsapp.url.slice(-10)).toBe(site.whatsapp.label.replace(/\D/g, "").slice(-10));
+  });
+
+  it("ships the app icons it shows", () => {
+    for (const [, file] of page.matchAll(/"(\/brand\/[\w.-]+)"/g)) {
+      expect(existsSync(path.join(publicDir, file)), file).toBe(true);
+    }
   });
 });
 

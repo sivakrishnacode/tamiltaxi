@@ -28,5 +28,5 @@
     "typescript": "^5",
     "vitest": "^4.1.2"
   },
-  "description": "Tamil Taxi public website (Next.js static export): home, contributors, privacy, terms, account deletion"
+  "description": "Tamil Taxi public website (Next.js static export): home, contributors, links, privacy, terms, account deletion"
 }

@@ -10,6 +10,8 @@ export const site = {
   url: "https://tamiltaxi.co.in",
   email: "support@tamiltaxi.co.in",
   github: "https://github.com/Tamil-Taxi/tamiltaxi-v1",
+  /** Tamil Taxi's WhatsApp number (the owner made it public on the links page, 11 Dec 2026). */
+  whatsapp: { label: "+91 78100 02624", url: "https://wa.me/917810002624" },
   /** The volunteer form (Google Forms) the Contribute buttons open: roles, experience, hours, consent to be listed. */
   contributeForm: "https://forms.gle/gYPn5M44fq87PWYVA",
   city: "Coimbatore",
@@ -46,7 +48,13 @@ export const openGraphBase = {
 } satisfies NonNullable<Metadata["openGraph"]>;
 
 /** Every page, for the sitemap (a test checks each one exists). */
-export const pages = ["/", "/contributors/", "/privacy/", "/terms/", "/delete-account/"] as const;
+export const pages = ["/", "/contributors/", "/links/", "/privacy/", "/terms/", "/delete-account/"] as const;
+
+/**
+ * Pages shown without the site header and footer (SiteChrome). /links/ is the link-in-bio page for Instagram. These
+ * pages miss the footer's independence line, so each shows it itself (a test checks).
+ */
+export const standalonePages: readonly string[] = ["/links/"];
 
 export type AppKey = keyof typeof site.apps;
 
