@@ -8,7 +8,7 @@ optimizations that follow. [using.tech.md](using.tech.md) says what the system *
 problem), add a dated entry to section 3 and put any optimization it suggests in the backlog (section 4) with a trigger.
 When a backlog item ships, mark it **Done (date)** and describe the change in `using.tech.md`.
 
-Last updated: 11 Dec 2026 (Namma Yatri's architecture read from its open-source code; SD-28 to SD-32 added). Earlier, 7 Dec 2026 (online drivers whose app went quiet: the online switch needs a server-side liveness check; SD-27 added). Earlier, 10 Nov 2026 (SD-26: driver map payload with Chennai's 100 zones; a big metro as one city: search, zone pushes and body size fixed; SD-24 and SD-25 added; earlier, 9 Nov 2026: domain events for side effects, starting with the WhatsApp welcomes; SD-23 added; earlier, 5 Nov 2026: Red Taxi's outstation pricing compared, round trips now priced by time; live surge guarded against fake demand; SD-20 to SD-22 added; earlier, 10 Oct: offers go to several drivers at once, Rapido style; SD-17 added; earlier, 6 Oct: created from two talks: Uber's real-time map, and the "design Uber" interview answer; ride OTP: decided one code per rider; SD-1, SD-3 and SD-5 done)
+Last updated: 11 Dec 2026 (Namma Yatri's ops dashboard compared with our admin: ten admin ideas on the ROADMAP, and SD-31's server half can ship first without an app release; earlier the same day, Namma Yatri's architecture read from its open-source code, SD-28 to SD-32 added). Earlier, 7 Dec 2026 (online drivers whose app went quiet: the online switch needs a server-side liveness check; SD-27 added). Earlier, 10 Nov 2026 (SD-26: driver map payload with Chennai's 100 zones; a big metro as one city: search, zone pushes and body size fixed; SD-24 and SD-25 added; earlier, 9 Nov 2026: domain events for side effects, starting with the WhatsApp welcomes; SD-23 added; earlier, 5 Nov 2026: Red Taxi's outstation pricing compared, round trips now priced by time; live surge guarded against fake demand; SD-20 to SD-22 added; earlier, 10 Oct: offers go to several drivers at once, Rapido style; SD-17 added; earlier, 6 Oct: created from two talks: Uber's real-time map, and the "design Uber" interview answer; ride OTP: decided one code per rider; SD-1, SD-3 and SD-5 done)
 
 ---
 
@@ -341,6 +341,37 @@ cloud, Kafka with ClickHouse, and a push server of our own each solve problems o
 network. If we join ONDC one day, an adapter module at the edge (their ACL pattern) is enough. Take the small ideas:
 SD-28 to SD-32.
 
+### 11 Dec 2026: Namma Yatri's ops dashboard, next to our admin
+
+Source: the dashboard API specs in the same `nammayatri` monorepo (`Backend/app/dashboard/`, and the
+`spec/ProviderPlatform` and `spec/RiderPlatform` YAML of the two platforms, about 1,000 endpoints); the dashboard
+screens themselves aren't open source. The git-ignored `docs/private/nammayatri-arch/` has the write-up with mockups.
+
+What they do:
+
+- **Every staff request is checked and kept.** Dashboard servers sit in front of the two platforms: a capability
+  check (roles bundle capabilities, a per-person DENY wins), operator × city access, an optional scope down to one
+  zone or route, then a transaction row with the request (secrets hidden), the response, the error and the driver or
+  ride it touched. Fleet owners, operators, police partners and volunteers have their own logins.
+- **A ride can be explained afterwards.** `flowDebug` lays out the stages across both sides, every search try and
+  every driver quote with its distance to the pickup; `nearby` lists the drivers around a ride, and scheduled
+  bookings can be assigned by hand.
+- **Pricing changes are staged.** Surge configs move DRAFT → SHADOW (worked out and logged next to the real price,
+  never charged) → ACTIVE; fare-policy changes have a dry-run diff and a second approver; a health view shows the
+  share of prices surged, the average multiplier and the most-surged areas per city.
+- **Support tools:** a test ride request to one driver's phone, a phone number change, SOS hand-off to ERSS (112) and
+  an SOP library.
+
+How Tamil Taxi compares: our admin already matches the day-to-day (trips, approvals and documents, live map,
+missed rides, campaigns, roles with city scope, an audit row for every change). The gaps: who was offered a ride
+lives only in Redis for 15 minutes (`dispatch:<trip>:offers`), so a missed ride can't be explained afterwards; staff
+can't steer a ride to a driver; fare and setting changes apply at once with no preview of their effect; an SOS has
+no live link or record of who was called; a phone number can't be changed.
+
+Verdict: skip the money, rule-engine and multi-operator parts (no commission, one operator). The ten ideas worth
+taking are one ROADMAP item ("Admin ideas from Namma Yatri's dashboard"). The first, a stored offer log shown on the
+trip page, is the server half of SD-31 and needs no app release.
+
 ## 4. Optimization backlog
 
 Status: **Open** unless marked. Effort: S (hours), M (a day or two), L (a week or more).
@@ -377,5 +408,5 @@ Status: **Open** unless marked. Effort: S (hours), M (a day or two), L (a week o
 | SD-28 | **Driver index in time buckets:** write each free driver into `h3:drv:<kind>:<cell>:<bucket>` (a 2-minute bucket) with a TTL of two buckets, read the current and previous bucket, and drop the per-search pruning of stale members (Namma Yatri's LTS does this with Redis GEO keys) | Stale drivers vanish when their bucket expires, so searches stop paying for clean-up | Stage 3, or pruning showing up in nearby or dispatch time | M |
 | SD-29 | **Dispatch settings per city:** let a city override `searchRadiusKm`, `maxSearchRadiusKm`, `searchExpandSeconds`, `offerFanOut` and `offerSeconds` (later per vehicle), falling back to the global row; edit them in admin › Settings | A dense metro and a small town shouldn't share one radius or fan-out. Namma Yatri keys `driver_pool_config` by city, tier, trip distance, area and time band | A second live city with clearly different driver density | M |
 | SD-30 | **Offer the next ride before the drop:** dispatch also considers drivers on a trip whose drop is a few minutes and a short distance from the new pickup (tunable), with a smaller radius and at most one ride queued behind the current one | More supply exactly when supply is thin; Namma Yatri's "forward batching" | Missed rides (no drivers) while busy drivers were about to drop off nearby | L |
-| SD-31 | **Offer delivery receipts:** the driver app acks `trip.offer` and reports when the card was shown; store sent, delivered, shown and answered times and the channel (socket or FCM) per offer, and show the funnel and delivery time in admin | Nothing tells us today whether an offer reached the phone. Namma Yatri built a push service after measuring FCM (TP99 ≈ 0.7 s, failures) and records `rendered_at` for every request | Drivers saying they miss requests, or before raising `offerFanOut` | S–M |
+| SD-31 | **Offer delivery receipts:** the driver app acks `trip.offer` and reports when the card was shown; store sent, delivered, shown and answered times and the channel (socket or FCM) per offer, and show the funnel and delivery time in admin. The server half (a row per offer with its answer, shown on the trip page) needs no app release and can ship first | Nothing tells us today whether an offer reached the phone. Namma Yatri built a push service after measuring FCM (TP99 ≈ 0.7 s, failures) and records `rendered_at` for every request | Drivers saying they miss requests, or before raising `offerFanOut` | S–M |
 | SD-32 | **GPS rates from the server:** the driver app reads its interval and minimum distance, free and on a trip, from app-config instead of the values fixed in `driver_location.dart` (5 s, 20 m) | Battery against freshness (and SD-6) can be tuned without a Play release; Namma Yatri's app reads these from server settings | With SD-6, or the first battery complaint | S |

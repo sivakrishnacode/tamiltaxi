@@ -405,6 +405,38 @@ Since 10 Nov 2026 the driver app's meter (D-42) sends each trip to the API (`Met
 where it started) and it counts in the driver's Earnings. Admin doesn't show them yet: add the count and fares to the
 driver page and the city overview, so street pickups taken off the app can be counted.
 
+### Admin ideas from Namma Yatri's dashboard
+
+Labels: plan, admin, api
+
+Read from Namma Yatri's open-source dashboard API specs on 11 Dec 2026 (ideas only: their code is AGPL-3.0); the
+comparison is in [system-design-notes.md](tech-docs/system-design-notes.md) (11 Dec 2026). Build first:
+
+- [ ] Who got this ride: store each offer and its answer (driver, rank, distance, sent; accepted, declined, no answer
+  or skipped and why) and the radius widenings; show them on the trip page and link them from Missed rides (the
+  server half of SD-31, no app release)
+- [ ] Offer a ride by hand: drivers near a searching or scheduled trip's pickup (distance, free / on a trip /
+  offline, last fix) with "Offer this ride", which puts that driver first in line; an ops note on the trip
+- [ ] Test ride request: a ride card marked TEST (sound, full screen, can't be accepted, "Got it") sent to one driver
+  from the admin, showing sent, reached, shown and tapped (driver app, with SD-31's receipts)
+- [ ] SOS: the trip's live tracking link on each open SOS (copy, WhatsApp) and a "Handed to" record (112, the police
+  station, a family contact) with a note
+- [ ] Change a user's phone number: owners only, with a reason, refused for a number already in use, a notice to the
+  phones still signed in, audit-logged
+
+Build when the trigger comes:
+
+- [ ] Booking funnel and surge share on the city page (prices seen → booked → driver found → completed; share of
+  prices surged, average multiplier) from per-city quote counters: around 50 bookings a day, or a second city
+- [ ] A rider's recent prices (the last 10 quotes for 24 h, with the fare lines and the surge that applied) on the
+  rider page: the first complaint about a price that was never booked
+- [ ] Fares and settings: show the change and sample fares before saving; later, a city admin's fare change waits for
+  an owner's OK
+- [ ] Surge in shadow mode: worked out and counted but not charged, then Go live: before demand surge in a new city
+  or a higher `maxMultiplier`
+- [ ] Support playbooks at `/help` in the admin (SOS, lost item, fare dispute, a driver who gets no rides): when the
+  first support person joins
+
 ### API e2e suite: tests time out when all files run
 
 Labels: plan, api
