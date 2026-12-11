@@ -373,6 +373,10 @@ Staging runs `6778f14` (admin) and `b09d890` (API).
   offline, already offered, declined) with a Call link and **Offer this ride**, which sends that driver the normal
   request with their name on it in the log (the list for staff who may see drivers, the offer for staff with trips
   changes; audit logged). A ride for women drivers only is never offered to a man.
+- **SOS live link and hand-offs (API + admin):** each open SOS shows the trip's live link to copy or send on WhatsApp,
+  and **Handed to…** records who staff passed it to (112, the police station, a family contact, other) with a note,
+  their name and the time. Recording one acknowledges an open SOS. Migration `20261211120100_sos_handoffs`. Staff who
+  may only view SOS no longer see Acknowledge / Resolve buttons the API would refuse.
 
 ### 9 Dec 2026 · API at `b09d890`
 

@@ -423,8 +423,8 @@ comparison is in [system-design-notes.md](tech-docs/system-design-notes.md) (11 
   log
 - [ ] Test ride request: a ride card marked TEST (sound, full screen, can't be accepted, "Got it") sent to one driver
   from the admin, showing sent, reached, shown and tapped (driver app, with SD-31's receipts)
-- [ ] SOS: the trip's live tracking link on each open SOS (copy, WhatsApp) and a "Handed to" record (112, the police
-  station, a family contact) with a note
+- [x] SOS: the trip's live tracking link on each open SOS (copy, WhatsApp) and a "Handed to" record (112, the police
+  station, a family contact) with a note. **Done (11 Dec 2026)**
 - [ ] Change a user's phone number: owners only, with a reason, refused for a number already in use, a notice to the
   phones still signed in, audit-logged
 

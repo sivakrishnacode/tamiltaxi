@@ -1,9 +1,22 @@
 // Safety records from the API (apps/api/src/modules/safety): SOS alerts and trip safety events, and how the admin
 // panel words them. Pure (unit-tested).
+import { formatTime, shortId } from "./format";
+
 export type SosStatus = "OPEN" | "ACKNOWLEDGED" | "RESOLVED" | "FALSE_ALARM";
 export const SOS_STATUSES: readonly SosStatus[] = ["OPEN", "ACKNOWLEDGED", "RESOLVED", "FALSE_ALARM"];
 export type SosSource = "BUTTON" | "CHECK" | "ARRIVAL";
 export type SafetyEventKind = "STOP" | "DEVIATION" | "NIGHT_CHECK" | "SOS_LINKED";
+/** Who an admin handed an SOS to. */
+export type SosHandoffTo = "EMERGENCY_112" | "POLICE_STATION" | "FAMILY" | "OTHER";
+/** The "Handed to…" choices, in the dialog's order. */
+export const SOS_HANDOFF_CHOICES: readonly { readonly to: SosHandoffTo; readonly label: string }[] = [
+  { to: "EMERGENCY_112", label: "112" },
+  { to: "POLICE_STATION", label: "Local police station" },
+  { to: "FAMILY", label: "Family contact" },
+  { to: "OTHER", label: "Other" },
+];
+/** Longest hand-off note the API takes. */
+export const SOS_HANDOFF_NOTE_MAX = 300;
 
 /** An SOS row (GET /admin/trips/:id `sos`). */
 export interface SosRecord {
@@ -25,8 +38,26 @@ export interface SosRecord {
 
 type Person = { readonly name: string | null; readonly phone: string };
 
+/** Who an admin handed an SOS to, and when (GET /admin/sos item `handoffs`, POST /admin/sos/:id/handoffs). */
+export interface SosHandoff {
+  readonly id: string;
+  readonly sosId: string;
+  readonly to: SosHandoffTo;
+  readonly note: string | null;
+  readonly byId: string;
+  readonly createdAt: string;
+  /** The admin who made it. */
+  readonly by: { readonly id: string; readonly name: string | null };
+}
+
 /** GET /admin/sos item. */
 export interface SosListItem extends SosRecord {
+  /** The trip's live link while the SOS is open or acknowledged and the link still works (the trip runs or ended
+   * under 30 min ago); null otherwise. */
+  readonly shareUrl: string | null;
+  readonly shareExpiresAt: string | null;
+  /** Oldest first. */
+  readonly handoffs: readonly SosHandoff[];
   readonly user: Person & { readonly id: string };
   readonly trip: {
     readonly id: string;
@@ -75,6 +106,29 @@ export function sosMapUrl(s: { lat: number | null; lng: number | null }): string
 /** Still needs someone (open or acknowledged). */
 export function isSosActive(status: SosStatus): boolean {
   return status === "OPEN" || status === "ACKNOWLEDGED";
+}
+
+const HANDOFF_LABELS: Record<SosHandoffTo, string> = { EMERGENCY_112: "112", POLICE_STATION: "Police station", FAMILY: "Family contact", OTHER: "Other" };
+
+/** "112" / "Police station" / "Family contact" / "Other". */
+export function sosHandoffLabel(to: string): string {
+  return HANDOFF_LABELS[to as SosHandoffTo] ?? "Other";
+}
+
+/** "Handed to 112 · 10:45 pm · Ravi" (time in IST). */
+export function sosHandoffLine(h: Pick<SosHandoff, "to" | "createdAt" | "by">): string {
+  return `Handed to ${sosHandoffLabel(h.to)} · ${formatTime(h.createdAt)} · ${h.by.name?.trim() || "Admin"}`;
+}
+
+/** What staff send with the live link: "Tamil Taxi SOS: live location of TN 37 AB 1234 (trip #ABCD1234): <url>". */
+export function sosShareText(s: { url: string; tripId: string; plate?: string | null }): string {
+  const trip = `trip #${shortId(s.tripId)}`;
+  return `Tamil Taxi SOS: live location of ${s.plate ? `${s.plate} (${trip})` : trip}: ${s.url}`;
+}
+
+/** Opens WhatsApp with [text] filled in; staff pick the contact there. */
+export function whatsAppShareUrl(text: string): string {
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
 
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);

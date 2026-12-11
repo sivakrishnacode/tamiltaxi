@@ -1,8 +1,8 @@
-import { BadRequestException, ConflictException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, GoneException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 
 import { PrismaService } from '../../core/prisma/prisma.service.js';
-import type { Prisma, Sos } from '../../generated/prisma/client.js';
-import { SafetyEventKind, SafetyParty, SosStatus } from '../../generated/prisma/enums.js';
+import type { Prisma, Sos, SosHandoff, Trip } from '../../generated/prisma/client.js';
+import { SafetyEventKind, SafetyParty, SosStatus, type SosHandoffTo } from '../../generated/prisma/enums.js';
 import { DriverLocationService } from '../drivers/driver-location.service.js';
 import { NotifierService } from '../notifications/notifier.service.js';
 import { SettingsService } from '../settings/settings.service.js';
@@ -22,6 +22,9 @@ export interface SosResult {
   readonly shareUrl: string | null;
   readonly shareExpiresAt: string | null;
 }
+
+/** A hand-off with the admin who made it. */
+export type SosHandoffView = SosHandoff & { readonly by: { readonly id: string; readonly name: string | null } };
 
 type Caller = { userId: string; driverId?: string };
 
@@ -114,7 +117,11 @@ export class SosService {
 
   // ------------------------------------------------------------------------------------------------ admin
 
-  /** Newest first; ?status=OPEN|ACKNOWLEDGED|RESOLVED|FALSE_ALARM, or "active" (open + acknowledged). */
+  /**
+   * Newest first; ?status=OPEN|ACKNOWLEDGED|RESOLVED|FALSE_ALARM, or "active" (open + acknowledged). An open or
+   * acknowledged SOS carries the trip's live link while it still works (`shareUrl`, else null), for staff to send on;
+   * each SOS has its hand-offs, oldest first.
+   */
   async list(q: { status?: string; page?: number; pageSize?: number }) {
     const page = q.page ?? 1;
     const pageSize = q.pageSize ?? 20;
@@ -125,7 +132,7 @@ export class SosService {
           ? (q.status as SosStatus)
           : undefined;
     const where: Prisma.SosWhereInput = { status };
-    const [items, total, open] = await Promise.all([
+    const [rows, total, open] = await Promise.all([
       this.prisma.sos.findMany({
         where,
         // Open ones first, then newest.
@@ -137,16 +144,63 @@ export class SosService {
           trip: {
             select: {
               id: true, status: true, kind: true, pickupName: true, dropName: true,
+              // For the live link (it works until 30 min after the trip ends).
+              endedAt: true, cancelledAt: true, createdAt: true,
               passenger: { select: { name: true, phone: true } },
               driver: { select: { id: true, plate: true, user: { select: { name: true, phone: true } } } },
             },
           },
+          handoffs: { orderBy: { createdAt: 'asc' } },
         },
       }),
       this.prisma.sos.count({ where }),
       this.prisma.sos.count({ where: { status: SosStatus.OPEN } }),
     ]);
+    const names = await this.adminNames(rows.flatMap((s) => s.handoffs.map((h) => h.byId)));
+    const items = rows.map(({ handoffs, ...s }) => ({
+      ...s,
+      ...this.liveLink(s),
+      handoffs: handoffs.map((h): SosHandoffView => ({ ...h, by: { id: h.byId, name: names.get(h.byId) ?? null } })),
+    }));
     return { items, total, page, pageSize, open };
+  }
+
+  /** The trip's live link for an open or acknowledged SOS; nulls once it is closed or the link has expired. */
+  private liveLink(s: { status: SosStatus; trip: Pick<Trip, 'id' | 'status' | 'endedAt' | 'cancelledAt' | 'createdAt'> }): { shareUrl: string | null; shareExpiresAt: string | null } {
+    if (s.status !== SosStatus.OPEN && s.status !== SosStatus.ACKNOWLEDGED) return { shareUrl: null, shareExpiresAt: null };
+    try {
+      const link = this.share.linkFor(s.trip);
+      return { shareUrl: link.url, shareExpiresAt: link.expiresAt };
+    } catch (e) {
+      if (e instanceof GoneException) return { shareUrl: null, shareExpiresAt: null }; // the trip ended more than 30 min ago
+      throw e;
+    }
+  }
+
+  /** Admins' names by user id, in one query. */
+  private async adminNames(ids: readonly string[]): Promise<Map<string, string | null>> {
+    const unique = [...new Set(ids)];
+    if (unique.length === 0) return new Map();
+    const users = await this.prisma.user.findMany({ where: { id: { in: unique } }, select: { id: true, name: true } });
+    return new Map(users.map((u) => [u.id, u.name]));
+  }
+
+  /**
+   * Records who an admin handed the SOS to (112, the police station, a family contact) with an optional note. An
+   * open SOS is acknowledged at the same time; a closed one can't be handed on (409).
+   */
+  async handoff(id: string, adminId: string, body: { to: SosHandoffTo; note?: string }): Promise<SosHandoffView> {
+    if (!(await this.prisma.sos.findUnique({ where: { id }, select: { id: true } }))) throw new NotFoundException('SOS not found');
+    const handoff = await this.prisma.$transaction(async (tx) => {
+      // An open SOS is acknowledged by this admin; one already acknowledged keeps who did it first.
+      await tx.sos.updateMany({ where: { id, status: SosStatus.OPEN }, data: { status: SosStatus.ACKNOWLEDGED, acknowledgedAt: new Date(), acknowledgedBy: adminId } });
+      // Locks the row until the hand-off is written, so a resolve can't slip in between.
+      const { count } = await tx.sos.updateMany({ where: { id, status: SosStatus.ACKNOWLEDGED }, data: { status: SosStatus.ACKNOWLEDGED } });
+      if (count === 0) throw new ConflictException('This SOS is already closed');
+      return tx.sosHandoff.create({ data: { sosId: id, to: body.to, note: body.note?.trim() || null, byId: adminId } });
+    });
+    const names = await this.adminNames([adminId]);
+    return { ...handoff, by: { id: adminId, name: names.get(adminId) ?? null } };
   }
 
   /** Someone at Tamil Taxi is on it. Only an OPEN SOS can be acknowledged (409 otherwise). */

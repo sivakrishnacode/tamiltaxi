@@ -9,6 +9,7 @@ import { ApiError, adminApi, type AnnouncementInput, type CityInput, type FareIn
 import { campaignInputError, isReminderKey, reminderMessageError, type CampaignInput, type ReminderMessageInput } from "@/lib/automations";
 import { formatDate } from "@/lib/format";
 import { promoInputError } from "@/lib/promos";
+import { SOS_HANDOFF_CHOICES, SOS_HANDOFF_NOTE_MAX, sosHandoffLabel, type SosHandoffTo } from "@/lib/safety";
 import { validateSettings, type SettingsInput } from "@/lib/validation";
 import {
   AUDIENCES,
@@ -648,4 +649,12 @@ export async function resolveSos(id: string, tripId: string, status: "RESOLVED" 
   if (trimmed && trimmed.length > 500) return { ok: false, error: "Keep the note under 500 characters" };
   if (status === "RESOLVED" && !trimmed) return { ok: false, error: "Add a note: what happened and what you did" };
   return plain(await run(() => adminApi.resolveSos(id, status, trimmed), status === "RESOLVED" ? "SOS resolved" : "Marked as a false alarm", ["/safety", `/trips/${tripId}`]));
+}
+
+/** Records who an SOS was handed to (112, the police station, family), with an optional note (audit logged). */
+export async function handOffSos(id: string, tripId: string, to: SosHandoffTo, note?: string): Promise<ActionResult> {
+  if (!SOS_HANDOFF_CHOICES.some((c) => c.to === to)) return { ok: false, error: "Pick who you handed it to" };
+  const trimmed = note?.trim() || undefined;
+  if (trimmed && trimmed.length > SOS_HANDOFF_NOTE_MAX) return { ok: false, error: `Keep the note under ${SOS_HANDOFF_NOTE_MAX} characters` };
+  return plain(await run(() => adminApi.handOffSos(id, to, trimmed), `Recorded: handed to ${sosHandoffLabel(to)}`, ["/safety", `/trips/${tripId}`]));
 }

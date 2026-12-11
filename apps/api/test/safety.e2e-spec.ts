@@ -11,7 +11,7 @@ import { RedisService } from '../src/core/redis/redis.service.js';
 import { isNightIst, istHourOf } from '../src/modules/safety/night-window.js';
 import { SettingsService } from '../src/modules/settings/settings.service.js';
 import { encodePolyline } from '../src/modules/trips/trip-path.js';
-import { ADMIN_PHONE, ownerLogin } from './admin-auth.js';
+import { ADMIN_PHONE, ownerLogin, panelLogin } from './admin-auth.js';
 
 const GANDHIPURAM = { lat: 11.0183, lng: 76.9725, placeId: 'gandhipuram', name: 'Gandhipuram Central Bus Stand' };
 const BROOKEFIELDS = { lat: 11.009, lng: 76.96, placeId: 'brookefields', name: 'Brookefields Mall' };
@@ -181,6 +181,67 @@ describe('Tamil Taxi safety (e2e)', () => {
     await new Promise((r) => setTimeout(r, 200));
     const audit = await prisma.auditLog.findMany({ where: { entity: 'sos', entityId: res.sos.id } });
     expect(audit.map((a) => a.action).sort()).toEqual(['POST /v1/admin/sos/:id/ack', 'POST /v1/admin/sos/:id/resolve']);
+    await http.post('/v1/drivers/me/offline').set(t.driver);
+  }, 45_000);
+
+  it('SOS: admins get the trip\'s live link and record who they handed it to; staff without support changes are refused', async () => {
+    const t = await assignedBikeTrip();
+    const adm = await adminAuth();
+    const sos = (await http.post(`/v1/trips/${t.trip.id}/sos`).set(t.pax).send({}).expect(200)).body.sos as { id: string };
+    const item = async (status: string) => {
+      const page = (await http.get(`/v1/admin/sos?status=${status}&pageSize=100`).set(adm).expect(200)).body;
+      return page.items.find((i: { id: string }) => i.id === sos.id);
+    };
+
+    // The trip runs: the queue carries its live link (the passenger's share link), no hand-offs yet.
+    const open = await item('OPEN');
+    expect(open.shareUrl).toMatch(/^https:\/\/track\.example\.test\/track\//);
+    expect(Date.parse(open.shareExpiresAt)).toBeGreaterThan(Date.now());
+    expect(open.handoffs).toEqual([]);
+    const token = (open.shareUrl as string).split('/track/')[1];
+    expect((await http.get(`/v1/share/${token}`).expect(200)).body).toMatchObject({ isLive: true });
+
+    // Handed to 112 with a note: recorded with who did it, and the open SOS is acknowledged.
+    const ownerId = (await http.get('/v1/me').set(adm).expect(200)).body.id as string;
+    const first = (await http.post(`/v1/admin/sos/${sos.id}/handoffs`).set(adm).send({ to: 'EMERGENCY_112', note: '  Patrol on the way, ref 4471  ' }).expect(201)).body;
+    expect(first).toMatchObject({ sosId: sos.id, to: 'EMERGENCY_112', note: 'Patrol on the way, ref 4471', by: { id: ownerId } });
+    const acked = await prisma.sos.findUniqueOrThrow({ where: { id: sos.id } });
+    expect(acked).toMatchObject({ status: 'ACKNOWLEDGED', acknowledgedBy: ownerId });
+    expect(acked.acknowledgedAt).toBeTruthy();
+    // A second one keeps the acknowledgement; both come back oldest first.
+    await http.post(`/v1/admin/sos/${sos.id}/handoffs`).set(adm).send({ to: 'FAMILY', note: '   ' }).expect(201);
+    const listed = await item('ACKNOWLEDGED');
+    expect(listed.handoffs.map((h: { to: string; note: string | null }) => [h.to, h.note])).toEqual([['EMERGENCY_112', 'Patrol on the way, ref 4471'], ['FAMILY', null]]);
+    expect(listed.handoffs[0].by.id).toBe(ownerId);
+    expect(listed.shareUrl).toMatch(/\/track\//);
+
+    // Bad input, unknown SOS.
+    await http.post(`/v1/admin/sos/${sos.id}/handoffs`).set(adm).send({ to: 'NEIGHBOUR' }).expect(400);
+    await http.post(`/v1/admin/sos/${sos.id}/handoffs`).set(adm).send({}).expect(400);
+    await http.post(`/v1/admin/sos/${sos.id}/handoffs`).set(adm).send({ to: 'OTHER', note: 'x'.repeat(301) }).expect(400);
+    await http.post('/v1/admin/sos/nope/handoffs').set(adm).send({ to: 'OTHER' }).expect(404);
+
+    // Staff who may only view SOS see the queue but can't hand one on; riders can't at all.
+    const tag = Date.now();
+    const role = (await http.post('/v1/admin/team/roles').set(adm).send({ name: `SOS viewer ${tag}`, permissions: ['support.view'] }).expect(201)).body as { id: string };
+    const email = `sos-viewer-${tag}@example.com`;
+    await http.post('/v1/admin/team/staff').set(adm).send({ phone: phone(), name: 'Meena', email, password: 'sos viewer pw', level: 'SUPPORT', roleId: role.id }).expect(201);
+    const viewer = await panelLogin(http, email, 'sos viewer pw');
+    await http.get('/v1/admin/sos?status=active').set(viewer).expect(200);
+    await http.post(`/v1/admin/sos/${sos.id}/handoffs`).set(viewer).send({ to: 'OTHER' }).expect(403);
+    await http.post(`/v1/admin/sos/${sos.id}/handoffs`).set(t.pax).send({ to: 'OTHER' }).expect(403);
+
+    // The trip ended over 30 min ago: no live link any more (the map link stays).
+    await prisma.trip.update({ where: { id: t.trip.id }, data: { status: 'COMPLETED', endedAt: new Date(Date.now() - 31 * 60_000) } });
+    expect(await item('ACKNOWLEDGED')).toMatchObject({ shareUrl: null, shareExpiresAt: null });
+
+    // Closed: no more hand-offs. Hand-offs are audit logged.
+    await http.post(`/v1/admin/sos/${sos.id}/resolve`).set(adm).send({ status: 'RESOLVED', note: 'Rider is home' }).expect(200);
+    expect((await http.post(`/v1/admin/sos/${sos.id}/handoffs`).set(adm).send({ to: 'POLICE_STATION' }).expect(409)).body.message).toBe('This SOS is already closed');
+    expect(await item('RESOLVED')).toMatchObject({ shareUrl: null, handoffs: [expect.objectContaining({ to: 'EMERGENCY_112' }), expect.objectContaining({ to: 'FAMILY' })] });
+    await new Promise((r) => setTimeout(r, 200));
+    const audit = await prisma.auditLog.findMany({ where: { entity: 'sos', entityId: sos.id, action: 'POST /v1/admin/sos/:id/handoffs' } });
+    expect(audit).toHaveLength(2);
     await http.post('/v1/drivers/me/offline').set(t.driver);
   }, 45_000);
 

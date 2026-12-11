@@ -1,4 +1,4 @@
-import { ShieldAlertIcon } from "lucide-react";
+import { PhoneForwardedIcon, ShieldAlertIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -9,13 +9,16 @@ import { Pager } from "@/components/common/pager";
 import { PlateBadge, StatusBadge } from "@/components/common/status";
 import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { can } from "@/lib/access";
+import { getAccess } from "@/lib/access-server";
 import { adminApi } from "@/lib/api";
 import { displayName, formatCount, formatDateTime, formatPhone, humanize, shortId } from "@/lib/format";
 import { DEFAULT_PAGE_SIZE, param, parsePage } from "@/lib/paging";
-import { SOS_REFRESH_MS, SOS_STATUSES, sosMapUrl, sosSourceLabel } from "@/lib/safety";
+import { SOS_REFRESH_MS, SOS_STATUSES, isSosActive, sosHandoffLine, sosMapUrl, sosSourceLabel } from "@/lib/safety";
 import { cn } from "@/lib/utils";
 
 import { SosActions } from "./sos-actions";
+import { SosLiveLink } from "./sos-live-link";
 
 export const metadata: Metadata = { title: "SOS alerts" };
 
@@ -23,7 +26,9 @@ export default async function SafetyPage({ searchParams }: PageProps<"/safety">)
   const sp = await searchParams;
   const query = { status: param(sp.status) };
   const page = parsePage(sp.page);
-  const data = await adminApi.sos({ ...query, page, pageSize: DEFAULT_PAGE_SIZE });
+  const [data, access] = await Promise.all([adminApi.sos({ ...query, page, pageSize: DEFAULT_PAGE_SIZE }), getAccess()]);
+  // Copying or sending the live link is for anyone who sees SOS; changing one needs support changes.
+  const canManage = can(access, "support.manage");
 
   return (
     <>
@@ -94,11 +99,36 @@ export default async function SafetyPage({ searchParams }: PageProps<"/safety">)
                         {s.trip.pickupName} → {s.trip.dropName}
                       </span>
                       {s.trip.driver && <PlateBadge plate={s.trip.driver.plate} className="mt-1" />}
+                      {isSosActive(s.status) &&
+                        (s.shareUrl ? (
+                          <SosLiveLink url={s.shareUrl} tripId={s.trip.id} plate={s.trip.driver?.plate ?? null} />
+                        ) : (
+                          <span className="mt-1 block text-xs text-muted-foreground">No live link: the trip ended over 30 min ago</span>
+                        ))}
                     </TableCell>
                     <TableCell className="max-w-60 min-w-44 space-y-2 pr-4 whitespace-normal">
                       <StatusBadge status={s.status} className={cn(isOpen && "bg-error text-white")} />
                       {s.note && <span className="block line-clamp-2 text-xs text-navy-700">{s.note}</span>}
-                      <SosActions id={s.id} tripId={s.trip.id} status={s.status} />
+                      {s.handoffs.length > 0 && (
+                        <ul className="space-y-1.5">
+                          {s.handoffs.map((h) => (
+                            <li key={h.id} className="flex gap-1.5 text-xs">
+                              <PhoneForwardedIcon className="mt-0.5 size-3 shrink-0 text-coral-600" aria-hidden />
+                              <span className="min-w-0">
+                                <span className="block text-navy-900" title={formatDateTime(h.createdAt)}>
+                                  {sosHandoffLine(h)}
+                                </span>
+                                {h.note && (
+                                  <span className="block line-clamp-3 break-words text-navy-700" title={h.note}>
+                                    {h.note}
+                                  </span>
+                                )}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      {canManage && <SosActions id={s.id} tripId={s.trip.id} status={s.status} />}
                     </TableCell>
                   </TableRow>
                 );

@@ -5,7 +5,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { ApiError, apiBaseUrl, apiUrl, errorMessage, isBlockedAccount } from "./api-core";
 import type { QueryInput } from "./paging";
-import type { SosPage, SosRecord } from "./safety";
+import type { SosHandoff, SosHandoffTo, SosPage, SosRecord } from "./safety";
 import { TOKEN_COOKIE, USER_COOKIE, getToken } from "./session";
 import type {
   ActivityEntry,
@@ -315,6 +315,9 @@ export const adminApi = {
   acknowledgeSos: (id: string) => apiFetch<SosRecord>(`/admin/sos/${encodeURIComponent(id)}/ack`, { method: "POST" }),
   resolveSos: (id: string, status: "RESOLVED" | "FALSE_ALARM", note?: string) =>
     apiFetch<SosRecord>(`/admin/sos/${encodeURIComponent(id)}/resolve`, { method: "POST", body: { status, note } }),
+  /** Who the SOS was handed to (112, the police station, family); an open one is acknowledged too. */
+  handOffSos: (id: string, to: SosHandoffTo, note?: string) =>
+    apiFetch<SosHandoff>(`/admin/sos/${encodeURIComponent(id)}/handoffs`, { method: "POST", body: { to, note } }),
   setTicketStatus: (id: string, status: TicketStatus, message?: string) =>
     apiFetch<SupportTicket>(`/admin/tickets/${encodeURIComponent(id)}`, { method: "PATCH", body: { status, message } }),
 

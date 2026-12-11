@@ -659,9 +659,35 @@ model Sos {
   createdAt      DateTime    @default(now())
   trip           Trip        @relation(fields: [tripId], references: [id], onDelete: Cascade)
   user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Who admins handed it to (112, the police station, family), oldest first.
+  handoffs       SosHandoff[]
 
   @@index([status, createdAt])
   @@index([tripId])
+}
+
+/// Who an admin handed an SOS to.
+enum SosHandoffTo {
+  /// India's emergency number.
+  EMERGENCY_112
+  POLICE_STATION
+  FAMILY
+  OTHER
+}
+
+/// An admin handed an SOS on: called 112, the police station or a family contact. Kept with the SOS (admin SOS page).
+model SosHandoff {
+  id        String       @id @default(cuid())
+  sosId     String
+  to        SosHandoffTo
+  /// What they said, a reference number.
+  note      String?
+  /// Admin user id.
+  byId      String
+  createdAt DateTime     @default(now())
+  sos       Sos          @relation(fields: [sosId], references: [id], onDelete: Cascade)
+
+  @@index([sosId, createdAt])
 }
 
 /// A safety signal on a trip, shown on the admin trip page. [payload] depends on [kind] (e.g. STOP: where and how

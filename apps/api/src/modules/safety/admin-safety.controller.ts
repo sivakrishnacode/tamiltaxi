@@ -8,10 +8,10 @@ import type { Sos } from '../../generated/prisma/client.js';
 import { Role } from '../../generated/prisma/enums.js';
 import { AuditInterceptor } from '../admin/audit.interceptor.js';
 import { ListQueryDto } from '../admin/dto/list-query.dto.js';
-import { ResolveSosDto } from './dto/sos.dto.js';
-import { SosService } from './sos.service.js';
+import { ResolveSosDto, SosHandoffDto } from './dto/sos.dto.js';
+import { SosService, type SosHandoffView } from './sos.service.js';
 
-/** Admin SOS queue (the admin page polls it). Acknowledge / resolve are audit logged. */
+/** Admin SOS queue (the admin page polls it). Acknowledge / resolve / hand-offs are audit logged. */
 @Roles(Role.ADMIN)
 @NeedsArea('support')
 @UseInterceptors(AuditInterceptor)
@@ -35,5 +35,11 @@ export class AdminSafetyController {
   @HttpCode(200)
   resolve(@Param('id') id: string, @CurrentUser() user: AuthUser, @Body() body: ResolveSosDto): Promise<Sos> {
     return this.sos.resolve(id, user.userId, body);
+  }
+
+  /** Who it was handed to (112, the police station, a family contact); an open SOS is acknowledged. 409 once closed. */
+  @Post(':id/handoffs')
+  handoff(@Param('id') id: string, @CurrentUser() user: AuthUser, @Body() body: SosHandoffDto): Promise<SosHandoffView> {
+    return this.sos.handoff(id, user.userId, body);
   }
 }

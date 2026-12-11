@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 
-import { isSosActive, safetyEventLine, sosMapUrl, sosSourceLabel } from "@/lib/safety";
+import {
+  SOS_HANDOFF_CHOICES,
+  isSosActive,
+  safetyEventLine,
+  sosHandoffLabel,
+  sosHandoffLine,
+  sosMapUrl,
+  sosShareText,
+  sosSourceLabel,
+  whatsAppShareUrl,
+} from "@/lib/safety";
 
 describe("SOS helpers", () => {
   it("labels where an SOS came from", () => {
@@ -20,6 +30,43 @@ describe("SOS helpers", () => {
     expect(isSosActive("ACKNOWLEDGED")).toBe(true);
     expect(isSosActive("RESOLVED")).toBe(false);
     expect(isSosActive("FALSE_ALARM")).toBe(false);
+  });
+});
+
+describe("SOS live link and hand-offs", () => {
+  const url = "https://track.example.test/track/ck1abc.1x2y.sig";
+
+  it("words the live-link message with the plate and the trip", () => {
+    expect(sosShareText({ url, tripId: "cmabcdefgh12345678", plate: "TN 37 AB 1234" })).toBe(
+      `Tamil Taxi SOS: live location of TN 37 AB 1234 (trip #12345678): ${url}`,
+    );
+    expect(sosShareText({ url, tripId: "cmabcdefgh12345678", plate: null })).toBe(`Tamil Taxi SOS: live location of trip #12345678: ${url}`);
+  });
+
+  it("opens WhatsApp with the message encoded (staff pick the contact)", () => {
+    const text = sosShareText({ url, tripId: "cmabcdefgh12345678", plate: "TN 37 AB 1234" });
+    const wa = whatsAppShareUrl(text);
+    expect(wa.startsWith("https://wa.me/?text=")).toBe(true);
+    // Spaces, "#", ":" and "/" are encoded, so the trip number and the link survive the URL.
+    expect(wa.slice("https://wa.me/?text=".length)).not.toMatch(/[\s#:/]/);
+    expect(decodeURIComponent(wa.slice("https://wa.me/?text=".length))).toBe(text);
+  });
+
+  it("labels who an SOS was handed to", () => {
+    expect(sosHandoffLabel("EMERGENCY_112")).toBe("112");
+    expect(sosHandoffLabel("POLICE_STATION")).toBe("Police station");
+    expect(sosHandoffLabel("FAMILY")).toBe("Family contact");
+    expect(sosHandoffLabel("OTHER")).toBe("Other");
+    expect(sosHandoffLabel("SOMETHING_NEW")).toBe("Other");
+    expect(SOS_HANDOFF_CHOICES.map((c) => c.label)).toEqual(["112", "Local police station", "Family contact", "Other"]);
+  });
+
+  it("one line per hand-off: who, when (IST) and which admin", () => {
+    // 17:15 UTC = 10:45 pm IST.
+    expect(sosHandoffLine({ to: "EMERGENCY_112", createdAt: "2026-12-11T17:15:00.000Z", by: { id: "a1", name: "Ravi Kumar" } })).toBe(
+      "Handed to 112 · 10:45 pm · Ravi Kumar",
+    );
+    expect(sosHandoffLine({ to: "FAMILY", createdAt: "2026-12-11T04:30:00.000Z", by: { id: "a1", name: "  " } })).toBe("Handed to Family contact · 10:00 am · Admin");
   });
 });
 
