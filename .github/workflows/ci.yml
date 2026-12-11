@@ -19,9 +19,12 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      # Pinned to the Flutter the apps are built with (using.tech.md, stack table): on 3.50 the widget tests leave a
+      # system-fonts frame callback behind and fail (red since 4 Nov 2026). Move together with the local SDK.
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.47.4
           cache: true
       - run: npm ci
       - run: npm run get

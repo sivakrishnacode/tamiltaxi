@@ -437,6 +437,19 @@ Build when the trigger comes:
 - [ ] Support playbooks at `/help` in the admin (SOS, lost item, fare dispute, a driver who gets no rides): when the
   first support person joins
 
+### Move the apps to Flutter 3.50
+
+Labels: plan, rider, driver
+
+From 4 Nov 2026 CI took the newest stable Flutter (3.50.3), and widget tests in `tamiltaxi_ui` and both apps failed
+with "An animation is still running even after the widget tree was disposed": a frame callback from Flutter's
+system-fonts handler (`RelayoutWhenSystemFontsChangeMixin`) outlives the test. The analyzer was clean. Since 11 Dec
+CI is pinned to 3.47.4, the version the apps are built with. Move the local SDK and CI together:
+
+- [ ] Find why the fonts message lands after a test ends on 3.50 and fix the tests (or their shared setup)
+- [ ] Raise `flutter-version` in `.github/workflows/ci.yml` and the stack table in using.tech.md
+- [ ] Build both apps on 3.50 and check them on the phone before the next Play upload
+
 ### API e2e suite: tests time out when all files run
 
 Labels: plan, api
