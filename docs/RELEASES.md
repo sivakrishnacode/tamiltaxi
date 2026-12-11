@@ -360,8 +360,14 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Staging runs `6778f14` (admin) and `b09d890` (API).
+Staging runs `1210272` (API and admin).
 
+### 11 Dec 2026 · API and admin at `1210272`
+
+Release: `staging-2026-12-11` at `1210272`
+
+- Migrations `20261211120000_dispatch_log` and `20261211120100_sos_handoffs` applied at start; slim release, backup
+  `/opt/tamiltaxi/backups/20261211-1210272`; full record in [using.tech.md](tech-docs/using.tech.md) §9b.
 - **Service cities in a fixed order (API):** `GET /cities` lists the active cities oldest first (was no set order,
   so Virudhunagar came first). The apps start a map at the first city until they know where the phone is, so the
   rider app's Home no longer opens on Virudhunagar and then slides to the rider.
@@ -377,6 +383,8 @@ Staging runs `6778f14` (admin) and `b09d890` (API).
   and **Handed to…** records who staff passed it to (112, the police station, a family contact, other) with a note,
   their name and the time. Recording one acknowledges an open SOS. Migration `20261211120100_sos_handoffs`. Staff who
   may only view SOS no longer see Acknowledge / Resolve buttons the API would refuse.
+- Checked: both healthy, `/health` 200 on both API names, admin `/login` 200, the new admin routes 401 without a
+  token, trips and users kept, no errors in the logs. No trips were booked.
 
 ### 9 Dec 2026 · API at `b09d890`
 
