@@ -118,7 +118,7 @@ sheet.
 
 ### Ship Tamil Taxi (rider) 0.1.3 to Google Play
 
-Labels: rider, release
+Issue: #26 · Labels: rider, release
 
 What goes in it is listed under **Tamil Taxi (rider) › 0.1.3** in [RELEASES.md](RELEASES.md): Choose a ride like
 Namma Yatri's, place search from the first letter with other towns offering outstation, popular places for new
@@ -141,7 +141,7 @@ riders, Google's own map look, same-day outstation round trips and the location 
 
 ### Ship Tamil Taxi Driver 0.1.4 to Google Play
 
-Labels: driver, release
+Issue: #27 · Labels: driver, release
 
 What goes in it is listed under **Tamil Taxi Driver › 0.1.4** in [RELEASES.md](RELEASES.md): Google's own map look,
 the darker trip route, the clean demand honeycomb, Add an area from the first letter and no plan screens.
@@ -305,7 +305,7 @@ WhatsApp too (they just never arrive), so those phones still need a "Get the cod
 
 ### Keep riders and drivers signed in: token renewal
 
-Labels: plan, api, rider, driver
+Issue: #28 · Labels: plan, api, rider, driver
 
 Since 9 Dec 2026 a sign-in in the apps lasts a year (`JWT_EXPIRES_IN`), then the app asks for a new code. To never
 sign out someone who keeps using the app: the API hands out a fresh token when the one in use is a few weeks old (a
@@ -313,7 +313,7 @@ response header or a renew call) and the apps store it. Pair it with "sign out o
 
 ### Sign-in screens and privacy text: codes on WhatsApp again
 
-Labels: rider, driver, web
+Issue: #29 · Labels: rider, driver, web
 
 Since 9 Dec 2026 the API sends login codes on WhatsApp first (SMS only as the backup), like the installed rider
 0.1.3 / driver 0.1.4. Main's next releases (rider 0.1.4, driver 0.1.5) still say "OTP by SMS" and only fill codes in
@@ -407,7 +407,7 @@ driver page and the city overview, so street pickups taken off the app can be co
 
 ### Admin ideas from Namma Yatri's dashboard
 
-Labels: plan, admin, api
+Issue: #30 · Labels: plan, admin, api
 
 Read from Namma Yatri's open-source dashboard API specs on 11 Dec 2026 (ideas only: their code is AGPL-3.0); the
 comparison is in [system-design-notes.md](tech-docs/system-design-notes.md) (11 Dec 2026). Build first:
@@ -443,7 +443,7 @@ Build when the trigger comes:
 
 ### Move the apps to Flutter 3.50
 
-Labels: plan, rider, driver
+Issue: #31 · Labels: plan, rider, driver
 
 From 4 Nov 2026 CI took the newest stable Flutter (3.50.3), and widget tests in `tamiltaxi_ui` and both apps failed
 with "An animation is still running even after the widget tree was disposed": a frame callback from Flutter's
