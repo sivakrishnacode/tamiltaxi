@@ -183,6 +183,9 @@ Issue: #4 · Labels: launch, web, infra
 - [x] API and admin on the domain instead of sslip.io (4 Nov 2026: `api.` and `admin.tamiltaxi.co.in`)
 - [ ] Update the Play listings and the apps' links
 - [ ] Stop serving the sslip.io names once no one runs an app older than 0.1.2
+- [ ] Count requests to the sslip.io name (Caddy access log for that host) to see who still runs 0.1.1
+- [ ] A minimum app version in app-config with an "Update the app" screen in both apps, so old versions can be
+  retired with a message instead of failing to connect (0.1.1 has no such check)
 
 ### Launch-grade operations: backups, uptime alerts, logs (SD-16)
 
