@@ -8,7 +8,7 @@ optimizations that follow. [using.tech.md](using.tech.md) says what the system *
 problem), add a dated entry to section 3 and put any optimization it suggests in the backlog (section 4) with a trigger.
 When a backlog item ships, mark it **Done (date)** and describe the change in `using.tech.md`.
 
-Last updated: 11 Dec 2026 (SD-31's server half shipped: every offer and search round stored and shown on the admin trip page; Namma Yatri's ops dashboard compared with our admin: ten admin ideas on the ROADMAP, and SD-31's server half can ship first without an app release; earlier the same day, Namma Yatri's architecture read from its open-source code, SD-28 to SD-32 added). Earlier, 7 Dec 2026 (online drivers whose app went quiet: the online switch needs a server-side liveness check; SD-27 added). Earlier, 10 Nov 2026 (SD-26: driver map payload with Chennai's 100 zones; a big metro as one city: search, zone pushes and body size fixed; SD-24 and SD-25 added; earlier, 9 Nov 2026: domain events for side effects, starting with the WhatsApp welcomes; SD-23 added; earlier, 5 Nov 2026: Red Taxi's outstation pricing compared, round trips now priced by time; live surge guarded against fake demand; SD-20 to SD-22 added; earlier, 10 Oct: offers go to several drivers at once, Rapido style; SD-17 added; earlier, 6 Oct: created from two talks: Uber's real-time map, and the "design Uber" interview answer; ride OTP: decided one code per rider; SD-1, SD-3 and SD-5 done)
+Last updated: 12 Dec 2026 (load test of one t3.small: about 3,600 open connections and 240 bookings a minute, RAM for connections runs out first; SD-34 and SD-35 added, SD-2 measured). Earlier, 11 Dec 2026 (SD-31's server half shipped: every offer and search round stored and shown on the admin trip page; Namma Yatri's ops dashboard compared with our admin: ten admin ideas on the ROADMAP, and SD-31's server half can ship first without an app release; earlier the same day, Namma Yatri's architecture read from its open-source code, SD-28 to SD-32 added). Earlier, 7 Dec 2026 (online drivers whose app went quiet: the online switch needs a server-side liveness check; SD-27 added). Earlier, 10 Nov 2026 (SD-26: driver map payload with Chennai's 100 zones; a big metro as one city: search, zone pushes and body size fixed; SD-24 and SD-25 added; earlier, 9 Nov 2026: domain events for side effects, starting with the WhatsApp welcomes; SD-23 added; earlier, 5 Nov 2026: Red Taxi's outstation pricing compared, round trips now priced by time; live surge guarded against fake demand; SD-20 to SD-22 added; earlier, 10 Oct: offers go to several drivers at once, Rapido style; SD-17 added; earlier, 6 Oct: created from two talks: Uber's real-time map, and the "design Uber" interview answer; ride OTP: decided one code per rider; SD-1, SD-3 and SD-5 done)
 
 ---
 
@@ -372,6 +372,40 @@ Verdict: skip the money, rule-engine and multi-operator parts (no commission, on
 taking are one ROADMAP item ("Admin ideas from Namma Yatri's dashboard"). The first, a stored offer log shown on the
 trip page, is the server half of SD-31 and needs no app release.
 
+### 12 Dec 2026: load test of one t3.small
+
+What we did: a copy of staging on a fresh t3.small (the same images, Postgres, Redis, admin and Caddy with TLS, no
+Google key) and a second machine running simulated apps (`scripts/loadtest/`). Simulated drivers keep a socket, send
+GPS every 5 s and run whole trips; simulated riders keep a socket, poll nearby cars every 15 s on Home, book, follow the
+trip and rate. Steps rise until latency, errors, matching or sockets miss their targets.
+
+| Test | Load | Result |
+|---|---|---|
+| Open apps | 1,000 drivers + 2,000 riders (3,000 sockets) | Pass: p95 109 ms, API 78% of its core, 193 MB RAM free |
+| Open apps | 1,200 + 2,400 (3,600 sockets) | Pass at the edge: p95 220 ms, API 89%, 75 MB RAM free |
+| Open apps | 1,350 + 2,700 (4,050 sockets) | Collapse: RAM gone, sockets dropped, p95 4 s, 23% errors |
+| GPS only | 1,000 drivers, no riders | API 23% of its core |
+| Bookings | 1,000 drivers + 1,000 riders, 240 bookings a minute | Pass: all matched, driver assigned p50 4.3 s, p95 16 s |
+| Bookings | the same, 300 a minute | Fail: API 98%, p95 563 ms, assigned p95 32 s |
+
+What we learned:
+
+- **Open connections run out first, in RAM.** Caddy holds about 230 KB per open connection (TLS plus websocket copy
+  buffers): 800 MB at 3,600 sockets, more than the API (~60 KB each). The 26 Sep estimate (300–500 drivers) was too
+  low; it came from one cheap endpoint.
+- **Riders polling nearby cars cost more than drivers' GPS.** A fix costs the API about 1.15 ms of CPU, a nearby call
+  about 4 ms. With 2 riders on Home per driver, nearby was ~70% of the API's CPU. SD-2 is the biggest CPU saving.
+- **Bookings are not the limit.** A whole ride (quote to rating, with its GPS pushes) costs about 80 ms of API CPU;
+  240 a minute is far more than a fleet this size can drive (1,000 drivers, half busy on 25-minute trips, make about
+  20 a minute).
+- **Past the limit it fails all at once.** When RAM ran out, sockets dropped and every client reconnected together,
+  which took down what was left. Nothing sheds load or slows down gracefully today (SD-35).
+
+In trips: with 25-minute trips, half the fleet busy at the peak and the busiest hour 10% of the day, one t3.small
+carries about 12,000 trips a day in the test's mix (1,000 drivers, 2 riders polling each) and about 20,000 in a likelier
+one (fewer riders on Home, so about 1,600 drivers fit in the RAM). Not tested: Google Maps calls, FCM pushes, phones
+on mobile networks (more reconnects and TLS handshakes). Backlog: SD-2 gets this evidence; SD-34 and SD-35 added.
+
 ## 4. Optimization backlog
 
 Status: **Open** unless marked. Effort: S (hours), M (a day or two), L (a week or more).
@@ -379,7 +413,7 @@ Status: **Open** unless marked. Effort: S (hours), M (a day or two), L (a week o
 | ID | Change | Why | Trigger | Effort |
 |---|---|---|---|---|
 | SD-1 | **Done (6 Oct 2026):** `VehicleGlide` (tamiltaxi_data). ~~Glide the rider's driver marker~~ (P-13, P-16, PP-08, PP-09): animate from the old to the new position over about one fix interval, **along the route polyline** (`trackOnPath` already gives progress on the leg). If no fix comes, keep going at the last speed for at most one interval, then hold (dead reckoning without overshoot). Use the GPS `hdg` from `trip.location` when the car moves, the last heading when it stands | The most visible quality gap against Uber, Ola and Rapido. Apps only, no server change, no extra cost | Next UI polish pass | M |
-| SD-2 | **Faster `GET /drivers/nearby`:** cache the answer per (pickup res-8 cell, rides or parcels) for ~5 s so riders in one hexagon share one computation; read each ring's drivers with one pipelined `MGET driver:alive:*` + busy check instead of 2 serial calls per driver; return the heading from the fix `nearby()` already read instead of calling `lastFix` again | Hottest read path; cost grows with riders × drivers | Before public launch, or when Home traffic shows in latency | S |
+| SD-2 | **Faster `GET /drivers/nearby`:** cache the answer per (pickup res-8 cell, rides or parcels) for ~5 s so riders in one hexagon share one computation; read each ring's drivers with one pipelined `MGET driver:alive:*` + busy check instead of 2 serial calls per driver; return the heading from the fix `nearby()` already read instead of calling `lastFix` again | Hottest read path; cost grows with riders × drivers. Load test 12 Dec 2026: ~4 ms of API CPU per call, ~70% of the API's CPU with 2 riders on Home per online driver | Before public launch, or when Home traffic shows in latency | S |
 | SD-3 | **Done (6 Oct 2026):** hourly HMAC marker ids, `TtMap` glides cars ~1.8 s. ~~Nearby markers that move instead of blink:~~ give each car a short-lived id (hash of driver id + a daily secret) so the app can glide it between polls; key Google markers by that id, not by list index (`vehicle-$i` can hand one marker to a different car between polls) | Smooth map at no extra request cost; still no real ids exposed | With SD-1 | S |
 | SD-4 | **Order and dedupe pushes:** add `updatedAt` (or a version number) to the trip JSON and every trip event; apps drop anything older than what they hold | Our cheap answer to RAMEN's ordered, at-least-once delivery. Already in using.tech.md §10 "Trip `updatedAt`" | Next API change to trips | S |
 | SD-5 | **Done (6 Oct 2026):** `driverLocation` in `GET /trips/:id` and `/trips/active`. ~~Driver position in the catch-up read:~~ include the driver's last fix in `GET /trips/:id` for the trip's rider while a driver is assigned | After reconnecting or reopening the app, the car shows at once instead of after the next fix | With SD-1 | S |
@@ -411,3 +445,5 @@ Status: **Open** unless marked. Effort: S (hours), M (a day or two), L (a week o
 | SD-31 | **Offer delivery receipts:** the driver app acks `trip.offer` and reports when the card was shown; store sent, delivered, shown and answered times and the channel (socket or FCM) per offer, and show the funnel and delivery time in admin. The server half (a row per offer with its answer, shown on the trip page) needs no app release and can ship first. **Server half done (11 Dec 2026):** `TripOffer` / `TripSearch` and the admin trip page's Who got this ride; delivered and shown times still need the driver app | Nothing tells us today whether an offer reached the phone. Namma Yatri built a push service after measuring FCM (TP99 ≈ 0.7 s, failures) and records `rendered_at` for every request | Drivers saying they miss requests, or before raising `offerFanOut` | S–M |
 | SD-32 | **GPS rates from the server:** the driver app reads its interval and minimum distance, free and on a trip, from app-config instead of the values fixed in `driver_location.dart` (5 s, 20 m) | Battery against freshness (and SD-6) can be tuned without a Play release; Namma Yatri's app reads these from server settings | With SD-6, or the first battery complaint | S |
 | SD-33 | **Dispatch log and nearby list at scale:** read the admin trip page's "Drivers near the pickup" from the pickup's city or an H3 index of last fixes instead of every approved driver of the vehicle; keep `TripOffer` / `TripSearch` rows for a few months (or roll them up per day) | The list reads `driver:lastfix`, `driver:alive` and `driver:busy` for every approved driver of the trip's vehicles on each 10 s refresh, platform wide; the log adds 5–15 rows per trip with no retention (11 Dec 2026 review) | About 1,000 approved drivers of one vehicle, a second busy city, or the log tables past a few million rows | S–M |
+| SD-34 | **Less memory per open connection:** Caddy holds about 230 KB per socket (TLS plus websocket copy buffers), 800 MB at 3,600 connections on the 2 GB box. Measure nginx in its place (it is known to use far less per connection), TLS on an ALB, or simply more RAM (t3.medium) | Open connections are the first limit of one server (load test 12 Dec 2026) | Peak open connections (drivers + riders) above ~2,500, or when choosing the next server size | M |
+| SD-35 | **Fail slowly, not all at once:** past the limit RAM ran out, sockets dropped and every client reconnecting together took the rest down (1,350 drivers + 2,700 riders: p95 4 s, 23% errors). Cap open connections per process, answer polls with 503 + `Retry-After` when the event loop lags, check the apps' reconnect back-off, and add a swap file as a last cushion | One overload shouldn't become an outage | Before public launch (swap, back-off); the rest with SD-8 | S |

@@ -291,6 +291,8 @@ Tick an item here when its SD-n is marked Done there.
 - [ ] SD-30 Offer the next ride before the drop
 - [ ] SD-31 Offer delivery receipts
 - [ ] SD-32 GPS rates from the server
+- [ ] SD-34 Less memory per open connection (Caddy)
+- [ ] SD-35 Fail slowly under overload (load shedding, swap)
 
 ### Sign-in codes by SMS when the phone has no WhatsApp
 

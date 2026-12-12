@@ -3,7 +3,7 @@
 What it costs to run Tamil Taxi, how long the free tiers last, and what to change as trips grow. Tamil Taxi is free for
 drivers and riders (0% commission, no subscription), so running cost per trip is the number that matters.
 
-Last updated: 29 Sep 2026. Prices are list prices at $1 = ₹88. Recheck them before acting on this.
+Last updated: 12 Dec 2026 (server capacity from the load test). Earlier, 29 Sep 2026. Prices are list prices at $1 = ₹88. Recheck them before acting on this.
 
 ---
 
@@ -29,7 +29,8 @@ Last updated: 29 Sep 2026. Prices are list prices at $1 = ₹88. Recheck them be
 | Driver identity checks | By hand in the admin panel (licence, Aadhaar, profile photo) | Free |
 | OTP SMS | Not live yet (dev OTP) | From launch: about ₹0.15–0.25 per OTP (MSG91 or similar) |
 
-Measured capacity of the t3.small: about 300–500 online drivers, 5 bookings/s at peak, 5,000–10,000 trips/day
+Measured capacity of the t3.small (load test, 12 Dec 2026): about 1,000–1,200 drivers online at once with 2,000–2,400
+riders' apps open, 240 bookings a minute, roughly 12,000–20,000 trips/day. Open connections (RAM) run out first
 (see [using.tech.md §9b](tech-docs/using.tech.md#9b-aws-deployment-single-ec2-low-cost)).
 
 ---
@@ -250,12 +251,17 @@ Diagram of where this leads (open it in Excalidraw):
 | **3: scale** | 1,000–5,000 | RDS Postgres, 2 API instances behind an ALB, Socket.IO Redis adapter (needed before a second API process), OSRM on its own instance | C, with our own places table growing | ₹19k–1.5 L |
 | **4: more cities** | 5,000+ | ECS, a Postgres read replica, one OSRM dataset per state | **D**, or Ola Maps / Mappls for search | ~₹0.2–1 per trip |
 
-The limits of the single server, in the order they are hit:
+The limits of the single server, in the order they are hit (load test, 12 Dec 2026):
 
-1. One Node process.
-2. t3 CPU credits. The instance runs "unlimited", so sustained load bills extra, about $0.05 per vCPU-hour.
-3. 2 GB RAM shared with Postgres and Redis.
+1. 2 GB RAM shared by everything. Caddy holds about 230 KB per open connection, so about 3,600 open apps (drivers
+   plus riders) is the edge (SD-34).
+2. One Node process, about one CPU core. 1,000 drivers' GPS take 23% of it; riders polling nearby cars cost most
+   (SD-2).
+3. t3 CPU credits. The instance runs "unlimited", so sustained load bills extra, about $0.05 per vCPU-hour.
 4. No failover.
+
+Raw capacity alone doesn't force Stage 3 before about 12,000 trips/day; failover and backups are the stronger reasons
+to move at its 1,000–5,000.
 
 ### Before a public launch
 
