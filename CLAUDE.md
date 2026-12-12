@@ -194,7 +194,7 @@ docs/GITHUB.md                   how we use GitHub: commits, issues, labels, mil
 docs/RELEASES.md                 every app version and staging deploy + next release (synced to GitHub releases)
 docs/ROADMAP.md                  milestones and planned work (synced to GitHub milestones and issues)
 docs/play-store/                 Play Console answers (both apps), rider store graphics, pre-upload checklist
-scripts/                         flutter.sh / dart.sh (SDK lookup), build_apks.sh, export_design.py, brand_icons.py, vehicle_icons/
+scripts/                         flutter.sh / dart.sh (SDK lookup), build_apks.sh, export_design.py, brand_icons.py, vehicle_icons/, loadtest/ (simulated apps vs a throwaway server)
 docker-compose.yml               postgres + redis + api + admin (+ `tools` profile: Adminer, Redis Insight)
 ```
 
@@ -302,3 +302,4 @@ Flutter SDK comes from `$FLUTTER`, `PATH` or `~/development/flutter`. `scripts/f
 | 9 Dec 2026 | API modules: auth sends login codes on WhatsApp (WATX) again, SMS as the backup |
 | 10 Dec 2026 | Repo map: the website has a Contributors page |
 | 11 Dec 2026 | Repo map: the website has a Links page (the Instagram bio link) |
+| 12 Dec 2026 | Repo map: `scripts/loadtest/` (load test: simulated driver and rider apps against a throwaway copy of the stack) |

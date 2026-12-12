@@ -1,0 +1,14 @@
+{
+  "name": "tamiltaxi-loadtest",
+  "private": true,
+  "description": "Load test for the Tamil Taxi API: simulated driver and rider apps (see README.md). Not an npm workspace.",
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "run": "node run.mjs"
+  },
+  "dependencies": {
+    "socket.io-client": "^4.8.1",
+    "undici": "^7.10.0"
+  }
+}

@@ -75,3 +75,7 @@ sync_config.jsonc
 # packages/tamiltaxi_ui/assets/vehicles/, built from them by scripts/vehicle_icons/build.py.
 docs/design/vechile/
 docs/Ride-Hailing Vehicle Icon Grid.png
+
+# Load test: the tokens file (sign-ins for the seeded accounts) and raw results stay on the generator.
+scripts/loadtest/lt-users.json
+scripts/loadtest/results-*.json

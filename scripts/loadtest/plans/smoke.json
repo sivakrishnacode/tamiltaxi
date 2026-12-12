@@ -1,0 +1,6 @@
+{
+  "description": "Checks the script and the server work end to end: a few drivers and riders, rides booked and finished.",
+  "timing": { "pickupSec": 15, "waitSec": 3, "rideSec": 20, "searchTimeoutSec": 45 },
+  "rampSec": 10, "settleSec": 10, "holdSec": 60,
+  "steps": [{ "name": "smoke", "drivers": 30, "riders": 60, "bookingsPerMin": 12 }]
+}

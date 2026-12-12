@@ -1,0 +1,16 @@
+{
+  "description": "Online drivers (GPS every 5 s) and riders with the app open (2 per driver, nearby every 15 s); no bookings. Finds how many open apps one server holds.",
+  "ridersPerDriver": 2,
+  "rampSec": 60, "settleSec": 30, "holdSec": 120,
+  "steps": [
+    { "name": "C1", "drivers": 250 },
+    { "name": "C2", "drivers": 500 },
+    { "name": "C3", "drivers": 1000 },
+    { "name": "C4", "drivers": 1500 },
+    { "name": "C5", "drivers": 2000 },
+    { "name": "C6", "drivers": 3000 },
+    { "name": "C7", "drivers": 4000 },
+    { "name": "C8", "drivers": 5000 },
+    { "name": "C9", "drivers": 6000 }
+  ]
+}

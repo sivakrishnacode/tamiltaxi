@@ -1,0 +1,13 @@
+{
+  "description": "1,000 drivers and 1,000 riders online, rising bookings a minute, short trips (drivers come back in ~2 min). Finds how many bookings a minute dispatch and the trip flow take on top of that base.",
+  "timing": { "pickupSec": 30, "waitSec": 5, "rideSec": 60, "searchTimeoutSec": 60 },
+  "rampSec": 60, "settleSec": 60, "holdSec": 120,
+  "steps": [
+    { "name": "B1", "drivers": 1000, "riders": 1000, "bookingsPerMin": 30 },
+    { "name": "B2", "drivers": 1000, "riders": 1000, "bookingsPerMin": 60 },
+    { "name": "B3", "drivers": 1000, "riders": 1000, "bookingsPerMin": 120 },
+    { "name": "B4", "drivers": 1000, "riders": 1000, "bookingsPerMin": 180 },
+    { "name": "B5", "drivers": 1000, "riders": 1000, "bookingsPerMin": 240 },
+    { "name": "B6", "drivers": 1000, "riders": 1000, "bookingsPerMin": 300 }
+  ]
+}

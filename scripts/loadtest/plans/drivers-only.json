@@ -1,0 +1,5 @@
+{
+  "description": "Online drivers only (GPS every 5 s), no riders: the cost of GPS alone, to compare with connections.json.",
+  "rampSec": 60, "settleSec": 30, "holdSec": 120,
+  "steps": [{ "name": "D1", "drivers": 1000, "riders": 0 }]
+}

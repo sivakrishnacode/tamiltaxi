@@ -1,0 +1,9 @@
+{
+  "description": "Finer steps around the connections limit found on a t3.small (C3 passed at 1,000 drivers, C4 failed at 1,500).",
+  "ridersPerDriver": 2,
+  "rampSec": 60, "settleSec": 30, "holdSec": 120,
+  "steps": [
+    { "name": "F1", "drivers": 1200 },
+    { "name": "F2", "drivers": 1350 }
+  ]
+}
