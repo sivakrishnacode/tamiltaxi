@@ -191,7 +191,7 @@ Issue: #4 · Labels: launch, web, infra
 
 Issue: #5 · Labels: launch, infra, api
 
-- [ ] Nightly `pg_dump` to S3
+- [ ] Nightly `pg_dump` to S3 (`scripts/backup_db.sh`, set up 12 Dec 2026 on the server in the new AWS account; live from its cutover)
 - [ ] An external uptime check with alerts (free tier)
 - [ ] JSON logs shipped off the box (CloudWatch)
 - [ ] A restore drill from a backup

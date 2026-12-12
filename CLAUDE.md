@@ -194,7 +194,7 @@ docs/GITHUB.md                   how we use GitHub: commits, issues, labels, mil
 docs/RELEASES.md                 every app version and staging deploy + next release (synced to GitHub releases)
 docs/ROADMAP.md                  milestones and planned work (synced to GitHub milestones and issues)
 docs/play-store/                 Play Console answers (both apps), rider store graphics, pre-upload checklist
-scripts/                         flutter.sh / dart.sh (SDK lookup), build_apks.sh, export_design.py, brand_icons.py, vehicle_icons/, loadtest/ (simulated apps vs a throwaway server)
+scripts/                         flutter.sh / dart.sh (SDK lookup), build_apks.sh, export_design.py, brand_icons.py, vehicle_icons/, loadtest/ (simulated apps vs a throwaway server), backup_db.sh (nightly DB backup on the server)
 docker-compose.yml               postgres + redis + api + admin (+ `tools` profile: Adminer, Redis Insight)
 ```
 
