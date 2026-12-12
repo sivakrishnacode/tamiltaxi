@@ -2472,7 +2472,7 @@ work until those ports are closed.
 
 | Item | Value |
 |---|---|
-| Account / region | `786020471552` / ap-south-1 (Mumbai), AWS CLI profile `rido` (IAM user `rido-deployer`, `AmazonEC2FullAccess` only) |
+| Account / region | `786020471552` / ap-south-1 (Mumbai), AWS CLI profile `rido` (IAM user `rido-deployer`: `AmazonEC2FullAccess` and, since 12 Dec 2026, the inline read-only `cost-explorer-read` (`ce:GetCostAndUsage`, `GetCostForecast`, `GetDimensionValues`, `GetTags`; Cost Explorer's API is in us-east-1 and costs $0.01 a call); the account also runs other projects, so split costs by usage type or resource) |
 | Instance | `i-0f90806819ce574cd` (`rido-server`), t3.small (free-tier eligible), Ubuntu 24.04, 20 GB gp3, 2 GB swap |
 | Public IP | Elastic IP **65.0.233.253**: API `http://65.0.233.253:3000/v1`, admin `http://65.0.233.253:3001` |
 | Security group | `sg-0f4edf3e881efde00` (`rido-sg`): 22 from the owner's IP only, 80 + 443 public (Caddy), 3000–3001 public (old plain-HTTP URLs; close once every app build uses HTTPS); Postgres/Redis not published |
