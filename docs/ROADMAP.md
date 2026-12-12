@@ -193,6 +193,22 @@ Issue: #5 · Labels: launch, infra, api
 - [ ] JSON logs shipped off the box (CloudWatch)
 - [ ] A restore drill from a backup
 
+### Sign-ins at a launch rush
+
+Labels: launch, api, infra
+
+Found 12 Dec 2026 while checking how a Coimbatore launch would go. Signing in is a small load for the server (one code
+and one check per install, and a sign-in lasts a year), but these limits could turn real people away in a rush:
+
+- [ ] The pause on wrong codes (more than 50 across all phones in 10 min pauses every sign-in for 10 min) scales with
+  how many people are signing in, e.g. a share of all checks above a floor
+- [ ] The per-IP limit on code requests (10 in 15 min) counts a mobile carrier's shared address (CGNAT) as one
+  person: raise it and lean on the per-phone limits
+- [ ] IPv6 for the API (AAAA record, IPv6 on the instance) so Jio and Airtel phones arrive with their own addresses;
+  check that Caddy still sees the real client address, or the per-IP limits lump everyone together
+- [ ] Top up the SMS backup and set balance alerts for WATX and StartMessaging
+- [ ] Plan staff time for identity checks: a driver can't go online until approved
+
 ### Check on real phones: camera, push, uploads
 
 Issue: #6 · Labels: launch, rider, driver
