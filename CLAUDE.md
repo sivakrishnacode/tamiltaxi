@@ -85,10 +85,10 @@ Examples: `feat(driver): show H3 demand hexes on home map`, `fix(api): await Pri
 
 ### 1.4 Preferences
 
-- **Keep costs low:** free tiers and the smallest infra that works (currently one t3.small EC2 running everything).
+- **Keep costs low:** free tiers and the smallest infra that works (currently one t3a.small EC2 running everything).
 - **Staging deploys are pre-approved:** the owner gave Claude standing, explicit permission (10 Oct 2026) to deploy
   the API and admin to the staging EC2 without asking, including the AWS steps a deploy needs (e.g. allowing the
-  current IP for SSH in `rido-sg`). Follow `using.tech.md` §9b (database backup, rollback image, health checks) and
+  current IP for SSH in `tamiltaxi-web`). Follow `using.tech.md` §9b (database backup, rollback image, health checks) and
   record each deploy there and in [docs/RELEASES.md](docs/RELEASES.md) (Staging). Pushing to git still needs to be
   asked for (1.1).
 - **Admin is on a new Next.js (16):** read [apps/admin/AGENTS.md](apps/admin/AGENTS.md) and the docs in
@@ -256,7 +256,7 @@ Flutter SDK comes from `$FLUTTER`, `PATH` or `~/development/flutter`. `scripts/f
   10, per zone); res 7 for demand and surge; res 9/8/7 for learned ETA.
 - **Android:** Impeller is forced to OpenGL ES (Vulkan lagged on MediaTek/Mali). Release APKs use the debug keys; Play bundles use the upload key in `android/key.properties` (git-ignored).
 - **Local Redis runs on port 6380** on this machine (set in `.env`).
-- **Staging:** single EC2 at `65.0.233.253`: `https://api.tamiltaxi.co.in/v1`, `https://admin.tamiltaxi.co.in` (Caddy, compose profile `https`; DNS at GoDaddy). The sslip.io names (`api.65-0-233-253.sslip.io`, which apps up to 0.1.1 call) are still served; old `:3000` / `:3001` still open. Images are built locally and loaded over
+- **Staging:** single EC2 at `65.0.233.253` (AWS account `025540956707` since 12 Dec 2026, profile `tamiltaxi`): `https://api.tamiltaxi.co.in/v1`, `https://admin.tamiltaxi.co.in` (Caddy, compose profile `https`; DNS at GoDaddy). The sslip.io names (`api.65-0-233-253.sslip.io`, which apps up to 0.1.1 call) are still served; the old `:3000` / `:3001` ports are closed. Images are built locally and loaded over
   SSH. For redeploy steps see `using.tech.md` §9b.
 
 ---
@@ -303,3 +303,4 @@ Flutter SDK comes from `$FLUTTER`, `PATH` or `~/development/flutter`. `scripts/f
 | 10 Dec 2026 | Repo map: the website has a Contributors page |
 | 11 Dec 2026 | Repo map: the website has a Links page (the Instagram bio link) |
 | 12 Dec 2026 | Repo map: `scripts/loadtest/` (load test: simulated driver and rider apps against a throwaway copy of the stack) |
+| 12 Dec 2026 | Repo map: `scripts/backup_db.sh`; rule 1.4 + key facts: staging in a new AWS account (t3a.small, `tamiltaxi-web`), `:3000` / `:3001` closed |

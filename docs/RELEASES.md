@@ -362,6 +362,17 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 Staging runs `466a028` (API) and `1210272` (admin).
 
+### 12 Dec 2026 · moved to a new AWS account
+
+No code change: API at `466a028` and admin at `1210272` on a new server in a new AWS account, same IP
+(65.0.233.253), names and data; full record in [using.tech.md](tech-docs/using.tech.md) §9b.
+
+- Down about 2 minutes. Database and Redis copied at the switch (every table matched); the IP moved with it, so the
+  apps and DNS needed no change.
+- The server is a t3a.small (same size as before, cheaper); ports 3000–3001 (plain HTTP) are closed; nightly
+  database backups to S3 are live; deleted drivers' KYC files can now be removed from S3.
+- Checked: `/health` 200 on both API names, admin `/login` 200, a review-number sign-in works, push on, no errors.
+
 ### 12 Dec 2026 · API at `466a028`
 
 Release: `staging-2026-12-12` at `466a028`

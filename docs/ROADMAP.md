@@ -191,10 +191,21 @@ Issue: #4 · Labels: launch, web, infra
 
 Issue: #5 · Labels: launch, infra, api
 
-- [ ] Nightly `pg_dump` to S3 (`scripts/backup_db.sh`, set up 12 Dec 2026 on the server in the new AWS account; live from its cutover)
+- [x] Nightly `pg_dump` to S3 (`scripts/backup_db.sh`, live since 12 Dec 2026)
 - [ ] An external uptime check with alerts (free tier)
 - [ ] JSON logs shipped off the box (CloudWatch)
 - [ ] A restore drill from a backup
+
+### Retire the old AWS account
+
+Labels: infra
+
+Staging moved to a new AWS account on 12 Dec 2026 (record in `docs/tech-docs/using.tech.md` §9b). The old server is
+stopped, not deleted, so it can be started again if something turns out to be missing.
+
+- [ ] After 19 Dec 2026, if nothing needed it: terminate the old server and delete its disk, snapshots and images
+- [ ] Empty and delete the old uploads bucket (its KYC files are in the new bucket)
+- [ ] Close the old account once nothing else runs in it
 
 ### Sign-ins at a launch rush
 

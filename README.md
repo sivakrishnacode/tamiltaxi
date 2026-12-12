@@ -61,7 +61,7 @@ flowchart LR
   API -. maps, optional .-> G[Google Maps Platform]
 ```
 
-It all runs with Docker Compose on one small server (today one AWS t3.small). See
+It all runs with Docker Compose on one small server (today one AWS t3a.small). See
 [docs/COST_AND_SCALING.md](docs/COST_AND_SCALING.md) for what that costs and how it scales.
 
 ## Quick start

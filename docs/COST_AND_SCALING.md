@@ -22,7 +22,7 @@ Last updated: 12 Dec 2026 (server capacity from the load test). Earlier, 29 Sep 
 
 | Part | Service | Cost today |
 |---|---|---|
-| API, admin, Postgres, Redis, Caddy | One AWS EC2 t3.small (2 vCPU, 2 GB) in Mumbai, Docker Compose | About ₹1,950/month (EC2 + 20 GB disk + public IPv4), or ₹0 while AWS free-plan credits last |
+| API, admin, Postgres, Redis, Caddy | One AWS EC2 t3a.small (2 vCPU, 2 GB) in Mumbai, Docker Compose (t3.small until 12 Dec 2026) | About ₹1,600/month with GST (EC2 + 20 GB disk + public IPv4), or ₹0 while AWS free-plan credits last |
 | Maps, place search, addresses | Google Maps Platform | ₹0 (inside the free monthly calls) |
 | Push notifications | Firebase Cloud Messaging | Free |
 | Live tracking, trip events | Socket.IO on our API | Free (no Google calls during a trip) |
@@ -245,7 +245,7 @@ Diagram of where this leads (open it in Excalidraw):
 
 | Stage | Trips/day | Infra | Maps | Monthly |
 |---|---|---|---|---|
-| **0: pilot** | under 100 | t3.small as it is | Google, inside the free tier | ~₹2k |
+| **0: pilot** | under 100 | t3a.small as it is | Google, inside the free tier | ~₹2k |
 | **1: launch** | 100–300 | Same server, plus a domain, nightly `pg_dump` to S3, an SMS provider | **B** (P-10 change); start OSRM shadow mode around 200/day | ₹2–4k |
 | **2: growth** | 300–1,000 | t3.medium or t3.large (the Elastic IP moves over) with OSRM | **C** | ₹4–19k |
 | **3: scale** | 1,000–5,000 | RDS Postgres, 2 API instances behind an ALB, Socket.IO Redis adapter (needed before a second API process), OSRM on its own instance | C, with our own places table growing | ₹19k–1.5 L |
