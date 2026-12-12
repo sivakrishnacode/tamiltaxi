@@ -360,12 +360,20 @@ deploys (26–29 Sep 2026: first start, Didit and HTTPS, the first 28 Sep deploy
 
 ### Next deploy
 
-Staging runs `1210272` (API and admin).
+Staging runs `466a028` (API) and `1210272` (admin).
 
+### 12 Dec 2026 · API at `466a028`
+
+Release: `staging-2026-12-12` at `466a028`
+
+- No migration; slim release, backup `/opt/tamiltaxi/backups/20261212-466a028`; full record in
+  [using.tech.md](tech-docs/using.tech.md) §9b. Admin unchanged at `1210272`.
 - **Sign-ins at a launch rush (API):** the pause on wrong codes now needs more than 50 wrong codes in 10 min that
   are also more than half of all codes checked (was any 50 wrong codes, so a busy launch hour with a few typos could
   pause every sign-in for 10 min); per-IP limits on sign-in raised to 50 code requests and 100 checks per 15 min
   (was 10 and 20: mobile carriers put many phones behind one address). Per-phone limits unchanged.
+- Checked: API healthy, `/health` 200 on both API names, admin `/login` 200, `POST /auth/otp` with an unknown `app`
+  400, users and trips kept, no errors in the logs. No sign-in code was sent and no trips were booked.
 
 ### 11 Dec 2026 · API and admin at `1210272`
 
