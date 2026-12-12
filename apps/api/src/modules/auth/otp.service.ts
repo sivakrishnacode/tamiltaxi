@@ -15,11 +15,15 @@ const SEND_WINDOW_S = 900;
 const MAX_ATTEMPTS = 5;
 /** A code must have been sent to the phone this recently for a verify to be tried at all (dev mode too). */
 export const SENT_WINDOW_S = 600;
-/** More wrong codes than this across all phones in [GLOBAL_WINDOW_S] → nobody can verify for [GLOBAL_LOCK_S]. */
-export const GLOBAL_MAX_FAILURES = 50;
+/**
+ * The global brake: in one [GLOBAL_WINDOW_S] window, more than [GLOBAL_MIN_FAILURES] wrong codes across all phones that
+ * are also more than [GLOBAL_MAX_FAILURE_SHARE] of every code checked → nobody can verify for [GLOBAL_LOCK_S]. A guessing
+ * run is nearly all wrong codes; a launch rush (many people, a few typos) stays far under the share.
+ */
+export const GLOBAL_MIN_FAILURES = 50;
+export const GLOBAL_MAX_FAILURE_SHARE = 0.5;
 export const GLOBAL_WINDOW_S = 600;
 export const GLOBAL_LOCK_S = 600;
-const GLOBAL_FAILURES_KEY = 'otp:failures:global';
 export const GLOBAL_LOCK_KEY = 'otp:lock:global';
 
 /**
@@ -28,8 +32,8 @@ export const GLOBAL_LOCK_KEY = 'otp:lock:global';
  *
  * Brute-force guards: per phone (5 sends / 15 min, 5 wrong tries per code), per IP (the `@RateLimit` on the
  * controller), a code must have been sent to the phone in the last 10 min (also with DEV_OTP_CODE, which is the same
- * for every phone), and a global brake: more than [GLOBAL_MAX_FAILURES] wrong codes in 10 min across all phones (a
- * spread-out guessing run) pauses every verify for 10 min.
+ * for every phone), and a global brake: in 10 min, more than [GLOBAL_MIN_FAILURES] wrong codes across all phones that
+ * are also more than half of all codes checked (a spread-out guessing run) pause every verify for 10 min.
  *
  * Review phones (OTP_REVIEW_PHONES) go through the same steps and guards but get no message; they sign in
  * with OTP_REVIEW_CODE.
@@ -94,17 +98,20 @@ export class OtpService {
       (expected !== null && expected === code) ||
       (this.env.isOtpDevMode && OtpService.isDevCode(code, this.env.devOtpCode)) ||
       (this.env.reviewPhones.includes(phone) && code === this.env.reviewOtpCode);
+    // Both counters share one window (numbered from the epoch), so the share compares like with like.
+    const window = Math.floor(Date.now() / (GLOBAL_WINDOW_S * 1000));
+    const { hits: checks } = await countHit(this.redis, `otp:checks:global:${window}`, GLOBAL_WINDOW_S);
     if (isValid) await this.redis.del(`otp:code:${phone}`, `otp:attempts:${phone}`, `otp:sent:${phone}`);
-    else await this.countFailure();
+    else await this.countFailure(window, checks);
     return isValid;
   }
 
-  /** One more wrong code anywhere; past [GLOBAL_MAX_FAILURES] in the window, every verify pauses. */
-  private async countFailure(): Promise<void> {
-    const { hits } = await countHit(this.redis, GLOBAL_FAILURES_KEY, GLOBAL_WINDOW_S);
-    if (hits <= GLOBAL_MAX_FAILURES) return;
+  /** One more wrong code anywhere; past the brake ([GLOBAL_MIN_FAILURES] and [GLOBAL_MAX_FAILURE_SHARE]), every verify pauses. */
+  private async countFailure(window: number, checks: number): Promise<void> {
+    const { hits: failures } = await countHit(this.redis, `otp:failures:global:${window}`, GLOBAL_WINDOW_S);
+    if (failures <= GLOBAL_MIN_FAILURES || failures <= checks * GLOBAL_MAX_FAILURE_SHARE) return;
     if ((await this.redis.set(GLOBAL_LOCK_KEY, '1', 'EX', GLOBAL_LOCK_S, 'NX')) === 'OK') {
-      this.logger.warn(`${hits} wrong OTPs in ${GLOBAL_WINDOW_S / 60} min across all phones: every sign-in paused for ${GLOBAL_LOCK_S / 60} min`);
+      this.logger.warn(`${failures} of ${checks} OTPs wrong in ${GLOBAL_WINDOW_S / 60} min across all phones: every sign-in paused for ${GLOBAL_LOCK_S / 60} min`);
     }
   }
 

@@ -7,6 +7,7 @@ import request from 'supertest';
 
 import { AppModule } from '../src/app.module.js';
 import { PrismaService } from '../src/core/prisma/prisma.service.js';
+import { LIMITS } from '../src/core/rate-limit/rate-limit.decorator.js';
 import { DriverStateCache } from '../src/core/driver-state/driver-state.cache.js';
 import { JobsService } from '../src/core/jobs/jobs.service.js';
 import { RedisService } from '../src/core/redis/redis.service.js';
@@ -108,7 +109,7 @@ describe('Tamil Taxi API (e2e)', () => {
   it('limits OTP requests per client IP: 429 with Retry-After, other clients unaffected', async () => {
     // Behind Caddy (a loopback / private peer) the client is the X-Forwarded-For address.
     const client = '203.0.113.10';
-    for (let i = 0; i < 10; i++) await http.post('/v1/auth/otp').set('x-forwarded-for', client).send({ phone: phone() }).expect(200);
+    for (let i = 0; i < LIMITS.authOtp.limit; i++) await http.post('/v1/auth/otp').set('x-forwarded-for', client).send({ phone: phone() }).expect(200);
     const limited = await http.post('/v1/auth/otp').set('x-forwarded-for', client).send({ phone: phone() }).expect(429);
     expect(limited.body).toMatchObject({ statusCode: 429, message: 'Too many requests. Please wait a moment and try again.', code: 'RATE_LIMITED' });
     expect(Number(limited.headers['retry-after'])).toBeGreaterThan(800);

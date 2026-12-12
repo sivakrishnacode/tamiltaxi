@@ -16,8 +16,10 @@ export const RATE_LIMIT_KEY = 'rateLimit';
  * limits.
  */
 export const LIMITS = {
-  authOtp: { name: 'auth-otp', limit: 10, windowS: 900 },
-  authVerify: { name: 'auth-verify', limit: 20, windowS: 900 },
+  // Signing in has no user yet, so these count per IP, and mobile carriers put many phones behind one IPv4 address
+  // (CGNAT): room for a busy carrier address at a launch rush. The per-phone limits (OtpService) stop abuse of one number.
+  authOtp: { name: 'auth-otp', limit: 50, windowS: 900 },
+  authVerify: { name: 'auth-verify', limit: 100, windowS: 900 },
   adminLogin: { name: 'admin-login', limit: 20, windowS: 900 },
   placesAutocomplete: { name: 'places-ac', limit: 60, windowS: 60 },
   placeDetails: { name: 'places-details', limit: 30, windowS: 60 },

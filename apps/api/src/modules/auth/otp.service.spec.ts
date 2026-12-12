@@ -2,7 +2,7 @@ import { Logger, ServiceUnavailableException } from '@nestjs/common';
 
 import type { Env } from '../../core/config/env.js';
 import type { RedisService } from '../../core/redis/redis.service.js';
-import { GLOBAL_LOCK_KEY, GLOBAL_MAX_FAILURES, OtpService } from './otp.service.js';
+import { GLOBAL_LOCK_KEY, GLOBAL_MIN_FAILURES, OtpService } from './otp.service.js';
 import type { SmsClient } from './sms.client.js';
 import type { WatxClient } from './watx.client.js';
 
@@ -69,7 +69,10 @@ describe('OtpService', () => {
     vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
     vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
   });
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
 
   it('dev mode without DEV_OTP_CODE: any 6 digits except 000000, once a code was sent', async () => {
     const s = otp({});
@@ -166,11 +169,12 @@ describe('OtpService', () => {
     expect(await s.verify('+919000000004', '482915')).toBe(true);
   });
 
-  it(`pauses every verify for 10 min after more than ${GLOBAL_MAX_FAILURES} wrong codes across phones`, async () => {
+  it(`pauses every verify for 10 min after more than ${GLOBAL_MIN_FAILURES} wrong codes across phones, most codes wrong`, async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-12T10:00:00Z') }); // one brake window throughout
     const redis = fakeRedis();
     const s = otp({ devOtpCode: '482915' }, redis);
     // A spread-out guessing run: a few tries on each of many phones, never 5 on one.
-    for (let i = 0; i <= GLOBAL_MAX_FAILURES; i++) {
+    for (let i = 0; i <= GLOBAL_MIN_FAILURES; i++) {
       const phone = `+9190000${String(i).padStart(5, '0')}`;
       await s.send(phone);
       expect(await s.verify(phone, '111111')).toBe(false);
@@ -179,6 +183,21 @@ describe('OtpService', () => {
     expect(Logger.prototype.warn).toHaveBeenCalledTimes(1);
     await s.send('+919999999999');
     await expect(s.verify('+919999999999', '482915')).rejects.toMatchObject({ status: 429, response: { code: 'OTP_PAUSED', details: { retryInSeconds: 600 } } });
+  });
+
+  it('keeps sign-ins open at a launch rush: many wrong codes, but few of all those checked', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-12T10:00:00Z') });
+    const redis = fakeRedis();
+    const s = otp({ devOtpCode: '482915' }, redis);
+    // 600 people sign in within the window; every 10th mistypes once first: 60 wrong codes of 660 checked.
+    for (let i = 0; i < 600; i++) {
+      const phone = `+9190000${String(i).padStart(5, '0')}`;
+      await s.send(phone);
+      if (i % 10 === 0) expect(await s.verify(phone, '111111')).toBe(false);
+      expect(await s.verify(phone, '482915')).toBe(true);
+    }
+    expect(redis.store.has(GLOBAL_LOCK_KEY)).toBe(false);
+    expect(Logger.prototype.warn).not.toHaveBeenCalled();
   });
 
   it('limits sends to 5 per phone in 15 min', async () => {
